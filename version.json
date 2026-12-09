@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.11",
+  "version": "0.1.2.12",
   "history": [
+    {
+      "version": "0.1.2.12",
+      "date": "2026-12-09",
+      "title": "Standings Test Data Fix",
+      "changes": [
+        "Testdaten auch bei leerem Saisondokument",
+        "Fiktiver Vergleichsstand für Platzentwicklung"
+      ]
+    },
     {
       "version": "0.1.2.11",
       "date": "2026-12-09",
