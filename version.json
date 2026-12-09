@@ -1,6 +1,14 @@
 {
-  "version": "0.1.1.16",
+  "version": "0.1.1.17",
   "history": [
+    {
+      "version": "0.1.1.17",
+      "date": "2026-12-09",
+      "title": "Fire Dart",
+      "changes": [
+        "Flammender SVG-Dartpfeil ersetzt Lichtschimmer im Intro"
+      ]
+    },
     {
       "version": "0.1.1.16",
       "date": "2026-12-09",
