@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.14",
+  "version": "0.1.2.15",
   "history": [
+    {
+      "version": "0.1.2.15",
+      "date": "2026-12-09",
+      "title": "Focused Matchday Dashboard",
+      "changes": [
+        "Beer Duty, Active Game Mode, Game Mode Voting und Latest Achievements nur in Zustand C sichtbar"
+      ]
+    },
     {
       "version": "0.1.2.14",
       "date": "2026-12-09",
