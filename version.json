@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.16",
+  "version": "0.1.2.17",
   "history": [
+    {
+      "version": "0.1.2.17",
+      "date": "2026-12-09",
+      "title": "Personal Matchday Header",
+      "changes": [
+        "Eigener Abstimmungsstatus im Next Matchday Header",
+        "Saisonjahr und Hinrunde im Dashboard-Header statt separater Saisonanzeige"
+      ]
+    },
     {
       "version": "0.1.2.16",
       "date": "2026-12-09",
