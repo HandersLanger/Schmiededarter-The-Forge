@@ -1,6 +1,16 @@
 {
-  "version": "0.1.1.6",
+  "version": "0.1.1.7",
   "history": [
+    {
+      "version": "0.1.1.7",
+      "date": "2026-12-09",
+      "title": "Seamless Game On",
+      "changes": [
+        "Kein sichtbares Loginformular bei bestehender Anmeldung",
+        "Überspringen-Button entfernt",
+        "Finale bleibt zwei Sekunden sichtbar"
+      ]
+    },
     {
       "version": "0.1.1.6",
       "date": "2026-12-09",
