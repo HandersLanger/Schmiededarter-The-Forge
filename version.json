@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.40",
+  "version": "0.1.2.41",
   "history": [
+    {
+      "version": "0.1.2.41",
+      "date": "2026-12-09",
+      "title": "Horizontale Gruppenansicht",
+      "changes": [
+        "Spieler nebeneinander mit Namen, Siegen und SVG darunter",
+        "Kompakte Gruppen im Dashboard und Archiv"
+      ]
+    },
     {
       "version": "0.1.2.40",
       "date": "2026-12-09",
