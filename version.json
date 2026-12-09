@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.39",
+  "version": "0.1.2.40",
   "history": [
+    {
+      "version": "0.1.2.40",
+      "date": "2026-12-09",
+      "title": "Schlichte Spieltagsübersicht",
+      "changes": [
+        "SVG-Männchen und Pokale direkt neben Spielernamen",
+        "Kompakte Ergebniszeilen ohne doppelte Siegerübersicht"
+      ]
+    },
     {
       "version": "0.1.2.39",
       "date": "2026-12-09",
