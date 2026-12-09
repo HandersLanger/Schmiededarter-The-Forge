@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.41",
+  "version": "0.1.2.42",
   "history": [
+    {
+      "version": "0.1.2.42",
+      "date": "2026-12-09",
+      "title": "Größere Spieleranzeige",
+      "changes": [
+        "Größere Namen, Siege und SVGs in horizontalen Gruppen",
+        "Responsive Größen für Dashboard und Archiv"
+      ]
+    },
     {
       "version": "0.1.2.41",
       "date": "2026-12-09",
