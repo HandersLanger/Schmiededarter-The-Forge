@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.5",
+  "version": "0.1.2.6",
   "history": [
+    {
+      "version": "0.1.2.6",
+      "date": "2026-12-09",
+      "title": "Champions Design",
+      "changes": [
+        "Matchday Champions mit einzelnen Stahlkacheln, Pokal- und Duell-SVGs",
+        "Siege unter Spielernamen und LIVE-Anzeige"
+      ]
+    },
     {
       "version": "0.1.2.5",
       "date": "2026-12-09",
