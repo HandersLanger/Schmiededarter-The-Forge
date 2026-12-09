@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.18",
+  "version": "0.1.2.19",
   "history": [
+    {
+      "version": "0.1.2.19",
+      "date": "2026-12-09",
+      "title": "Monatssiegerehrung",
+      "changes": [
+        "Tagessiege pro Spieler zusammengefasst",
+        "Deutsche Texte mit Dart-Stammtisch-Humor"
+      ]
+    },
     {
       "version": "0.1.2.18",
       "date": "2026-12-09",
