@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.14",
+  "version": "0.1.1.15",
   "history": [
+    {
+      "version": "0.1.1.15",
+      "date": "2026-12-09",
+      "title": "Attendance Cards",
+      "changes": [
+        "Teilnehmerübersicht mit farbigen SVG-Spielericons und zentrierten Namen",
+        "Einheitliche Kacheloptik für Zusagen, Absagen, offene Stimmen und Gäste"
+      ]
+    },
     {
       "version": "0.1.1.14",
       "date": "2026-12-09",
