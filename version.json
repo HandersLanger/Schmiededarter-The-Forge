@@ -1,6 +1,16 @@
 {
-  "version": "0.1.2.22",
+  "version": "0.1.2.23",
   "history": [
+    {
+      "version": "0.1.2.23",
+      "date": "2026-12-09",
+      "title": "Spieltag absagen",
+      "changes": [
+        "Datum des letzten Spieltags",
+        "Admin kann Testspieltag absagen oder wieder freigeben",
+        "Abgesagter Spieltag ohne Bierdienst und Gruppenrotation überspringbar"
+      ]
+    },
     {
       "version": "0.1.2.22",
       "date": "2026-12-09",
