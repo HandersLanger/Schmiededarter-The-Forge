@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.28",
+  "version": "0.1.2.29",
   "history": [
+    {
+      "version": "0.1.2.29",
+      "date": "2026-12-09",
+      "title": "Abstimmungsübersicht",
+      "changes": [
+        "Zwischenstand mit Stimmen, Prozenten und Balken",
+        "Teilnahmeübersicht mit fiktiven Teststimmen"
+      ]
+    },
     {
       "version": "0.1.2.28",
       "date": "2026-12-09",
