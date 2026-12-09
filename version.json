@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.12",
+  "version": "0.1.2.13",
   "history": [
+    {
+      "version": "0.1.2.13",
+      "date": "2026-12-09",
+      "title": "Dashboard Tile Design",
+      "changes": [
+        "Kompakte Tabelle über volle Kachelbreite",
+        "Modulkacheln ohne Navigationspfeile und Zusatztexte"
+      ]
+    },
     {
       "version": "0.1.2.12",
       "date": "2026-12-09",
