@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.27",
+  "version": "0.1.2.28",
   "history": [
+    {
+      "version": "0.1.2.28",
+      "date": "2026-12-09",
+      "title": "Abstimmungstext",
+      "changes": [
+        "Hinweis zur fehlenden Stimme neutral formuliert"
+      ]
+    },
     {
       "version": "0.1.2.27",
       "date": "2026-12-09",
