@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.2",
+  "version": "0.1.2.3",
   "history": [
+    {
+      "version": "0.1.2.3",
+      "date": "2026-12-09",
+      "title": "Matchday Navigation",
+      "changes": [
+        "Integrierter Aufklapppfeil im Next Matchday",
+        "Spieltagsergebnisse dauerhaft sichtbar und gesamte Kachel öffnet eigenes Modul"
+      ]
+    },
     {
       "version": "0.1.2.2",
       "date": "2026-12-09",
