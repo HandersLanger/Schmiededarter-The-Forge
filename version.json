@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.42",
+  "version": "0.1.2.43",
   "history": [
+    {
+      "version": "0.1.2.43",
+      "date": "2026-12-09",
+      "title": "Lesbare Tabellenvorschau",
+      "changes": [
+        "Größere Spielernamen, Platzierungen und Trendpfeile",
+        "Prominente Punktzahlen und persönliche Hervorhebung"
+      ]
+    },
     {
       "version": "0.1.2.42",
       "date": "2026-12-09",
