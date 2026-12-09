@@ -1,6 +1,16 @@
 {
-  "version": "0.1.1.4",
+  "version": "0.1.1.5",
   "history": [
+    {
+      "version": "0.1.1.5",
+      "date": "2026-12-09",
+      "title": "Game On!",
+      "changes": [
+        "Dartflug von links nach rechts",
+        "Drei animierte 180-Feuerwerke",
+        "Logo mit GAME ON und persönlichem Spielernamen"
+      ]
+    },
     {
       "version": "0.1.1.4",
       "date": "2026-12-09",
