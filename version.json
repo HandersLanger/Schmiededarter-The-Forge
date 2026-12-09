@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.17",
+  "version": "0.1.1.18",
   "history": [
+    {
+      "version": "0.1.1.18",
+      "date": "2026-12-09",
+      "title": "Test Matchday",
+      "changes": [
+        "Fiktiver Spieltag mit vier Gruppen und berechneter Tabelle bei leerer Saison",
+        "Spieltag über Navigation einsehbar; keine Firebase-Schreibvorgänge"
+      ]
+    },
     {
       "version": "0.1.1.17",
       "date": "2026-12-09",
