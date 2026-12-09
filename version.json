@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.7",
+  "version": "0.1.1.8",
   "history": [
+    {
+      "version": "0.1.1.8",
+      "date": "2026-12-09",
+      "title": "Matchday Gruppen",
+      "changes": [
+        "Aufklappbare Gruppenvorschau unter Teilnehmer",
+        "Automatische Neuberechnung anhand der Testzusagen und Gäste"
+      ]
+    },
     {
       "version": "0.1.1.7",
       "date": "2026-12-09",
