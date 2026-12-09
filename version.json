@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.8",
+  "version": "0.1.2.9",
   "history": [
+    {
+      "version": "0.1.2.9",
+      "date": "2026-12-09",
+      "title": "Faster Updater",
+      "changes": [
+        "Automatische Updateprüfung alle 10 Sekunden"
+      ]
+    },
     {
       "version": "0.1.2.8",
       "date": "2026-12-09",
