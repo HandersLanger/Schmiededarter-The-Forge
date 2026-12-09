@@ -1,6 +1,14 @@
 {
-  "version": "0.1.1.11",
+  "version": "0.1.1.12",
   "history": [
+    {
+      "version": "0.1.1.12",
+      "date": "2026-12-09",
+      "title": "Fair Groups",
+      "changes": [
+        "Ligaspieler gleichmäßig auf Gruppen verteilen, bevor Gäste zugeteilt werden"
+      ]
+    },
     {
       "version": "0.1.1.11",
       "date": "2026-12-09",
