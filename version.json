@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.33",
+  "version": "0.1.2.34",
   "history": [
+    {
+      "version": "0.1.2.34",
+      "date": "2026-12-09",
+      "title": "Dashboard-Navigation",
+      "changes": [
+        "Tour Card, Hall of Fame und Archiv untereinander in voller Breite",
+        "Adminzugang bleibt erhalten"
+      ]
+    },
     {
       "version": "0.1.2.33",
       "date": "2026-12-09",
