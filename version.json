@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0.0",
+  "history": [
+    {
+      "version": "0.1.0.0",
+      "date": "2026-12-09",
+      "title": "Entwicklungsstart",
+      "changes": [
+        "Versionsverwaltung und Update-Historie",
+        "Manuelle Prüfung auf neue veröffentlichte App-Versionen",
+        "Bestehende Firebase-Anbindung und Saisonarchive bleiben erhalten"
+      ]
+    }
+  ]
+}
