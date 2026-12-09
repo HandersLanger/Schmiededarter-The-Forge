@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.1",
+  "version": "0.1.1.2",
   "history": [
+    {
+      "version": "0.1.1.2",
+      "date": "2026-12-09",
+      "title": "Separater Adminbereich",
+      "changes": [
+        "Alle bestehenden Verwaltungsfunktionen aus dem Dashboard in einen eigenen Adminbereich verschoben",
+        "Zurück-Navigation zum Dashboard"
+      ]
+    },
     {
       "version": "0.1.1.1",
       "date": "2026-12-09",
