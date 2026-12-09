@@ -1,6 +1,16 @@
 {
-  "version": "0.1.2.23",
+  "version": "0.1.2.24",
   "history": [
+    {
+      "version": "0.1.2.24",
+      "date": "2026-12-09",
+      "title": "Navigation von oben",
+      "changes": [
+        "Modulwechsel und Rücknavigation beginnen oben",
+        "Dialoge und Monatsauswertung starten am Inhaltsanfang",
+        "Archiv-Unterebenen beginnen oben"
+      ]
+    },
     {
       "version": "0.1.2.23",
       "date": "2026-12-09",
