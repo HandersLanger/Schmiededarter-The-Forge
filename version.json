@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.30",
+  "version": "0.1.2.31",
   "history": [
+    {
+      "version": "0.1.2.31",
+      "date": "2026-12-09",
+      "title": "Weitere Spielvarianten",
+      "changes": [
+        "Gotcha: 301 und 501 jeweils DO und MO",
+        "Around the Clock: Single, Double, Triple"
+      ]
+    },
     {
       "version": "0.1.2.30",
       "date": "2026-12-09",
