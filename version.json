@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.31",
+  "version": "0.1.2.32",
   "history": [
+    {
+      "version": "0.1.2.32",
+      "date": "2026-12-09",
+      "title": "Abstimmungstest und Variantenoptik",
+      "changes": [
+        "Beide Phasen im Testmodus direkt anklickbar",
+        "Varianten ohne Plus-Symbole mit Kurzkommentaren"
+      ]
+    },
     {
       "version": "0.1.2.31",
       "date": "2026-12-09",
