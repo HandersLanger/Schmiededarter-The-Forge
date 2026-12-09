@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.6",
+  "version": "0.1.2.7",
   "history": [
+    {
+      "version": "0.1.2.7",
+      "date": "2026-12-09",
+      "title": "Dashboard Phase Test",
+      "changes": [
+        "A/B/C Testreiter",
+        "Phasenabhängige Spieltagskacheln und Live Champions"
+      ]
+    },
     {
       "version": "0.1.2.6",
       "date": "2026-12-09",
