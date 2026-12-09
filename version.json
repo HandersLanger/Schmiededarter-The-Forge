@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.26",
+  "version": "0.1.2.27",
   "history": [
+    {
+      "version": "0.1.2.27",
+      "date": "2026-12-09",
+      "title": "Spielmodi verwalten",
+      "changes": [
+        "Acht Spielkategorien mit individuellen SVGs",
+        "Admin-Freigabe je Kategorie lokal gespeichert"
+      ]
+    },
     {
       "version": "0.1.2.26",
       "date": "2026-12-09",
