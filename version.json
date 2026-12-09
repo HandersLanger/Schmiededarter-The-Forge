@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.32",
+  "version": "0.1.2.33",
   "history": [
+    {
+      "version": "0.1.2.33",
+      "date": "2026-12-09",
+      "title": "Automatische Variantenwahl",
+      "changes": [
+        "Phase 2 entfällt bei nur einer freigegebenen Variante",
+        "Testansicht zeigt automatisch übernommene Variante"
+      ]
+    },
     {
       "version": "0.1.2.32",
       "date": "2026-12-09",
