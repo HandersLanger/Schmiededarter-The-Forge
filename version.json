@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.37",
+  "version": "0.1.2.38",
   "history": [
+    {
+      "version": "0.1.2.38",
+      "date": "2026-12-09",
+      "title": "Monatsauswertung im Archiv",
+      "changes": [
+        "Monatsauswertung öffnet originales Pokal-Popup",
+        "Archivansicht unabhängig von einmaliger Monatsbenachrichtigung"
+      ]
+    },
     {
       "version": "0.1.2.37",
       "date": "2026-12-09",
