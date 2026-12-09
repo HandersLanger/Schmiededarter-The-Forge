@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.5",
+  "version": "0.1.1.6",
   "history": [
+    {
+      "version": "0.1.1.6",
+      "date": "2026-12-09",
+      "title": "Triple 180",
+      "changes": [
+        "Drei einzelne Dartwürfe mit jeweils synchronisiertem 180-Feuerwerk",
+        "Zeitversetzter Zoom für GAME ON und Spielername"
+      ]
+    },
     {
       "version": "0.1.1.5",
       "date": "2026-12-09",
