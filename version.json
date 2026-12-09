@@ -1,6 +1,17 @@
 {
-  "version": "0.1.0.1",
+  "version": "0.1.1.0",
   "history": [
+    {
+      "version": "0.1.1.0",
+      "date": "2026-12-09",
+      "title": "Dashboard 2.0 – Entwicklungsansicht",
+      "changes": [
+        "Responsive Stahl-Kacheln und Modulnavigation",
+        "Interaktive lokale Teilnahme-, Gast- und Voting-Vorschau",
+        "Bierdienst-Testübernahme und Game Mode Kachel",
+        "Bestehende Ligatabellen und Firebase-Daten unverändert"
+      ]
+    },
     {
       "version": "0.1.0.1",
       "date": "2026-12-09",
