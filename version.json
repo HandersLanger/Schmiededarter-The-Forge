@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.10",
+  "version": "0.1.2.11",
   "history": [
+    {
+      "version": "0.1.2.11",
+      "date": "2026-12-09",
+      "title": "Personal League Standings",
+      "changes": [
+        "Persönliche Fünfer-Tabelle mit Platzentwicklung",
+        "Vollständiges Tabellenmodul per Klick"
+      ]
+    },
     {
       "version": "0.1.2.10",
       "date": "2026-12-09",
