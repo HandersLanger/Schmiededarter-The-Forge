@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.0",
+  "version": "0.1.2.1",
   "history": [
+    {
+      "version": "0.1.2.1",
+      "date": "2026-12-09",
+      "title": "Group Rotation",
+      "changes": [
+        "Admin-Einstellung Spiele pro Gruppenwechsel, Standard 2",
+        "Aktive Gruppe anhand erfasster Siege und Spielbereitschaft berechnen"
+      ]
+    },
     {
       "version": "0.1.2.0",
       "date": "2026-12-09",
