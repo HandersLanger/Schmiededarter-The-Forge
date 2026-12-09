@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.1",
+  "version": "0.1.2.2",
   "history": [
+    {
+      "version": "0.1.2.2",
+      "date": "2026-12-09",
+      "title": "Unlimited Matchday",
+      "changes": [
+        "Keine feste Spielobergrenze je Gruppe",
+        "Gruppenwechselintervall frei eintragbar, Standard 2"
+      ]
+    },
     {
       "version": "0.1.2.1",
       "date": "2026-12-09",
