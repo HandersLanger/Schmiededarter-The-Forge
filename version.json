@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.21",
+  "version": "0.1.2.22",
   "history": [
+    {
+      "version": "0.1.2.22",
+      "date": "2026-12-09",
+      "title": "Kompakter Bierdienst",
+      "changes": [
+        "Bierdienst direkt über Next Matchday",
+        "Kompakte freiwillige Übernahme mit Rücknahme"
+      ]
+    },
     {
       "version": "0.1.2.21",
       "date": "2026-12-09",
