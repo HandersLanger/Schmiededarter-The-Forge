@@ -1,6 +1,16 @@
 {
-  "version": "0.1.2.17",
+  "version": "0.1.2.18",
   "history": [
+    {
+      "version": "0.1.2.18",
+      "date": "2026-12-09",
+      "title": "Monthly Awards",
+      "changes": [
+        "Monatliche Siegerehrung als einmaliges Testfenster",
+        "Monats- und Tagessieger im Testarchiv",
+        "Testfenster über Entwicklungssteuerung erneut aufrufbar"
+      ]
+    },
     {
       "version": "0.1.2.17",
       "date": "2026-12-09",
