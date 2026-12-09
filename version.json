@@ -1,6 +1,16 @@
 {
-  "version": "0.1.1.19",
+  "version": "0.1.2.0",
   "history": [
+    {
+      "version": "0.1.2.0",
+      "date": "2026-12-09",
+      "title": "Matchday Control",
+      "changes": [
+        "Lokale Test-Ergebniserfassung für Admin",
+        "Check-in und Startgruppenrotation im Testmodus",
+        "Startgruppenansage Dienstag 19:25 bis 19:30"
+      ]
+    },
     {
       "version": "0.1.1.19",
       "date": "2026-12-09",
