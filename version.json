@@ -1,6 +1,16 @@
 {
-  "version": "0.1.1.13",
+  "version": "0.1.1.14",
   "history": [
+    {
+      "version": "0.1.1.14",
+      "date": "2026-12-09",
+      "title": "Industrial Forge",
+      "changes": [
+        "Gäste füllen freie Gruppenplätze in aufsteigender Reihenfolge",
+        "Dunkelblau-schwarzer Dashboardverlauf und rostige Stahlkacheln",
+        "Dezenter animierter Funkenflug in Dialogfenstern"
+      ]
+    },
     {
       "version": "0.1.1.13",
       "date": "2026-12-09",
