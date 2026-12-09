@@ -1,6 +1,15 @@
 {
-  "version": "0.1.0.0",
+  "version": "0.1.0.1",
   "history": [
+    {
+      "version": "0.1.0.1",
+      "date": "2026-12-09",
+      "title": "So kommst du zur App",
+      "changes": [
+        "Installationsanleitung vor der Anmeldung für Android, iOS und Windows",
+        "Direkte App-Installation bei unterstützten Browsern"
+      ]
+    },
     {
       "version": "0.1.0.0",
       "date": "2026-12-09",
