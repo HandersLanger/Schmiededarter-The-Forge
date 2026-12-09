@@ -1,6 +1,14 @@
 {
-  "version": "0.1.1.15",
+  "version": "0.1.1.16",
   "history": [
+    {
+      "version": "0.1.1.16",
+      "date": "2026-12-09",
+      "title": "Forge Update Check",
+      "changes": [
+        "Automatische Updateprüfung alle 30 statt 60 Sekunden"
+      ]
+    },
     {
       "version": "0.1.1.15",
       "date": "2026-12-09",
