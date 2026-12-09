@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.36",
+  "version": "0.1.2.37",
   "history": [
+    {
+      "version": "0.1.2.37",
+      "date": "2026-12-09",
+      "title": "Spieltagshistorie 2.0",
+      "changes": [
+        "Pokalkacheln und Gruppentabellen",
+        "Letzter Spieltag öffnet direkt den Archiveintrag"
+      ]
+    },
     {
       "version": "0.1.2.36",
       "date": "2026-12-09",
