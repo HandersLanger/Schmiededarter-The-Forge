@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.4",
+  "version": "0.1.2.5",
   "history": [
+    {
+      "version": "0.1.2.5",
+      "date": "2026-12-09",
+      "title": "The Forge Archive",
+      "changes": [
+        "Eigenes Archivmodul für historische Ligatabellen und Spieltage",
+        "Saisonarchive aus Dashboard entfernt"
+      ]
+    },
     {
       "version": "0.1.2.4",
       "date": "2026-12-09",
