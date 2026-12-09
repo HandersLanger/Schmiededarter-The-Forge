@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.3",
+  "version": "0.1.2.4",
   "history": [
+    {
+      "version": "0.1.2.4",
+      "date": "2026-12-09",
+      "title": "Live Champions",
+      "changes": [
+        "Live-Tagessieger unter Spieltagskachel",
+        "Decider-Auswahl und offizieller Abschluss im Adminbereich"
+      ]
+    },
     {
       "version": "0.1.2.3",
       "date": "2026-12-09",
