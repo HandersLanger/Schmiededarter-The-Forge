@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.7",
+  "version": "0.1.2.8",
   "history": [
+    {
+      "version": "0.1.2.8",
+      "date": "2026-12-09",
+      "title": "Throw Order",
+      "changes": [
+        "Anwurfreihenfolge per Pfeilen nach Ausbullen",
+        "Rundenübergreifender Anwurf pro Gruppe und Live-Anzeige"
+      ]
+    },
     {
       "version": "0.1.2.7",
       "date": "2026-12-09",
