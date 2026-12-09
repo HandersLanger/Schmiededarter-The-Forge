@@ -1,6 +1,17 @@
 {
-  "version": "0.1.1.0",
+  "version": "0.1.1.1",
   "history": [
+    {
+      "version": "0.1.1.1",
+      "date": "2026-12-09",
+      "title": "Mobile & Design Refinement",
+      "changes": [
+        "Mobile-first Abstände, Typografie und zweispaltige Kacheln",
+        "Silberne SVG-Icons mit festen Größen",
+        "Kompakte Ligatabelle und farbige Teilnahmezustände",
+        "Texte und Farbpalette näher an der Dashboard-Vorlage"
+      ]
+    },
     {
       "version": "0.1.1.0",
       "date": "2026-12-09",
