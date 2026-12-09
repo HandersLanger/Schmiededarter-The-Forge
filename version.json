@@ -1,6 +1,15 @@
 {
-  "version": "0.1.1.10",
+  "version": "0.1.1.11",
   "history": [
+    {
+      "version": "0.1.1.11",
+      "date": "2026-12-09",
+      "title": "Instant Forge",
+      "changes": [
+        "Intro startet bei bekannter Sitzung vor Firebase",
+        "Anmeldeprüfung läuft parallel; Finale wartet bei Bedarf"
+      ]
+    },
     {
       "version": "0.1.1.10",
       "date": "2026-12-09",
