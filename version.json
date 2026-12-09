@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.34",
+  "version": "0.1.2.35",
   "history": [
+    {
+      "version": "0.1.2.35",
+      "date": "2026-12-09",
+      "title": "Pop-up-Scrollposition",
+      "changes": [
+        "Dialoge öffnen mit zurückgesetzter Scrollposition",
+        "Fokus springt nicht mehr zum unteren Dialogbutton"
+      ]
+    },
     {
       "version": "0.1.2.34",
       "date": "2026-12-09",
