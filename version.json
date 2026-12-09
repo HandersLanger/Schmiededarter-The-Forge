@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.35",
+  "version": "0.1.2.36",
   "history": [
+    {
+      "version": "0.1.2.36",
+      "date": "2026-12-09",
+      "title": "Spieltagshistorie",
+      "changes": [
+        "Aufklappbare Spieltagskacheln mit Titel und Datum",
+        "Neueste Spieltage zuerst"
+      ]
+    },
     {
       "version": "0.1.2.35",
       "date": "2026-12-09",
