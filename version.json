@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.15",
+  "version": "0.1.2.16",
   "history": [
+    {
+      "version": "0.1.2.16",
+      "date": "2026-12-09",
+      "title": "Game Mode Header",
+      "changes": [
+        "Aktiver Spielmodus mit Monatszeitraum im Dashboard-Header in allen drei Zuständen"
+      ]
+    },
     {
       "version": "0.1.2.15",
       "date": "2026-12-09",
