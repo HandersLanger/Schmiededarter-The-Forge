@@ -1,6 +1,16 @@
 {
-  "version": "0.1.2.29",
+  "version": "0.1.2.30",
   "history": [
+    {
+      "version": "0.1.2.30",
+      "date": "2026-12-09",
+      "title": "Spielvarianten",
+      "changes": [
+        "Zehn X01-Varianten und zwei Cricket-Varianten",
+        "Varianten im Adminbereich einzeln freigeben",
+        "Phase 2 testbar"
+      ]
+    },
     {
       "version": "0.1.2.29",
       "date": "2026-12-09",
