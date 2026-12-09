@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.38",
+  "version": "0.1.2.39",
   "history": [
+    {
+      "version": "0.1.2.39",
+      "date": "2026-12-09",
+      "title": "Kompakte Spieltagsansicht",
+      "changes": [
+        "Kompakte Spielerzeilen statt großer Personenkacheln",
+        "Dezentere Gruppen und Archivansicht bei gleichem Inhalt"
+      ]
+    },
     {
       "version": "0.1.2.38",
       "date": "2026-12-09",
