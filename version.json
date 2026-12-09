@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.20",
+  "version": "0.1.2.21",
   "history": [
+    {
+      "version": "0.1.2.21",
+      "date": "2026-12-09",
+      "title": "Kompakte Siegerehrung",
+      "changes": [
+        "Spieler mit gleicher Anzahl Tagessiege zusammengefasst und alphabetisch sortiert"
+      ]
+    },
     {
       "version": "0.1.2.20",
       "date": "2026-12-09",
