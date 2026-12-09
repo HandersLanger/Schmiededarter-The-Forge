@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.13",
+  "version": "0.1.2.14",
   "history": [
+    {
+      "version": "0.1.2.14",
+      "date": "2026-12-09",
+      "title": "Dynamic Dashboard Order",
+      "changes": [
+        "In Zustand C steht die Ligatabelle vor dem letzten Spieltag",
+        "In A und B bleibt der Spieltag vor der Tabelle"
+      ]
+    },
     {
       "version": "0.1.2.13",
       "date": "2026-12-09",
