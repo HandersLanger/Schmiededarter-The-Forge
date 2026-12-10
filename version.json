@@ -1,6 +1,17 @@
 {
-  "version": "0.3.1.0",
+  "version": "0.3.1.1",
   "history": [
+    {
+      "version": "0.3.1.1",
+      "date": "2026-12-10",
+      "title": "Tour Card · Einstellungen",
+      "changes": [
+        "Neue Einstellungsgruppen mit silbernen SVGs",
+        "Korrigierte Ein-/Aus-Schalter",
+        "Anzeigegröße über drei Auswahlkacheln",
+        "Automatisches lokales Speichern"
+      ]
+    },
     {
       "version": "0.3.1.0",
       "date": "2026-12-10",
