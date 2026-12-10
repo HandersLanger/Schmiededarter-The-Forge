@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.46",
+  "version": "0.1.2.47",
   "history": [
+    {
+      "version": "0.1.2.47",
+      "date": "2026-12-10",
+      "title": "Achievement-Verwaltung",
+      "changes": [
+        "Jährliche Bronze-, Silber- und Gold-Schwellenwerte im Adminbereich",
+        "Vorbereitete Kataloge für weitere Spielmodi"
+      ]
+    },
     {
       "version": "0.1.2.46",
       "date": "2026-12-09",
