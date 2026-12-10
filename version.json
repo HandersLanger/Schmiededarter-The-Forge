@@ -1,6 +1,16 @@
 {
-  "version": "0.2.2.3",
+  "version": "0.2.2.4",
   "history": [
+    {
+      "version": "0.2.2.4",
+      "date": "2026-12-10",
+      "title": "Tour Card · Kacheloptik",
+      "changes": [
+        "Bierdiensttexte zentriert",
+        "Navigationspfeile entfernt",
+        "SVGs und Beschriftungen vergrößert und zentriert"
+      ]
+    },
     {
       "version": "0.2.2.3",
       "date": "2026-12-10",
