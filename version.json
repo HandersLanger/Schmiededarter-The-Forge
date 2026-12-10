@@ -1,6 +1,15 @@
 {
-  "version": "0.3.3.2",
+  "version": "0.3.3.3",
   "history": [
+    {
+      "version": "0.3.3.3",
+      "date": "2026-12-10",
+      "title": "Wiederherstellung",
+      "changes": [
+        "Freigegebenen Stand 0.3.2.0 wiederhergestellt",
+        "Automatische Aktualisierung über Service Worker zur Wiederherstellung"
+      ]
+    },
     {
       "version": "0.3.3.2",
       "date": "2026-12-10",
