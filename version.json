@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.7",
+  "version": "0.3.3.8",
   "history": [
+    {
+      "version": "0.3.3.8",
+      "date": "2026-12-10",
+      "title": "Zentrale Entwicklungsdaten",
+      "changes": [
+        "Testspielstände und Testphase in separatem Firestore-Dokument",
+        "Synchronisierungsstatus im Adminbereich",
+        "Produktivdaten unverändert"
+      ]
+    },
     {
       "version": "0.3.3.7",
       "date": "2026-12-10",
