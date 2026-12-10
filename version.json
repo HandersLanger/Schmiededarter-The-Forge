@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.10",
+  "version": "0.3.3.11",
   "history": [
+    {
+      "version": "0.3.3.11",
+      "date": "2026-12-10",
+      "title": "Live-Spieltag 2026",
+      "changes": [
+        "Gruppen nach Ligaplatz und Teilnehmerzahl",
+        "Spieltag starten und aktive Gruppe wechseln",
+        "Spielerliste für weitere Spieltage behalten"
+      ]
+    },
     {
       "version": "0.3.3.10",
       "date": "2026-12-10",
