@@ -1,6 +1,16 @@
 {
-  "version": "0.3.1.6",
+  "version": "0.3.1.7",
   "history": [
+    {
+      "version": "0.3.1.7",
+      "date": "2026-12-10",
+      "title": "Festes Spieltags-Dashboard",
+      "changes": [
+        "Persönliche Dashboard-Anzeigeoptionen ausschließlich in Phase C",
+        "Standardabstände und Schriftgröße in Phase A und B",
+        "Hinweis im Einstellungsmenü"
+      ]
+    },
     {
       "version": "0.3.1.6",
       "date": "2026-12-10",
