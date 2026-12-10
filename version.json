@@ -1,6 +1,15 @@
 {
-  "version": "0.2.2.8",
+  "version": "0.2.2.9",
   "history": [
+    {
+      "version": "0.2.2.9",
+      "date": "2026-12-10",
+      "title": "Tour Card · Tabellenverlauf",
+      "changes": [
+        "Formkurve anhand der Tabellenposition nach abgeschlossenen Spieltagen",
+        "Platz 1 oben und Veränderung zum vorherigen Spieltag"
+      ]
+    },
     {
       "version": "0.2.2.8",
       "date": "2026-12-10",
