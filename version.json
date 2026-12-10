@@ -1,6 +1,14 @@
 {
-  "version": "0.2.2.10",
+  "version": "0.2.2.11",
   "history": [
+    {
+      "version": "0.2.2.11",
+      "date": "2026-12-10",
+      "title": "Tour Card · Kompakte Kategorieauswahl",
+      "changes": [
+        "Dezenter Auswahlbutton mit kleinerem SVG und rechtsbündigem Pfeil"
+      ]
+    },
     {
       "version": "0.2.2.10",
       "date": "2026-12-10",
