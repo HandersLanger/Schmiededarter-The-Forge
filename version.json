@@ -1,6 +1,16 @@
 {
-  "version": "0.3.2.0",
+  "version": "0.3.3.0",
   "history": [
+    {
+      "version": "0.3.3.0",
+      "date": "2026-12-10",
+      "title": "Persönliches Dashboard",
+      "changes": [
+        "Neue Ruhephasen-Übersicht mit Teilnahme, Spielmodus und Bierdienst",
+        "Persönliche Form und vorbereitete Fortschrittsmodule",
+        "Rückfallstand 0.3.2.0 im Git-Verlauf erhalten"
+      ]
+    },
     {
       "version": "0.3.2.0",
       "date": "2026-12-10",
