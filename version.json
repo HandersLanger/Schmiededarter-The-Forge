@@ -1,6 +1,15 @@
 {
-  "version": "0.2.2.13",
+  "version": "0.2.2.14",
   "history": [
+    {
+      "version": "0.2.2.14",
+      "date": "2026-12-10",
+      "title": "Tour Card · Achievement-Anforderungen",
+      "changes": [
+        "Punktehamster 100+ und Schweres Geschütz 140+",
+        "Schnellschuss 301 und Kurzer Prozess 501 unabhängig von In-/Out-Variante"
+      ]
+    },
     {
       "version": "0.2.2.13",
       "date": "2026-12-10",
