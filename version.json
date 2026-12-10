@@ -1,6 +1,15 @@
 {
-  "version": "0.3.3.4",
+  "version": "0.3.3.5",
   "history": [
+    {
+      "version": "0.3.3.5",
+      "date": "2026-12-10",
+      "title": "Stabiler Dashboard-Stand",
+      "changes": [
+        "Getesteten Stand 0.3.3.3 wiederhergestellt",
+        "Neues Phase-C-Design verworfen"
+      ]
+    },
     {
       "version": "0.3.3.4",
       "date": "2026-12-10",
