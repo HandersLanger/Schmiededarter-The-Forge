@@ -1,6 +1,16 @@
 {
-  "version": "0.2.2.5",
+  "version": "0.2.2.6",
   "history": [
+    {
+      "version": "0.2.2.6",
+      "date": "2026-12-10",
+      "title": "Globale Zurück-Navigation",
+      "changes": [
+        "Hardware-Zurückbutton navigiert eine Ebene zurück",
+        "Popups und Tour-Card-Unterseiten berücksichtigt",
+        "Dashboard gegen versehentliches Verlassen abgesichert"
+      ]
+    },
     {
       "version": "0.2.2.5",
       "date": "2026-12-10",
