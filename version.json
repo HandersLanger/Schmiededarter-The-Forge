@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.6",
+  "version": "0.3.3.7",
   "history": [
+    {
+      "version": "0.3.3.7",
+      "date": "2026-12-10",
+      "title": "Live 2026 / Development 2027",
+      "changes": [
+        "2026 als Standard",
+        "Separater Entwicklungs-Dashboardpfad",
+        "Testspieltag und Testabstimmungen nur im Entwicklungsmodus"
+      ]
+    },
     {
       "version": "0.3.3.6",
       "date": "2026-12-10",
