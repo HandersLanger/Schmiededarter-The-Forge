@@ -1,6 +1,18 @@
 {
-  "version": "0.3.1.1",
+  "version": "0.3.1.2",
   "history": [
+    {
+      "version": "0.3.1.2",
+      "date": "2026-12-10",
+      "title": "Personal Settings Redesign",
+      "changes": [
+        "25 Anzeigeoptionen in fünf einklappbaren Gruppen",
+        "SVG-Schalter mit AN/AUS und Sammelauswahl",
+        "Kachelabstände, Schriftgröße und Live-Vorschau",
+        "Automatisches Speichern und Zurücksetzen",
+        "Noch nicht verfügbare Funktionen gekennzeichnet"
+      ]
+    },
     {
       "version": "0.3.1.1",
       "date": "2026-12-10",
