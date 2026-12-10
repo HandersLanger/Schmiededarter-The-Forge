@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.3",
+  "version": "0.3.3.4",
   "history": [
+    {
+      "version": "0.3.3.4",
+      "date": "2026-12-10",
+      "title": "Persönliches Dashboard – neuer Versuch",
+      "changes": [
+        "Phase-C-Design wiederhergestellt",
+        "Dashboard-Aufbau zeitlich von Anmeldung getrennt",
+        "Fehlerabfang mit Rückbau der Modulreihenfolge"
+      ]
+    },
     {
       "version": "0.3.3.3",
       "date": "2026-12-10",
