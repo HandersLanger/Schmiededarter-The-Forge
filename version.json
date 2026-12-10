@@ -1,6 +1,18 @@
 {
-  "version": "0.2.2.14",
+  "version": "0.3.0.0",
   "history": [
+    {
+      "version": "0.3.0.0",
+      "date": "2026-12-10",
+      "title": "Hall of Fame",
+      "changes": [
+        "Hall of Fame im Forge-Design mit Saisonfilter und Siegertreppchen",
+        "Maximizer: Top 3 der 180er",
+        "Legendäre Achievements mit ersten Freischaltungen je Spieler",
+        "Best Leg Average, MPR und Short Games",
+        "Maximumjäger entfernt, Dreifach eingeschlagen ergänzt"
+      ]
+    },
     {
       "version": "0.2.2.14",
       "date": "2026-12-10",
