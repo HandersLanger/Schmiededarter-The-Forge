@@ -1,6 +1,15 @@
 {
-  "version": "0.1.2.49",
+  "version": "0.1.2.50",
   "history": [
+    {
+      "version": "0.1.2.50",
+      "date": "2026-12-10",
+      "title": "Development-Test und Achievement-Vorschau",
+      "changes": [
+        "Development Dashboard Test standardmäßig eingeklappt",
+        "Zufällige bildschirmfüllende Achievement-Testauszeichnung"
+      ]
+    },
     {
       "version": "0.1.2.49",
       "date": "2026-12-10",
