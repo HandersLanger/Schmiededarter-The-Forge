@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.5",
+  "version": "0.3.3.6",
   "history": [
+    {
+      "version": "0.3.3.6",
+      "date": "2026-12-10",
+      "title": "C1.1 – Saison-Test",
+      "changes": [
+        "Admin-Vorschau 2026 LIVE und 2027 DEV",
+        "Alte Dashboard-Testelemente ausgeblendet",
+        "Keine Änderung an Ligadaten oder Anmeldung"
+      ]
+    },
     {
       "version": "0.3.3.5",
       "date": "2026-12-10",
