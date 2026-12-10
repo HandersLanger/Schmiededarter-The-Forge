@@ -1,6 +1,15 @@
 {
-  "version": "0.2.2.4",
+  "version": "0.2.2.5",
   "history": [
+    {
+      "version": "0.2.2.5",
+      "date": "2026-12-10",
+      "title": "Tour Card · Profilbild",
+      "changes": [
+        "Fotoauswahl als SVG-Kachel",
+        "Zweistufige Fotoauswahl und Übernahme"
+      ]
+    },
     {
       "version": "0.2.2.4",
       "date": "2026-12-10",
