@@ -1,6 +1,14 @@
 {
-  "version": "0.1.2.47",
+  "version": "0.1.2.48",
   "history": [
+    {
+      "version": "0.1.2.48",
+      "date": "2026-12-10",
+      "title": "High-Finish-Schwellenwerte",
+      "changes": [
+        "Aus die Maus: Bronze 100+, Silber 120+, Gold 140+"
+      ]
+    },
     {
       "version": "0.1.2.47",
       "date": "2026-12-10",
