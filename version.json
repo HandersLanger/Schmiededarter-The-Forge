@@ -1,6 +1,16 @@
 {
-  "version": "0.2.2.6",
+  "version": "0.2.2.7",
   "history": [
+    {
+      "version": "0.2.2.7",
+      "date": "2026-12-10",
+      "title": "Tour Card · Statistikdesign",
+      "changes": [
+        "Ligakarriere mit Siegquotenring und Saisonfilter",
+        "Formkurve für erfasste Testspieltage",
+        "Wurfstatistik mit 100+, 140+ und 180 sowie Modusfilter"
+      ]
+    },
     {
       "version": "0.2.2.6",
       "date": "2026-12-10",
