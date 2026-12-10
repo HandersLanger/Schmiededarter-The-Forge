@@ -1,6 +1,14 @@
 {
-  "version": "0.3.1.4",
+  "version": "0.3.1.5",
   "history": [
+    {
+      "version": "0.3.1.5",
+      "date": "2026-12-10",
+      "title": "Startende Gruppe",
+      "changes": [
+        "Startende Gruppe im Vorbereitungsmodus mit Spielbereitschaft anzeigen"
+      ]
+    },
     {
       "version": "0.3.1.4",
       "date": "2026-12-10",
