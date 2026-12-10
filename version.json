@@ -1,6 +1,16 @@
 {
-  "version": "0.3.0.0",
+  "version": "0.3.1.0",
   "history": [
+    {
+      "version": "0.3.1.0",
+      "date": "2026-12-10",
+      "title": "Dynamische Rekordkategorien",
+      "changes": [
+        "Sechs zusätzliche Spielkategorien mit eigenen Rekorden vorbereitet",
+        "Saisonbezogene Freischaltung aus offiziellen finalen Modusentscheidungen",
+        "Einheitliche SVG-Kacheln und Siegertreppchen"
+      ]
+    },
     {
       "version": "0.3.0.0",
       "date": "2026-12-10",
