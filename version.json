@@ -1,6 +1,16 @@
 {
-  "version": "0.3.1.8",
+  "version": "0.3.2.0",
   "history": [
+    {
+      "version": "0.3.2.0",
+      "date": "2026-12-10",
+      "title": "Live-Spieltag",
+      "changes": [
+        "Aktive Gruppe mit LIVE-Anzeige und manueller Ergebniserfassung",
+        "Bestätigter Gruppenwechsel nach zwei Spielen (Standard)",
+        "Aufklappbare Gruppenübersicht mit Spielständen"
+      ]
+    },
     {
       "version": "0.3.1.8",
       "date": "2026-12-10",
