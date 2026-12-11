@@ -1,6 +1,16 @@
 {
-  "version": "0.9.6.0",
+  "version": "0.9.6.1",
   "history": [
+    {
+      "version": "0.9.6.1",
+      "date": "2026-12-11",
+      "title": "Admin Dashboard Polish",
+      "changes": [
+        "Persönlichen Bereich aus Admin-Navigation entfernt",
+        "Abmelden ans Dashboard-Ende verschoben",
+        "Administration-Schriftzug entfernt"
+      ]
+    },
     {
       "version": "0.9.6.0",
       "date": "2026-12-11",
