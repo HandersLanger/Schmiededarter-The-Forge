@@ -1,6 +1,14 @@
 {
-  "version": "0.9.6.7",
+  "version": "0.9.6.8",
   "history": [
+    {
+      "version": "0.9.6.8",
+      "date": "2026-12-11",
+      "title": "2027 Availability Labels",
+      "changes": [
+        "Achievements und Hall of Fame als deaktivierte Kacheln mit Hinweis Verfügbar ab 2027"
+      ]
+    },
     {
       "version": "0.9.6.7",
       "date": "2026-12-11",
