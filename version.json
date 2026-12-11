@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.11",
+  "version": "0.3.2.12",
   "history": [
+    {
+      "version": "0.3.2.12",
+      "date": "2026-12-11",
+      "title": "Monatssieg korrekt berechnen",
+      "changes": [
+        "Einzelsiege vor Siegquote; Tagessiege nicht wertungsrelevant",
+        "Gastspieler ausgeschlossen; historische Ehrung ohne Punktebuchung"
+      ]
+    },
     {
       "version": "0.3.2.11",
       "date": "2026-12-11",
