@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.13",
+  "version": "0.3.4.14",
   "history": [
+    {
+      "version": "0.3.4.14",
+      "date": "2026-12-11",
+      "title": "Teilnehmerauswahl",
+      "changes": [
+        "Aktuelle Zusagen direkt vom Server laden",
+        "Zusagen erneut übernehmen und manuelle Auswahl optional zurücksetzen",
+        "Importstatus sichtbar"
+      ]
+    },
     {
       "version": "0.3.4.13",
       "date": "2026-12-11",
