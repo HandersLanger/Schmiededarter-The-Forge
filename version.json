@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.32",
+  "version": "0.3.2.33",
   "history": [
+    {
+      "version": "0.3.2.33",
+      "date": "2026-12-11",
+      "title": "Einladungscodes",
+      "changes": [
+        "FORGE-Codes mit fünf Ziffern",
+        "Kopierbutton in der Spielerverwaltung"
+      ]
+    },
     {
       "version": "0.3.2.32",
       "date": "2026-12-11",
