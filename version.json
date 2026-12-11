@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.41",
+  "version": "0.3.4.42",
   "history": [
+    {
+      "version": "0.3.4.42",
+      "date": "2026-12-11",
+      "title": "Spielerzuordnung 2025",
+      "changes": [
+        "Tobi und TwoBeers in persönlicher Statistik zusammengeführt"
+      ]
+    },
     {
       "version": "0.3.4.41",
       "date": "2026-12-11",
