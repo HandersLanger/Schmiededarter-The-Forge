@@ -1,6 +1,17 @@
 {
-  "version": "0.3.4.17",
+  "version": "0.3.4.18",
   "history": [
+    {
+      "version": "0.3.4.18",
+      "date": "2026-12-11",
+      "title": "Spieltag und Zusagen synchronisieren",
+      "changes": [
+        "Gleicher Spielplan für Admin und Spieler",
+        "Aktuelle Spielerliste vor Zusagenabgleich laden",
+        "Alte manuelle Vorauswahl nicht übernehmen",
+        "Status direkt in Teilnehmerauswahl anzeigen"
+      ]
+    },
     {
       "version": "0.3.4.17",
       "date": "2026-12-11",
