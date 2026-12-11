@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.26",
+  "version": "0.3.4.27",
   "history": [
+    {
+      "version": "0.3.4.27",
+      "date": "2026-12-11",
+      "title": "Forge-Korrekturfenster",
+      "changes": [
+        "Eigenes Bestätigungsfenster für Spieltagskorrekturen mit Punkteübersicht"
+      ]
+    },
     {
       "version": "0.3.4.26",
       "date": "2026-12-11",
