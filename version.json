@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.32",
+  "version": "0.3.4.33",
   "history": [
+    {
+      "version": "0.3.4.33",
+      "date": "2026-12-11",
+      "title": "Champion Control",
+      "changes": [
+        "Tages- und Monatssieger korrigieren",
+        "Korrekturgrund und Forge-Speicherabfrage",
+        "Teilnehmerwechsel-Hinweis entfernt"
+      ]
+    },
     {
       "version": "0.3.4.32",
       "date": "2026-12-11",
