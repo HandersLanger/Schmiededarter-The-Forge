@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.33",
+  "version": "0.3.3.0",
   "history": [
+    {
+      "version": "0.3.3.0",
+      "date": "2026-12-11",
+      "title": "JOIN THE FORGE",
+      "changes": [
+        "Registrierungsablauf mit persönlichem Einladungslink",
+        "Einmalige Profilverknüpfung vorbereitet; Firebase-Regeln erforderlich"
+      ]
+    },
     {
       "version": "0.3.2.33",
       "date": "2026-12-11",
