@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.12",
+  "version": "0.3.2.13",
   "history": [
+    {
+      "version": "0.3.2.13",
+      "date": "2026-12-11",
+      "title": "Decider um den Monatssieg",
+      "changes": [
+        "Bei identischen Einzelsiegen und identischer Siegquote Decider anzeigen",
+        "Beteiligte Spieler in Monatsauswertung nennen"
+      ]
+    },
     {
       "version": "0.3.2.12",
       "date": "2026-12-11",
