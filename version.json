@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.0",
+  "version": "0.3.2.1",
   "history": [
+    {
+      "version": "0.3.2.1",
+      "date": "2026-12-11",
+      "title": "Privater Saisonimport 2026",
+      "changes": [
+        "JSON-Datei auswählen und Saison 2026 mit Sicherung aktualisieren",
+        "Historische Daten separat speichern; Saison 2025 unverändert"
+      ]
+    },
     {
       "version": "0.3.2.0",
       "date": "2026-12-10",
