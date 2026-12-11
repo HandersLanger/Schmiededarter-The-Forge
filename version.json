@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.6",
+  "version": "0.3.2.7",
   "history": [
+    {
+      "version": "0.3.2.7",
+      "date": "2026-12-11",
+      "title": "Aufgeräumte Spieltagshistorie",
+      "changes": [
+        "Monatspfeile und Rundensiege-Untermenü entfernt",
+        "Sommer- und Saisonabschluss nur als dezenter Vermerk nach Termin"
+      ]
+    },
     {
       "version": "0.3.2.6",
       "date": "2026-12-11",
