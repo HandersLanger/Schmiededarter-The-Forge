@@ -1,6 +1,14 @@
 {
-  "version": "0.9.6.2",
+  "version": "0.9.6.3",
   "history": [
+    {
+      "version": "0.9.6.3",
+      "date": "2026-12-11",
+      "title": "Participant Selection",
+      "changes": [
+        "Aktivierte Spieltagsteilnehmer grün hervorgehoben"
+      ]
+    },
     {
       "version": "0.9.6.2",
       "date": "2026-12-11",
