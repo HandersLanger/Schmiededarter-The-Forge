@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.29",
+  "version": "0.3.4.30",
   "history": [
+    {
+      "version": "0.3.4.30",
+      "date": "2026-12-11",
+      "title": "Gruppen-Speicherabfrage",
+      "changes": [
+        "Forge-Bestätigung mit Gruppennummer, alten und neuen Ergebnissen sowie Tabellenänderungen"
+      ]
+    },
     {
       "version": "0.3.4.29",
       "date": "2026-12-11",
