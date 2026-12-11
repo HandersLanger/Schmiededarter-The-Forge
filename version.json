@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.34",
+  "version": "0.3.4.35",
   "history": [
+    {
+      "version": "0.3.4.35",
+      "date": "2026-12-11",
+      "title": "Matchday Decider",
+      "changes": [
+        "Sieger bei Gleichstand auswählen und bestätigen",
+        "Decider lokal speichern und bei geänderten Ergebnissen verwerfen"
+      ]
+    },
     {
       "version": "0.3.4.34",
       "date": "2026-12-11",
