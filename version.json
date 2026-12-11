@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.38",
+  "version": "0.3.4.39",
   "history": [
+    {
+      "version": "0.3.4.39",
+      "date": "2026-12-11",
+      "title": "Season Archive",
+      "changes": [
+        "Ligatabelle und Spieltage je Saison zusammengeführt",
+        "Historische Spieltage 2025 im Forge-Design"
+      ]
+    },
     {
       "version": "0.3.4.38",
       "date": "2026-12-11",
