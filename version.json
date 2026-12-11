@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.24",
+  "version": "0.3.4.25",
   "history": [
+    {
+      "version": "0.3.4.25",
+      "date": "2026-12-11",
+      "title": "League Control",
+      "changes": [
+        "Saisonwahl und Tabellenkorrektur mit Änderungsverlauf",
+        "Spieltagshistorie lesbar"
+      ]
+    },
     {
       "version": "0.3.4.24",
       "date": "2026-12-11",
