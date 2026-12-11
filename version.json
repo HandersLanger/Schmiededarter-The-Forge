@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.35",
+  "version": "0.3.4.36",
   "history": [
+    {
+      "version": "0.3.4.36",
+      "date": "2026-12-11",
+      "title": "Decider – Designfeinschliff",
+      "changes": [
+        "Alle Decider-Spieler nebeneinander",
+        "Goldene SVG-Krone bei Auswahl"
+      ]
+    },
     {
       "version": "0.3.4.35",
       "date": "2026-12-11",
