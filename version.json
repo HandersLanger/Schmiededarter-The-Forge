@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.21",
+  "version": "0.3.2.22",
   "history": [
+    {
+      "version": "0.3.2.22",
+      "date": "2026-12-11",
+      "title": "Spieltag starten",
+      "changes": [
+        "Matchday Control als Kachel im Admindashboard",
+        "Rücknavigation zum Adminbereich"
+      ]
+    },
     {
       "version": "0.3.2.21",
       "date": "2026-12-11",
