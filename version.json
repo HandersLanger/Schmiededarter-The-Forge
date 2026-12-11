@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.26",
+  "version": "0.3.2.27",
   "history": [
+    {
+      "version": "0.3.2.27",
+      "date": "2026-12-11",
+      "title": "Einheitliche Spielerzeilen",
+      "changes": [
+        "Feste Zusatzzeile für Gastkennzeichnung und spätere Dartnamen",
+        "Einheitliche Höhe der Punkteanzeigen"
+      ]
+    },
     {
       "version": "0.3.2.26",
       "date": "2026-12-11",
