@@ -1,6 +1,16 @@
 {
-  "version": "0.9.7.5",
+  "version": "0.9.7.6",
   "history": [
+    {
+      "version": "0.9.7.6",
+      "date": "2026-12-11",
+      "title": "Personal Control",
+      "changes": [
+        "Aktuelle Dashboard-Kacheln unabhängig ein- und ausschalten",
+        "Tour Card Leistungsübersicht und Titel separat steuerbar",
+        "Veraltete Dashboard-Schalter entfernt; bestehender Einstellungsstil erhalten"
+      ]
+    },
     {
       "version": "0.9.7.5",
       "date": "2026-12-11",
