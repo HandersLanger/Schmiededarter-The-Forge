@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.15",
+  "version": "0.3.4.16",
   "history": [
+    {
+      "version": "0.3.4.16",
+      "date": "2026-12-11",
+      "title": "Automatische Zusagenübernahme",
+      "changes": [
+        "Teilnehmer beim Öffnen neu aus Zusagen bestimmen",
+        "Zusätzlicher Abgleich über verknüpfte Spielerprofile",
+        "Schutz vorhandener Ergebnisse sichtbar"
+      ]
+    },
     {
       "version": "0.3.4.15",
       "date": "2026-12-11",
