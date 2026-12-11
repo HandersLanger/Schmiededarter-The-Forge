@@ -1,6 +1,16 @@
 {
-  "version": "0.9.3.6",
+  "version": "0.9.4.0",
   "history": [
+    {
+      "version": "0.9.4.0",
+      "date": "2026-12-11",
+      "title": "Player Profiles",
+      "changes": [
+        "Spielernamen in Ligatabelle öffnen öffentliche Ligastatistik",
+        "Saisonstatistik und Ewige Tabelle für andere Spieler",
+        "Überflüssige Dashboard-Zurück-Buttons ausgeblendet"
+      ]
+    },
     {
       "version": "0.9.3.6",
       "date": "2026-12-11",
