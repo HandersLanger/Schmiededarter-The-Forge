@@ -1,5 +1,9 @@
 # THE FORGE – Changelog
 
+## 2026-12-11 – 0.9.7.3 Adaptive Icon Fix
+- Separates maskable SVG mit schwarzem Hintergrund; bestehendes PNG bleibt erhalten.
+- Manifest und Versionsangaben aktualisiert. Android/Brave-Installation noch zu testen.
+
 ## 2026-12-11 – Entwicklungsdokumentation
 - Projektstatus, Designrichtlinien, Architekturübersicht und Changelog eingeführt.
 - Keine Änderung am App-Code, an Spielerdaten oder an der App-Versionsnummer.
