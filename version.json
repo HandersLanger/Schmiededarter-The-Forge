@@ -1,6 +1,16 @@
 {
-  "version": "0.9.7.6",
+  "version": "0.9.7.7",
   "history": [
+    {
+      "version": "0.9.7.7",
+      "date": "2026-12-11",
+      "title": "Settings Polish",
+      "changes": [
+        "Veraltete Live-Vorschau vollständig entfernt",
+        "Einstellungen mit Stahltextur, Kupferrahmen und kupferfarbenen SVGs",
+        "Darstellungsoptionen und automatische Speicherung beibehalten"
+      ]
+    },
     {
       "version": "0.9.7.6",
       "date": "2026-12-11",
