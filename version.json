@@ -1,6 +1,14 @@
 {
-  "version": "0.3.2.30",
+  "version": "0.3.2.31",
   "history": [
+    {
+      "version": "0.3.2.31",
+      "date": "2026-12-11",
+      "title": "Einheitliche Ergebnisanzeige",
+      "changes": [
+        "Reservierte Dartnamen-Zeile und einheitliche Siegeshöhe"
+      ]
+    },
     {
       "version": "0.3.2.30",
       "date": "2026-12-11",
