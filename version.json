@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.39",
+  "version": "0.3.4.40",
   "history": [
+    {
+      "version": "0.3.4.40",
+      "date": "2026-12-11",
+      "title": "Ligaarchiv – Live-Tabelle",
+      "changes": [
+        "Live-Abonnement der Saisontabelle",
+        "Konkrete Fehlermeldung für fehlende Archivdaten 2025"
+      ]
+    },
     {
       "version": "0.3.4.39",
       "date": "2026-12-11",
