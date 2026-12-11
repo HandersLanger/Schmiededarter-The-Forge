@@ -1,6 +1,15 @@
 {
-  "version": "0.3.3.2",
+  "version": "0.3.3.3",
   "history": [
+    {
+      "version": "0.3.3.3",
+      "date": "2026-12-11",
+      "title": "Bierdienst-Vorschau",
+      "changes": [
+        "Aktueller Bierdienst mit Datum und bis zu zwei Folgeterminen",
+        "Kompakte horizontale SVG-Pfeile; keine leeren Folgetermine"
+      ]
+    },
     {
       "version": "0.3.3.2",
       "date": "2026-12-11",
