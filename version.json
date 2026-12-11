@@ -1,6 +1,15 @@
 {
-  "version": "0.9.1.1",
+  "version": "0.9.2.0",
   "history": [
+    {
+      "version": "0.9.2.0",
+      "date": "2026-12-11",
+      "title": "Command Bar",
+      "changes": [
+        "Feste Navigation für Home, Tabelle, Spieltag und Tour Card",
+        "Bestehende Navigation und Teilnahmeabstimmung wiederverwendet"
+      ]
+    },
     {
       "version": "0.9.1.1",
       "date": "2026-12-11",
