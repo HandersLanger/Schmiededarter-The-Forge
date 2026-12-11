@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.10",
+  "version": "0.3.2.11",
   "history": [
+    {
+      "version": "0.3.2.11",
+      "date": "2026-12-11",
+      "title": "Historische Monatsauswertung",
+      "changes": [
+        "Monatsauswertung aus vergangenen Spieltagsmonaten öffnen",
+        "Bestehende Pokalansicht mit historischen Tagessiegen; unklare Sieger nicht erfinden"
+      ]
+    },
     {
       "version": "0.3.2.10",
       "date": "2026-12-11",
