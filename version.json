@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.33",
+  "version": "0.3.4.34",
   "history": [
+    {
+      "version": "0.3.4.34",
+      "date": "2026-12-11",
+      "title": "Matchday Center – Einzelgruppe",
+      "changes": [
+        "Bei einer Gruppe durchgehend Siege erfassen ohne Wechselbestätigung",
+        "Gesamtzahl gespielter Spiele anzeigen"
+      ]
+    },
     {
       "version": "0.3.4.33",
       "date": "2026-12-11",
