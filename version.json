@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.18",
+  "version": "0.3.2.19",
   "history": [
+    {
+      "version": "0.3.2.19",
+      "date": "2026-12-11",
+      "title": "Einheitliches Spielerdesign",
+      "changes": [
+        "SVG-Spielerfiguren in allen Matchday-Ebenen",
+        "Gastkennzeichnung und zentrierte Spielernamen"
+      ]
+    },
     {
       "version": "0.3.2.18",
       "date": "2026-12-11",
