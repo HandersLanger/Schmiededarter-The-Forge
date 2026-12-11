@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.31",
+  "version": "0.3.2.32",
   "history": [
+    {
+      "version": "0.3.2.32",
+      "date": "2026-12-11",
+      "title": "Kontentrennung",
+      "changes": [
+        "Separate Administrator-ID und Hansi-Spieler-ID",
+        "Exklusiver Kontowechsel mit erneuter Anmeldung"
+      ]
+    },
     {
       "version": "0.3.2.31",
       "date": "2026-12-11",
