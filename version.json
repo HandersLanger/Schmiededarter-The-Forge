@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.27",
+  "version": "0.3.4.28",
   "history": [
+    {
+      "version": "0.3.4.28",
+      "date": "2026-12-11",
+      "title": "Korrekturen zurücksetzen",
+      "changes": [
+        "Ungespeicherte Spieler-, Gruppen- und Spieltagskorrekturen zurücksetzen"
+      ]
+    },
     {
       "version": "0.3.4.27",
       "date": "2026-12-11",
