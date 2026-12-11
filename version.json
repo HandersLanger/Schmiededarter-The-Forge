@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.3",
+  "version": "0.3.2.4",
   "history": [
+    {
+      "version": "0.3.2.4",
+      "date": "2026-12-11",
+      "title": "Fehlerkorrektur Spieltagshistorie",
+      "changes": [
+        "Veralteten Testdatenverweis entfernt",
+        "Ladefehler sichtbar anzeigen und erneutes Laden ermöglichen"
+      ]
+    },
     {
       "version": "0.3.2.3",
       "date": "2026-12-11",
