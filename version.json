@@ -1,6 +1,14 @@
 {
-  "version": "0.9.3.3",
+  "version": "0.9.3.4",
   "history": [
+    {
+      "version": "0.9.3.4",
+      "date": "2026-12-11",
+      "title": "Profilbild",
+      "changes": [
+        "Profilbild zentriert und rahmenfüllend ohne Verzerrung"
+      ]
+    },
     {
       "version": "0.9.3.3",
       "date": "2026-12-11",
