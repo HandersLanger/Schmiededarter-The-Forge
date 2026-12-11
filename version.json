@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.36",
+  "version": "0.3.4.37",
   "history": [
+    {
+      "version": "0.3.4.37",
+      "date": "2026-12-11",
+      "title": "Archiv 2025",
+      "changes": [
+        "Admin-Import mit Sicherung und historischer Spieltagsansicht"
+      ]
+    },
     {
       "version": "0.3.4.36",
       "date": "2026-12-11",
