@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.29",
+  "version": "0.3.2.30",
   "history": [
+    {
+      "version": "0.3.2.30",
+      "date": "2026-12-11",
+      "title": "Spieltagsauswertung im Forge-Design",
+      "changes": [
+        "Gruppenkarten mit Ergebnissen und integriertem Tagessieger",
+        "Goldene Siegerhervorhebung und Decider-Hinweis"
+      ]
+    },
     {
       "version": "0.3.2.29",
       "date": "2026-12-11",
