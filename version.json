@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.7",
+  "version": "0.3.4.8",
   "history": [
+    {
+      "version": "0.3.4.8",
+      "date": "2026-12-11",
+      "title": "Ersatzspieler entfernen",
+      "changes": [
+        "Dezente Löschoption für Ersatzspieler",
+        "Reguläre Einteilung wiederherstellen"
+      ]
+    },
     {
       "version": "0.3.4.7",
       "date": "2026-12-11",
