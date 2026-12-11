@@ -1,6 +1,14 @@
 {
-  "version": "0.9.1.0",
+  "version": "0.9.1.1",
   "history": [
+    {
+      "version": "0.9.1.1",
+      "date": "2026-12-11",
+      "title": "Spielerprofil aufgeräumt",
+      "changes": [
+        "Veraltete Bierdienstprognose aus persönlichem Bereich entfernt"
+      ]
+    },
     {
       "version": "0.9.1.0",
       "date": "2026-12-11",
