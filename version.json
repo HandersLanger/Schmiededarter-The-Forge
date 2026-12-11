@@ -1,6 +1,16 @@
 {
-  "version": "0.9.3.1",
+  "version": "0.9.3.2",
   "history": [
+    {
+      "version": "0.9.3.2",
+      "date": "2026-12-11",
+      "title": "Dashboard Polish",
+      "changes": [
+        "Stahlblau und Kupfer für neue Dashboardelemente",
+        "Großes randfüllendes Profilbild und markanter Dartname",
+        "Deutsche Dashboardüberschriften"
+      ]
+    },
     {
       "version": "0.9.3.1",
       "date": "2026-12-11",
