@@ -1,6 +1,15 @@
 {
-  "version": "0.3.3.3",
+  "version": "0.3.4.0",
   "history": [
+    {
+      "version": "0.3.4.0",
+      "date": "2026-12-11",
+      "title": "Teilnehmerverwaltung",
+      "changes": [
+        "Zu- und Absagen pro Spieltag und Konto",
+        "Gemeinsame Teilnehmerübersicht via Firebase; Regeln erforderlich"
+      ]
+    },
     {
       "version": "0.3.3.3",
       "date": "2026-12-11",
