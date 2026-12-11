@@ -1,6 +1,16 @@
 {
-  "version": "0.9.6.3",
+  "version": "0.9.6.4",
   "history": [
+    {
+      "version": "0.9.6.4",
+      "date": "2026-12-11",
+      "title": "Matchday Management Cleanup",
+      "changes": [
+        "Offizieller Reset in Ligaverwaltung → Spieltage verwalten",
+        "Untere Navigation öffnet direkt den Spielbetrieb",
+        "Doppelte Spieltagsverwaltung entfernt"
+      ]
+    },
     {
       "version": "0.9.6.3",
       "date": "2026-12-11",
