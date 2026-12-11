@@ -1,6 +1,16 @@
 {
-  "version": "0.9.6.5",
+  "version": "0.9.6.6",
   "history": [
+    {
+      "version": "0.9.6.6",
+      "date": "2026-12-11",
+      "title": "Season 2027 Preview",
+      "changes": [
+        "Achievements und Hall of Fame für Spieler bis 2027 ausgeblendet",
+        "Wurfstatistiken und Average mit Saisonhinweis",
+        "Adminverwaltung unverändert"
+      ]
+    },
     {
       "version": "0.9.6.5",
       "date": "2026-12-11",
