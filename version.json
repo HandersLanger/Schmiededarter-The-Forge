@@ -1,6 +1,19 @@
 {
-  "version": "0.9.5.0",
+  "version": "0.9.6.0",
   "history": [
+    {
+      "version": "0.9.6.0",
+      "date": "2026-12-11",
+      "title": "Forge Admin Refinement",
+      "changes": [
+        "Sechs Verwaltungskacheln und Spieltagsverwaltung",
+        "Saisonbezogene Archivimporte und Importstatus",
+        "Spieltagsdiagnose und Reset im Matchday Control",
+        "Hall of Fame öffnet Achievementverwaltung",
+        "Systemdiagnose und Updates getrennt von Spieltagswerkzeugen",
+        "Schmiededarter-Logo mit weicher Glut"
+      ]
+    },
     {
       "version": "0.9.5.0",
       "date": "2026-12-11",
