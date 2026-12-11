@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.21",
+  "version": "0.3.4.22",
   "history": [
+    {
+      "version": "0.3.4.22",
+      "date": "2026-12-11",
+      "title": "Lokalen Spieltagsentwurf zurücksetzen",
+      "changes": [
+        "Lokale Sicherung vor bestätigtem Neustart",
+        "Erneuter Zusagenimport ohne Änderung veröffentlichter Ergebnisse"
+      ]
+    },
     {
       "version": "0.3.4.21",
       "date": "2026-12-11",
