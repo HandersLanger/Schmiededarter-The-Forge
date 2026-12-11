@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.7",
+  "version": "0.3.2.8",
   "history": [
+    {
+      "version": "0.3.2.8",
+      "date": "2026-12-11",
+      "title": "Größere Ligatabelle",
+      "changes": [
+        "Alle neun Statistikspalten unverändert",
+        "Scrollfenster für neun Spieler mit eigener Platzierung und Mein Platz"
+      ]
+    },
     {
       "version": "0.3.2.7",
       "date": "2026-12-11",
