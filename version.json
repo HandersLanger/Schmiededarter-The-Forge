@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.28",
+  "version": "0.3.2.29",
   "history": [
+    {
+      "version": "0.3.2.29",
+      "date": "2026-12-11",
+      "title": "Live-Sortierung beim Ausbullen",
+      "changes": [
+        "Großer Drag-and-drop-Griff ohne Pfeile",
+        "Animiertes Ausweichen der Spielerkacheln während des Ziehens"
+      ]
+    },
     {
       "version": "0.3.2.28",
       "date": "2026-12-11",
