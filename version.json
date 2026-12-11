@@ -1,6 +1,14 @@
 {
-  "version": "0.3.2.15",
+  "version": "0.3.2.16",
   "history": [
+    {
+      "version": "0.3.2.16",
+      "date": "2026-12-11",
+      "title": "Monatliche Spieltagnummerierung",
+      "changes": [
+        "Spieltagnummer beginnt jeden Monat bei 1"
+      ]
+    },
     {
       "version": "0.3.2.15",
       "date": "2026-12-11",
