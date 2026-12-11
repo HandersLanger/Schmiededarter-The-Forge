@@ -1,6 +1,16 @@
 {
-  "version": "0.9.6.8",
+  "version": "0.9.6.9",
   "history": [
+    {
+      "version": "0.9.6.9",
+      "date": "2026-12-11",
+      "title": "Historical Form Curve",
+      "changes": [
+        "Persönliche Formkurven aus Spieltagsarchiven 2025 und 2026",
+        "Dynamische Spieltagsachse und feste Rangachse",
+        "Hinweis bei Abweichungen zur offiziellen Punktetabelle"
+      ]
+    },
     {
       "version": "0.9.6.8",
       "date": "2026-12-11",
