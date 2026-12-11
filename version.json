@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.5",
+  "version": "0.3.4.6",
   "history": [
+    {
+      "version": "0.3.4.6",
+      "date": "2026-12-11",
+      "title": "Beer Control Speicherprüfung",
+      "changes": [
+        "Datum und Spielername vor Speicherung validieren",
+        "Konkrete Fehlermeldung statt undefined"
+      ]
+    },
     {
       "version": "0.3.4.5",
       "date": "2026-12-11",
