@@ -1,6 +1,15 @@
 {
-  "version": "0.9.3.0",
+  "version": "0.9.3.1",
   "history": [
+    {
+      "version": "0.9.3.1",
+      "date": "2026-12-11",
+      "title": "Interface Refinement",
+      "changes": [
+        "Flache bildschirmbreite Kommandoleiste",
+        "Persönliche Profilkachel mit lokalem Profilbild und Dartnamen"
+      ]
+    },
     {
       "version": "0.9.3.0",
       "date": "2026-12-11",
