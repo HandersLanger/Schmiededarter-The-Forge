@@ -1,6 +1,16 @@
 {
-  "version": "0.3.2.19",
+  "version": "0.3.2.20",
   "history": [
+    {
+      "version": "0.3.2.20",
+      "date": "2026-12-11",
+      "title": "Gruppeneinteilung und Design",
+      "changes": [
+        "Gruppen nach aktuellem Tabellenrang statt abwechselnder Verteilung",
+        "Ausgewogene Gruppengrößen und Gastplätze",
+        "Kupferfarbene Gruppenkarten und Startrotation"
+      ]
+    },
     {
       "version": "0.3.2.19",
       "date": "2026-12-11",
