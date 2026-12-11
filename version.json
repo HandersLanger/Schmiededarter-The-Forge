@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.18",
+  "version": "0.3.4.19",
   "history": [
+    {
+      "version": "0.3.4.19",
+      "date": "2026-12-11",
+      "title": "Rollback auf 0.3.4.12",
+      "changes": [
+        "Vollständiger früherer Anwendungscode wiederhergestellt",
+        "Firebase unverändert"
+      ]
+    },
     {
       "version": "0.3.4.18",
       "date": "2026-12-11",
