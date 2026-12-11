@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.42",
+  "version": "0.9.0.0",
   "history": [
+    {
+      "version": "0.9.0.0",
+      "date": "2026-12-11",
+      "title": "Archiv 2025 – Datumsfix",
+      "changes": [
+        "Historische Spieltage ohne Datum sicher darstellen",
+        "Entwicklungsstand 0.9.0.0"
+      ]
+    },
     {
       "version": "0.3.4.42",
       "date": "2026-12-11",
