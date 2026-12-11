@@ -1,6 +1,16 @@
 {
-  "version": "0.9.3.5",
+  "version": "0.9.3.6",
   "history": [
+    {
+      "version": "0.9.3.6",
+      "date": "2026-12-11",
+      "title": "Forge Performance",
+      "changes": [
+        "Leichte statische Stahlstruktur ohne SVG-Rauschfilter",
+        "Keine animierten Kartenschatten oder dauerhaften Hintergrundfunken",
+        "Kupferakzente und Layout bleiben erhalten"
+      ]
+    },
     {
       "version": "0.9.3.5",
       "date": "2026-12-11",
