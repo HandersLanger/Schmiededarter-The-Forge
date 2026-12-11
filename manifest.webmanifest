@@ -9,10 +9,16 @@
   "theme_color": "#101820",
   "icons": [
     {
-      "src": "forge-app-icon.png?v=20261211-2",
+      "src": "forge-app-icon.png?v=20261211-3",
       "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "forge-maskable-v0973.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
