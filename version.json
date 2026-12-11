@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.20",
+  "version": "0.3.2.21",
   "history": [
+    {
+      "version": "0.3.2.21",
+      "date": "2026-12-11",
+      "title": "Gastverteilung und Gruppendesign",
+      "changes": [
+        "Gäste gleichmäßig ab stärkster Gruppe verteilen",
+        "Gruppenkarten näher am Forge-Entwurf"
+      ]
+    },
     {
       "version": "0.3.2.20",
       "date": "2026-12-11",
