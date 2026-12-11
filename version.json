@@ -1,6 +1,16 @@
 {
-  "version": "0.9.2.0",
+  "version": "0.9.3.0",
   "history": [
+    {
+      "version": "0.9.3.0",
+      "date": "2026-12-11",
+      "title": "Road to Monthly Champion",
+      "changes": [
+        "Monatspodium und Monatstabelle aus bestätigten Spieltagen",
+        "Hall of Fame und Archiv als große SVG-Kacheln",
+        "Tour Card nur noch über Kommandoleiste"
+      ]
+    },
     {
       "version": "0.9.2.0",
       "date": "2026-12-11",
