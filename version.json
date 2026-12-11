@@ -1,6 +1,14 @@
 {
-  "version": "0.3.2.17",
+  "version": "0.3.2.18",
   "history": [
+    {
+      "version": "0.3.2.18",
+      "date": "2026-12-11",
+      "title": "Matchday Ablaufdesign",
+      "changes": [
+        "Grafische SVG-Fortschrittsanzeige für alle vier Ebenen"
+      ]
+    },
     {
       "version": "0.3.2.17",
       "date": "2026-12-11",
