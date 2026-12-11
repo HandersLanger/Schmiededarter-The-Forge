@@ -1,6 +1,16 @@
 {
-  "version": "0.3.3.1",
+  "version": "0.3.3.2",
   "history": [
+    {
+      "version": "0.3.3.2",
+      "date": "2026-12-11",
+      "title": "Persönliche Tabellenposition",
+      "changes": [
+        "Mitgliedsprofil beim Öffnen erneut laden",
+        "Scrollposition nach Layoutberechnung setzen",
+        "Spielernamen normalisieren"
+      ]
+    },
     {
       "version": "0.3.3.1",
       "date": "2026-12-11",
