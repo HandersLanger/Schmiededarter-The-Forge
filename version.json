@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.1",
+  "version": "0.3.4.2",
   "history": [
+    {
+      "version": "0.3.4.2",
+      "date": "2026-12-11",
+      "title": "Next Matchday Design",
+      "changes": [
+        "Aufklappbare Abstimmung mit direkter Teilnehmerübersicht",
+        "Kompakte Abstimmungskacheln und farbige Spieler-SVGs"
+      ]
+    },
     {
       "version": "0.3.4.1",
       "date": "2026-12-11",
