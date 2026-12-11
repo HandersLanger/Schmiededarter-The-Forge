@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.31",
+  "version": "0.3.4.32",
   "history": [
+    {
+      "version": "0.3.4.32",
+      "date": "2026-12-11",
+      "title": "Matchday Editor – Designfeinschliff",
+      "changes": [
+        "Mehr Abstand zwischen Datumsauswahl und Editor-Titel"
+      ]
+    },
     {
       "version": "0.3.4.31",
       "date": "2026-12-11",
