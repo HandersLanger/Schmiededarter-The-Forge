@@ -1,6 +1,15 @@
 {
-  "version": "0.9.7.1",
+  "version": "0.9.7.2",
   "history": [
+    {
+      "version": "0.9.7.2",
+      "date": "2026-12-11",
+      "title": "Startup Cache Fix",
+      "changes": [
+        "App-Start lädt HTML ohne HTTP-Zwischenspeicher",
+        "Service Worker wird ohne HTTP-Cache geprüft"
+      ]
+    },
     {
       "version": "0.9.7.1",
       "date": "2026-12-11",
