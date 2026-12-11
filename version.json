@@ -1,6 +1,17 @@
 {
-  "version": "0.9.3.2",
+  "version": "0.9.3.3",
   "history": [
+    {
+      "version": "0.9.3.3",
+      "date": "2026-12-11",
+      "title": "Battle Worn Steel",
+      "changes": [
+        "Abgenutzte Stahloberflächen, Rost und Kupfer",
+        "Pulsierende Glutakzente",
+        "Zentrierte Podium-SVGs",
+        "Letzter Monatssieger"
+      ]
+    },
     {
       "version": "0.9.3.2",
       "date": "2026-12-11",
