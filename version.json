@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.25",
+  "version": "0.3.4.26",
   "history": [
+    {
+      "version": "0.3.4.26",
+      "date": "2026-12-11",
+      "title": "Matchday Editor",
+      "changes": [
+        "Forge-Auswahlfelder und Gruppenkarten",
+        "Korrektur abgeschlossener Spieltage 2026 mit Tabellenabgleich",
+        "Monatssiegeränderungen und Teilnehmerwechsel vorerst gesperrt"
+      ]
+    },
     {
       "version": "0.3.4.25",
       "date": "2026-12-11",
