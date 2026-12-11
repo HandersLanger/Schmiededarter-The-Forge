@@ -1,6 +1,14 @@
 {
-  "version": "0.3.4.6",
+  "version": "0.3.4.7",
   "history": [
+    {
+      "version": "0.3.4.7",
+      "date": "2026-12-11",
+      "title": "Bierdienst Datumskorrektur",
+      "changes": [
+        "Aktuelles Spieltagsdatum korrekt an Status- und Ersatzspieleraktionen übergeben"
+      ]
+    },
     {
       "version": "0.3.4.6",
       "date": "2026-12-11",
