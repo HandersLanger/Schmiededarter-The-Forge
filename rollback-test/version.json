@@ -1,0 +1,1356 @@
+{
+  "version": "0.3.4.12",
+  "history": [
+    {
+      "version": "0.3.4.12",
+      "date": "2026-12-11",
+      "title": "Monthly Champion – Gold Edition",
+      "changes": [
+        "Goldrahmen, Lorbeerkranz und großer Pokal",
+        "Monat und Ligapunkte prominent dargestellt",
+        "Cache-Busting beim Aktualisieren"
+      ]
+    },
+    {
+      "version": "0.3.4.11",
+      "date": "2026-12-11",
+      "title": "Monthly Champion",
+      "changes": [
+        "Monatssieger im goldenen Tagessiegerdesign",
+        "Zusätzliches Pokal-SVG über Krone und Spieler"
+      ]
+    },
+    {
+      "version": "0.3.4.10",
+      "date": "2026-12-11",
+      "title": "Spieler-Dashboard Design",
+      "changes": [
+        "Spieltagsergebnisse mit SVG-Spielern",
+        "Goldene Tagessiegerkarten",
+        "Persönliche Statistik mit Tabellenplatz und Siegquote"
+      ]
+    },
+    {
+      "version": "0.3.4.9",
+      "date": "2026-12-11",
+      "title": "Spieler-Dashboard Navigation",
+      "changes": [
+        "Letzter Spieltag direkt im Archiv",
+        "Tagessieger-Podium und Monatsauszeichnung",
+        "Meine Statistik öffnet Tour Card"
+      ]
+    },
+    {
+      "version": "0.3.4.8",
+      "date": "2026-12-11",
+      "title": "Ersatzspieler entfernen",
+      "changes": [
+        "Dezente Löschoption für Ersatzspieler",
+        "Reguläre Einteilung wiederherstellen"
+      ]
+    },
+    {
+      "version": "0.3.4.7",
+      "date": "2026-12-11",
+      "title": "Bierdienst Datumskorrektur",
+      "changes": [
+        "Aktuelles Spieltagsdatum korrekt an Status- und Ersatzspieleraktionen übergeben"
+      ]
+    },
+    {
+      "version": "0.3.4.6",
+      "date": "2026-12-11",
+      "title": "Beer Control Speicherprüfung",
+      "changes": [
+        "Datum und Spielername vor Speicherung validieren",
+        "Konkrete Fehlermeldung statt undefined"
+      ]
+    },
+    {
+      "version": "0.3.4.5",
+      "date": "2026-12-11",
+      "title": "Kompakte Bierdienstkachel",
+      "changes": [
+        "Kompakte einzeilige Kachelanordnung mit SVG-Pfeil",
+        "Alten Übernahmebutton ausgeblendet; freiwillige Übernahme nur für Spieler im aufgeklappten Bereich"
+      ]
+    },
+    {
+      "version": "0.3.4.4",
+      "date": "2026-12-11",
+      "title": "BEER CONTROL",
+      "changes": [
+        "Admin-Bierdienstverwaltung und dauerhafte Freistellungen",
+        "Aufklappbare persönliche Bierdienstvorschau",
+        "Firebase-Anbindung für Bierdienst und freiwillige Übernahme"
+      ]
+    },
+    {
+      "version": "0.3.4.3",
+      "date": "2026-12-11",
+      "title": "Abstände und Abstimmungs-Toggle",
+      "changes": [
+        "Abstände in Next Matchday angepasst",
+        "Erneuter Klick setzt Teilnahme auf offen; Firebase-Regel ergänzen"
+      ]
+    },
+    {
+      "version": "0.3.4.2",
+      "date": "2026-12-11",
+      "title": "Next Matchday Design",
+      "changes": [
+        "Aufklappbare Abstimmung mit direkter Teilnehmerübersicht",
+        "Kompakte Abstimmungskacheln und farbige Spieler-SVGs"
+      ]
+    },
+    {
+      "version": "0.3.4.1",
+      "date": "2026-12-11",
+      "title": "Anmeldungen in Matchday Control",
+      "changes": [
+        "Zusagen automatisch vorauswählen",
+        "Manuelle Admin-Auswahl pro Datum erhalten",
+        "Keine Änderung am Teilnehmerdesign"
+      ]
+    },
+    {
+      "version": "0.3.4.0",
+      "date": "2026-12-11",
+      "title": "Teilnehmerverwaltung",
+      "changes": [
+        "Zu- und Absagen pro Spieltag und Konto",
+        "Gemeinsame Teilnehmerübersicht via Firebase; Regeln erforderlich"
+      ]
+    },
+    {
+      "version": "0.3.3.3",
+      "date": "2026-12-11",
+      "title": "Bierdienst-Vorschau",
+      "changes": [
+        "Aktueller Bierdienst mit Datum und bis zu zwei Folgeterminen",
+        "Kompakte horizontale SVG-Pfeile; keine leeren Folgetermine"
+      ]
+    },
+    {
+      "version": "0.3.3.2",
+      "date": "2026-12-11",
+      "title": "Persönliche Tabellenposition",
+      "changes": [
+        "Mitgliedsprofil beim Öffnen erneut laden",
+        "Scrollposition nach Layoutberechnung setzen",
+        "Spielernamen normalisieren"
+      ]
+    },
+    {
+      "version": "0.3.3.1",
+      "date": "2026-12-11",
+      "title": "Spielerdashboard",
+      "changes": [
+        "Persönliche Tabelle anhand verknüpftem Profil",
+        "Standardübersichten mit realen Saisondaten",
+        "Keine Vorbereitungsphase im Spielerdashboard"
+      ]
+    },
+    {
+      "version": "0.3.3.0",
+      "date": "2026-12-11",
+      "title": "JOIN THE FORGE",
+      "changes": [
+        "Registrierungsablauf mit persönlichem Einladungslink",
+        "Einmalige Profilverknüpfung vorbereitet; Firebase-Regeln erforderlich"
+      ]
+    },
+    {
+      "version": "0.3.2.33",
+      "date": "2026-12-11",
+      "title": "Einladungscodes",
+      "changes": [
+        "FORGE-Codes mit fünf Ziffern",
+        "Kopierbutton in der Spielerverwaltung"
+      ]
+    },
+    {
+      "version": "0.3.2.32",
+      "date": "2026-12-11",
+      "title": "Kontentrennung",
+      "changes": [
+        "Separate Administrator-ID und Hansi-Spieler-ID",
+        "Exklusiver Kontowechsel mit erneuter Anmeldung"
+      ]
+    },
+    {
+      "version": "0.3.2.31",
+      "date": "2026-12-11",
+      "title": "Einheitliche Ergebnisanzeige",
+      "changes": [
+        "Reservierte Dartnamen-Zeile und einheitliche Siegeshöhe"
+      ]
+    },
+    {
+      "version": "0.3.2.30",
+      "date": "2026-12-11",
+      "title": "Spieltagsauswertung im Forge-Design",
+      "changes": [
+        "Gruppenkarten mit Ergebnissen und integriertem Tagessieger",
+        "Goldene Siegerhervorhebung und Decider-Hinweis"
+      ]
+    },
+    {
+      "version": "0.3.2.29",
+      "date": "2026-12-11",
+      "title": "Live-Sortierung beim Ausbullen",
+      "changes": [
+        "Großer Drag-and-drop-Griff ohne Pfeile",
+        "Animiertes Ausweichen der Spielerkacheln während des Ziehens"
+      ]
+    },
+    {
+      "version": "0.3.2.28",
+      "date": "2026-12-11",
+      "title": "Ausbullen und Anwurfreihenfolge",
+      "changes": [
+        "Anwurfreihenfolge vor dem ersten Gruppenspiel bestätigen",
+        "Touch-Drag-and-Drop und Pfeiltasten",
+        "Reihenfolge pro Gruppe lokal speichern"
+      ]
+    },
+    {
+      "version": "0.3.2.27",
+      "date": "2026-12-11",
+      "title": "Einheitliche Spielerzeilen",
+      "changes": [
+        "Feste Zusatzzeile für Gastkennzeichnung und spätere Dartnamen",
+        "Einheitliche Höhe der Punkteanzeigen"
+      ]
+    },
+    {
+      "version": "0.3.2.26",
+      "date": "2026-12-11",
+      "title": "Darstellung der Punkteerfassung",
+      "changes": [
+        "Styles auf Matchday Control übertragen",
+        "SVG-Größen, Spielerfelder und Fortschrittsbalken korrigiert"
+      ]
+    },
+    {
+      "version": "0.3.2.25",
+      "date": "2026-12-11",
+      "title": "Klassische Spieltagserfassung",
+      "changes": [
+        "Spieler nebeneinander mit SVG und Siegesanzeige",
+        "Nur aktive Gruppe und Fortschritt über zwei Spiele",
+        "Gruppenwechsel per Bestätigung"
+      ]
+    },
+    {
+      "version": "0.3.2.24",
+      "date": "2026-12-11",
+      "title": "Persönliches Admin-Dashboard",
+      "changes": [
+        "Spieltag starten direkt auf dem Hauptdashboard des Admins",
+        "Spieler-Dashboard unverändert"
+      ]
+    },
+    {
+      "version": "0.3.2.23",
+      "date": "2026-12-11",
+      "title": "Dezenter Gruppenbutton",
+      "changes": [
+        "Vollständigkeitsbutton als dezente Textaktion"
+      ]
+    },
+    {
+      "version": "0.3.2.22",
+      "date": "2026-12-11",
+      "title": "Spieltag starten",
+      "changes": [
+        "Matchday Control als Kachel im Admindashboard",
+        "Rücknavigation zum Adminbereich"
+      ]
+    },
+    {
+      "version": "0.3.2.21",
+      "date": "2026-12-11",
+      "title": "Gastverteilung und Gruppendesign",
+      "changes": [
+        "Gäste gleichmäßig ab stärkster Gruppe verteilen",
+        "Gruppenkarten näher am Forge-Entwurf"
+      ]
+    },
+    {
+      "version": "0.3.2.20",
+      "date": "2026-12-11",
+      "title": "Gruppeneinteilung und Design",
+      "changes": [
+        "Gruppen nach aktuellem Tabellenrang statt abwechselnder Verteilung",
+        "Ausgewogene Gruppengrößen und Gastplätze",
+        "Kupferfarbene Gruppenkarten und Startrotation"
+      ]
+    },
+    {
+      "version": "0.3.2.19",
+      "date": "2026-12-11",
+      "title": "Einheitliches Spielerdesign",
+      "changes": [
+        "SVG-Spielerfiguren in allen Matchday-Ebenen",
+        "Gastkennzeichnung und zentrierte Spielernamen"
+      ]
+    },
+    {
+      "version": "0.3.2.18",
+      "date": "2026-12-11",
+      "title": "Matchday Ablaufdesign",
+      "changes": [
+        "Grafische SVG-Fortschrittsanzeige für alle vier Ebenen"
+      ]
+    },
+    {
+      "version": "0.3.2.17",
+      "date": "2026-12-11",
+      "title": "Matchday Navigation",
+      "changes": [
+        "Zurück-Button pro Ebene",
+        "Ergebnisse bei unveränderten Gruppen erhalten",
+        "Sicherheitsabfrage vor Ergebnisreset"
+      ]
+    },
+    {
+      "version": "0.3.2.16",
+      "date": "2026-12-11",
+      "title": "Monatliche Spieltagnummerierung",
+      "changes": [
+        "Spieltagnummer beginnt jeden Monat bei 1"
+      ]
+    },
+    {
+      "version": "0.3.2.15",
+      "date": "2026-12-11",
+      "title": "Matchday Control",
+      "changes": [
+        "Admin-Teilnehmerauswahl mit SVG und runden Kontrollkästchen",
+        "Spieltag-Auswahl aus Saisonhistorie",
+        "Lokaler Matchday-Entwurf"
+      ]
+    },
+    {
+      "version": "0.3.2.13",
+      "date": "2026-12-11",
+      "title": "Decider um den Monatssieg",
+      "changes": [
+        "Bei identischen Einzelsiegen und identischer Siegquote Decider anzeigen",
+        "Beteiligte Spieler in Monatsauswertung nennen"
+      ]
+    },
+    {
+      "version": "0.3.2.12",
+      "date": "2026-12-11",
+      "title": "Monatssieg korrekt berechnen",
+      "changes": [
+        "Einzelsiege vor Siegquote; Tagessiege nicht wertungsrelevant",
+        "Gastspieler ausgeschlossen; historische Ehrung ohne Punktebuchung"
+      ]
+    },
+    {
+      "version": "0.3.2.11",
+      "date": "2026-12-11",
+      "title": "Historische Monatsauswertung",
+      "changes": [
+        "Monatsauswertung aus vergangenen Spieltagsmonaten öffnen",
+        "Bestehende Pokalansicht mit historischen Tagessiegen; unklare Sieger nicht erfinden"
+      ]
+    },
+    {
+      "version": "0.3.2.10",
+      "date": "2026-12-11",
+      "title": "Größere und übersichtlichere Ligatabelle",
+      "changes": [
+        "Entwicklungsspalte nur in ausführlicher Tabelle entfernt",
+        "Größere Schrift und Tabellenzeilen; Dashboard unverändert"
+      ]
+    },
+    {
+      "version": "0.3.2.9",
+      "date": "2026-12-11",
+      "title": "Spieltagshistorie direkt aus Ligatabelle",
+      "changes": [
+        "Verlinkte Kachel im festen Tabellenkopf",
+        "Direkter Rückweg zur Ligatabelle"
+      ]
+    },
+    {
+      "version": "0.3.2.8",
+      "date": "2026-12-11",
+      "title": "Größere Ligatabelle",
+      "changes": [
+        "Alle neun Statistikspalten unverändert",
+        "Scrollfenster für neun Spieler mit eigener Platzierung und Mein Platz"
+      ]
+    },
+    {
+      "version": "0.3.2.7",
+      "date": "2026-12-11",
+      "title": "Aufgeräumte Spieltagshistorie",
+      "changes": [
+        "Monatspfeile und Rundensiege-Untermenü entfernt",
+        "Sommer- und Saisonabschluss nur als dezenter Vermerk nach Termin"
+      ]
+    },
+    {
+      "version": "0.3.2.6",
+      "date": "2026-12-11",
+      "title": "Entfallene Spieltage im Archiv",
+      "changes": [
+        "Ausgefallene Spieltage rot als ENTFALLEN kennzeichnen",
+        "Entfallene Termine separat zählen; geplante Spieltage bleiben verborgen"
+      ]
+    },
+    {
+      "version": "0.3.2.5",
+      "date": "2026-12-11",
+      "title": "Monatskacheln im Spieltagsarchiv",
+      "changes": [
+        "Abgeschlossene Spieltage nach Monaten gruppieren",
+        "Geplante und ausgefallene Termine aus dem Spieltagsarchiv ausblenden"
+      ]
+    },
+    {
+      "version": "0.3.2.4",
+      "date": "2026-12-11",
+      "title": "Fehlerkorrektur Spieltagshistorie",
+      "changes": [
+        "Veralteten Testdatenverweis entfernt",
+        "Ladefehler sichtbar anzeigen und erneutes Laden ermöglichen"
+      ]
+    },
+    {
+      "version": "0.3.2.3",
+      "date": "2026-12-11",
+      "title": "Originale Spieltagshistorie 2026",
+      "changes": [
+        "Importierte Spieltage statt Testdaten anzeigen",
+        "Gruppenergebnisse, Decider, Gastspieler, Rundensiege und Bierdienst anzeigen"
+      ]
+    },
+    {
+      "version": "0.3.2.2",
+      "date": "2026-12-11",
+      "title": "Aktive Kalendersaison",
+      "changes": [
+        "Aktuelle Saison beim Login laden",
+        "Fiktive Spieltagskacheln in aktiver Saison ausblenden"
+      ]
+    },
+    {
+      "version": "0.3.2.1",
+      "date": "2026-12-11",
+      "title": "Privater Saisonimport 2026",
+      "changes": [
+        "JSON-Datei auswählen und Saison 2026 mit Sicherung aktualisieren",
+        "Historische Daten separat speichern; Saison 2025 unverändert"
+      ]
+    },
+    {
+      "version": "0.3.2.0",
+      "date": "2026-12-10",
+      "title": "Live-Spieltag",
+      "changes": [
+        "Aktive Gruppe mit LIVE-Anzeige und manueller Ergebniserfassung",
+        "Bestätigter Gruppenwechsel nach zwei Spielen (Standard)",
+        "Aufklappbare Gruppenübersicht mit Spielständen"
+      ]
+    },
+    {
+      "version": "0.3.1.8",
+      "date": "2026-12-10",
+      "title": "Einstellungen",
+      "changes": [
+        "Internen Phasenhinweis aus dem Einstellungsmenü entfernt"
+      ]
+    },
+    {
+      "version": "0.3.1.7",
+      "date": "2026-12-10",
+      "title": "Festes Spieltags-Dashboard",
+      "changes": [
+        "Persönliche Dashboard-Anzeigeoptionen ausschließlich in Phase C",
+        "Standardabstände und Schriftgröße in Phase A und B",
+        "Hinweis im Einstellungsmenü"
+      ]
+    },
+    {
+      "version": "0.3.1.6",
+      "date": "2026-12-10",
+      "title": "Dashboard ohne Layout-Polling",
+      "changes": [
+        "Sekündliche Dashboard-Neuanordnung entfernt",
+        "Aktualisierung bei Spielstandsänderungen",
+        "Keine automatische Rücknavigation bei Abstimmungsende"
+      ]
+    },
+    {
+      "version": "0.3.1.5",
+      "date": "2026-12-10",
+      "title": "Startende Gruppe",
+      "changes": [
+        "Startende Gruppe im Vorbereitungsmodus mit Spielbereitschaft anzeigen"
+      ]
+    },
+    {
+      "version": "0.3.1.4",
+      "date": "2026-12-10",
+      "title": "Stabile Dashboard-Phasen",
+      "changes": [
+        "Sichtbarkeit der Tagessieger zentral gesteuert",
+        "Persönliche Anzeigeoptionen mit Spieltagsphase synchronisiert",
+        "Konkurrierende Sichtbarkeitssteuerung entfernt"
+      ]
+    },
+    {
+      "version": "0.3.1.3",
+      "date": "2026-12-10",
+      "title": "Profilbild-Aufbereitung",
+      "changes": [
+        "Automatische JPEG-Komprimierung auf maximal 500 KB",
+        "Quadratischer Ausschnitt mit optionaler Gesichtserkennung",
+        "Profilbild-Vorschau vor Speicherung"
+      ]
+    },
+    {
+      "version": "0.3.1.2",
+      "date": "2026-12-10",
+      "title": "Personal Settings Redesign",
+      "changes": [
+        "25 Anzeigeoptionen in fünf einklappbaren Gruppen",
+        "SVG-Schalter mit AN/AUS und Sammelauswahl",
+        "Kachelabstände, Schriftgröße und Live-Vorschau",
+        "Automatisches Speichern und Zurücksetzen",
+        "Noch nicht verfügbare Funktionen gekennzeichnet"
+      ]
+    },
+    {
+      "version": "0.3.1.1",
+      "date": "2026-12-10",
+      "title": "Tour Card · Einstellungen",
+      "changes": [
+        "Neue Einstellungsgruppen mit silbernen SVGs",
+        "Korrigierte Ein-/Aus-Schalter",
+        "Anzeigegröße über drei Auswahlkacheln",
+        "Automatisches lokales Speichern"
+      ]
+    },
+    {
+      "version": "0.3.1.0",
+      "date": "2026-12-10",
+      "title": "Dynamische Rekordkategorien",
+      "changes": [
+        "Sechs zusätzliche Spielkategorien mit eigenen Rekorden vorbereitet",
+        "Saisonbezogene Freischaltung aus offiziellen finalen Modusentscheidungen",
+        "Einheitliche SVG-Kacheln und Siegertreppchen"
+      ]
+    },
+    {
+      "version": "0.3.0.0",
+      "date": "2026-12-10",
+      "title": "Hall of Fame",
+      "changes": [
+        "Hall of Fame im Forge-Design mit Saisonfilter und Siegertreppchen",
+        "Maximizer: Top 3 der 180er",
+        "Legendäre Achievements mit ersten Freischaltungen je Spieler",
+        "Best Leg Average, MPR und Short Games",
+        "Maximumjäger entfernt, Dreifach eingeschlagen ergänzt"
+      ]
+    },
+    {
+      "version": "0.2.2.14",
+      "date": "2026-12-10",
+      "title": "Tour Card · Achievement-Anforderungen",
+      "changes": [
+        "Punktehamster 100+ und Schweres Geschütz 140+",
+        "Schnellschuss 301 und Kurzer Prozess 501 unabhängig von In-/Out-Variante"
+      ]
+    },
+    {
+      "version": "0.2.2.13",
+      "date": "2026-12-10",
+      "title": "Navigation · Popup-Rückkehr",
+      "changes": [
+        "Scrollposition vor Popup speichern und beim Schließen wiederherstellen",
+        "Popup startet oben ohne Hintergrundseite zurückzusetzen",
+        "Zurück-Taste schließt zuletzt geöffnetes Popup"
+      ]
+    },
+    {
+      "version": "0.2.2.12",
+      "date": "2026-12-10",
+      "title": "Tour Card · Trophäensammlung",
+      "changes": [
+        "Spielervergleich entfernt",
+        "Achievement-Galerie mit drei Medaillen je Reihe und Detaildialog",
+        "Fortschrittsanzeigen für verfügbare Werte",
+        "Kategorieauswahl ohne Pfeil"
+      ]
+    },
+    {
+      "version": "0.2.2.11",
+      "date": "2026-12-10",
+      "title": "Tour Card · Kompakte Kategorieauswahl",
+      "changes": [
+        "Dezenter Auswahlbutton mit kleinerem SVG und rechtsbündigem Pfeil"
+      ]
+    },
+    {
+      "version": "0.2.2.10",
+      "date": "2026-12-10",
+      "title": "Tour Card · Kategorieauswahl",
+      "changes": [
+        "Eigenes Forge-Auswahlfenster mit Spielkategorie-SVGs",
+        "Aktive Kategorie kupferfarben hervorgehoben"
+      ]
+    },
+    {
+      "version": "0.2.2.9",
+      "date": "2026-12-10",
+      "title": "Tour Card · Tabellenverlauf",
+      "changes": [
+        "Formkurve anhand der Tabellenposition nach abgeschlossenen Spieltagen",
+        "Platz 1 oben und Veränderung zum vorherigen Spieltag"
+      ]
+    },
+    {
+      "version": "0.2.2.8",
+      "date": "2026-12-10",
+      "title": "Tour Card · Scoring",
+      "changes": [
+        "Spielkategorien statt Spielvarianten",
+        "Zentrierte kupferfarbene Scoring-Überschriften",
+        "Admin: manuelle Scoring-Erfassung je Saison"
+      ]
+    },
+    {
+      "version": "0.2.2.7",
+      "date": "2026-12-10",
+      "title": "Tour Card · Statistikdesign",
+      "changes": [
+        "Ligakarriere mit Siegquotenring und Saisonfilter",
+        "Formkurve für erfasste Testspieltage",
+        "Wurfstatistik mit 100+, 140+ und 180 sowie Modusfilter"
+      ]
+    },
+    {
+      "version": "0.2.2.6",
+      "date": "2026-12-10",
+      "title": "Globale Zurück-Navigation",
+      "changes": [
+        "Hardware-Zurückbutton navigiert eine Ebene zurück",
+        "Popups und Tour-Card-Unterseiten berücksichtigt",
+        "Dashboard gegen versehentliches Verlassen abgesichert"
+      ]
+    },
+    {
+      "version": "0.2.2.5",
+      "date": "2026-12-10",
+      "title": "Tour Card · Profilbild",
+      "changes": [
+        "Fotoauswahl als SVG-Kachel",
+        "Zweistufige Fotoauswahl und Übernahme"
+      ]
+    },
+    {
+      "version": "0.2.2.4",
+      "date": "2026-12-10",
+      "title": "Tour Card · Kacheloptik",
+      "changes": [
+        "Bierdiensttexte zentriert",
+        "Navigationspfeile entfernt",
+        "SVGs und Beschriftungen vergrößert und zentriert"
+      ]
+    },
+    {
+      "version": "0.2.2.3",
+      "date": "2026-12-10",
+      "title": "Tour Card · Designüberarbeitung",
+      "changes": [
+        "Eigene Unterseiten mit SVG-Navigation",
+        "Stahloptik für Eingabemasken, Statistik und Einstellungen",
+        "Achievement-Voraussetzungen aufklappbar",
+        "Bierdienstübersicht und Anzeigegröße"
+      ]
+    },
+    {
+      "version": "0.2.2.2",
+      "date": "2026-12-10",
+      "title": "Login · Initialisierungsfehler behoben",
+      "changes": [
+        "Tour Card und Achievement-Code in Firebase-Modul verschoben",
+        "Initialisierung des Tabellenstands korrigiert",
+        "Versionsnummer an Tour Card Modul angepasst"
+      ]
+    },
+    {
+      "version": "0.1.3.1",
+      "date": "2026-12-10",
+      "title": "Tour Card · Integration",
+      "changes": [
+        "Tour Card mit aktuellem Tabellenstand und persönlichem Ligarang verknüpft",
+        "Persönliche Dashboard-Einstellungen für Tabelle und letzten Spieltag",
+        "Neue Funktionsversionsreihe 0.1.3"
+      ]
+    },
+    {
+      "version": "0.1.2.50",
+      "date": "2026-12-10",
+      "title": "Development-Test und Achievement-Vorschau",
+      "changes": [
+        "Development Dashboard Test standardmäßig eingeklappt",
+        "Zufällige bildschirmfüllende Achievement-Testauszeichnung"
+      ]
+    },
+    {
+      "version": "0.1.2.49",
+      "date": "2026-12-10",
+      "title": "Tour Card · erster Entwurf",
+      "changes": [
+        "Spielerprofil und lokale Profilbildwahl",
+        "Ligastatistiken und Spielervergleich",
+        "Achievement-Katalog mit SVG-Medaillen und saisonalen Schwellenwerten"
+      ]
+    },
+    {
+      "version": "0.1.2.48",
+      "date": "2026-12-10",
+      "title": "High-Finish-Schwellenwerte",
+      "changes": [
+        "Aus die Maus: Bronze 100+, Silber 120+, Gold 140+"
+      ]
+    },
+    {
+      "version": "0.1.2.47",
+      "date": "2026-12-10",
+      "title": "Achievement-Verwaltung",
+      "changes": [
+        "Jährliche Bronze-, Silber- und Gold-Schwellenwerte im Adminbereich",
+        "Vorbereitete Kataloge für weitere Spielmodi"
+      ]
+    },
+    {
+      "version": "0.1.2.46",
+      "date": "2026-12-09",
+      "title": "Ausrichtung und Tabellenlesbarkeit",
+      "changes": [
+        "Gemeinsame Rasterzeilen für zentrierte Spieleranzeigen",
+        "Größere Spielernamen und kleinere Punktzahlen"
+      ]
+    },
+    {
+      "version": "0.1.2.44",
+      "date": "2026-12-09",
+      "title": "Zentrierte Spieltagsanzeige",
+      "changes": [
+        "Spieltagsüberschrift, Gruppen und Spieleranzeigen mittig ausgerichtet"
+      ]
+    },
+    {
+      "version": "0.1.2.43",
+      "date": "2026-12-09",
+      "title": "Lesbare Tabellenvorschau",
+      "changes": [
+        "Größere Spielernamen, Platzierungen und Trendpfeile",
+        "Prominente Punktzahlen und persönliche Hervorhebung"
+      ]
+    },
+    {
+      "version": "0.1.2.42",
+      "date": "2026-12-09",
+      "title": "Größere Spieleranzeige",
+      "changes": [
+        "Größere Namen, Siege und SVGs in horizontalen Gruppen",
+        "Responsive Größen für Dashboard und Archiv"
+      ]
+    },
+    {
+      "version": "0.1.2.41",
+      "date": "2026-12-09",
+      "title": "Horizontale Gruppenansicht",
+      "changes": [
+        "Spieler nebeneinander mit Namen, Siegen und SVG darunter",
+        "Kompakte Gruppen im Dashboard und Archiv"
+      ]
+    },
+    {
+      "version": "0.1.2.40",
+      "date": "2026-12-09",
+      "title": "Schlichte Spieltagsübersicht",
+      "changes": [
+        "SVG-Männchen und Pokale direkt neben Spielernamen",
+        "Kompakte Ergebniszeilen ohne doppelte Siegerübersicht"
+      ]
+    },
+    {
+      "version": "0.1.2.39",
+      "date": "2026-12-09",
+      "title": "Kompakte Spieltagsansicht",
+      "changes": [
+        "Kompakte Spielerzeilen statt großer Personenkacheln",
+        "Dezentere Gruppen und Archivansicht bei gleichem Inhalt"
+      ]
+    },
+    {
+      "version": "0.1.2.38",
+      "date": "2026-12-09",
+      "title": "Monatsauswertung im Archiv",
+      "changes": [
+        "Monatsauswertung öffnet originales Pokal-Popup",
+        "Archivansicht unabhängig von einmaliger Monatsbenachrichtigung"
+      ]
+    },
+    {
+      "version": "0.1.2.37",
+      "date": "2026-12-09",
+      "title": "Spieltagshistorie 2.0",
+      "changes": [
+        "Pokalkacheln und Gruppentabellen",
+        "Letzter Spieltag öffnet direkt den Archiveintrag"
+      ]
+    },
+    {
+      "version": "0.1.2.36",
+      "date": "2026-12-09",
+      "title": "Spieltagshistorie",
+      "changes": [
+        "Aufklappbare Spieltagskacheln mit Titel und Datum",
+        "Neueste Spieltage zuerst"
+      ]
+    },
+    {
+      "version": "0.1.2.35",
+      "date": "2026-12-09",
+      "title": "Pop-up-Scrollposition",
+      "changes": [
+        "Dialoge öffnen mit zurückgesetzter Scrollposition",
+        "Fokus springt nicht mehr zum unteren Dialogbutton"
+      ]
+    },
+    {
+      "version": "0.1.2.34",
+      "date": "2026-12-09",
+      "title": "Dashboard-Navigation",
+      "changes": [
+        "Tour Card, Hall of Fame und Archiv untereinander in voller Breite",
+        "Adminzugang bleibt erhalten"
+      ]
+    },
+    {
+      "version": "0.1.2.33",
+      "date": "2026-12-09",
+      "title": "Automatische Variantenwahl",
+      "changes": [
+        "Phase 2 entfällt bei nur einer freigegebenen Variante",
+        "Testansicht zeigt automatisch übernommene Variante"
+      ]
+    },
+    {
+      "version": "0.1.2.32",
+      "date": "2026-12-09",
+      "title": "Abstimmungstest und Variantenoptik",
+      "changes": [
+        "Beide Phasen im Testmodus direkt anklickbar",
+        "Varianten ohne Plus-Symbole mit Kurzkommentaren"
+      ]
+    },
+    {
+      "version": "0.1.2.31",
+      "date": "2026-12-09",
+      "title": "Weitere Spielvarianten",
+      "changes": [
+        "Gotcha: 301 und 501 jeweils DO und MO",
+        "Around the Clock: Single, Double, Triple"
+      ]
+    },
+    {
+      "version": "0.1.2.30",
+      "date": "2026-12-09",
+      "title": "Spielvarianten",
+      "changes": [
+        "Zehn X01-Varianten und zwei Cricket-Varianten",
+        "Varianten im Adminbereich einzeln freigeben",
+        "Phase 2 testbar"
+      ]
+    },
+    {
+      "version": "0.1.2.29",
+      "date": "2026-12-09",
+      "title": "Abstimmungsübersicht",
+      "changes": [
+        "Zwischenstand mit Stimmen, Prozenten und Balken",
+        "Teilnahmeübersicht mit fiktiven Teststimmen"
+      ]
+    },
+    {
+      "version": "0.1.2.28",
+      "date": "2026-12-09",
+      "title": "Abstimmungstext",
+      "changes": [
+        "Hinweis zur fehlenden Stimme neutral formuliert"
+      ]
+    },
+    {
+      "version": "0.1.2.27",
+      "date": "2026-12-09",
+      "title": "Spielmodi verwalten",
+      "changes": [
+        "Acht Spielkategorien mit individuellen SVGs",
+        "Admin-Freigabe je Kategorie lokal gespeichert"
+      ]
+    },
+    {
+      "version": "0.1.2.26",
+      "date": "2026-12-09",
+      "title": "Die Qual der Wahl",
+      "changes": [
+        "Verstecktes Abstimmungsmodul mit Benachrichtigung",
+        "Deutsche Texte und Countdown",
+        "Phase 1 Testschalter"
+      ]
+    },
+    {
+      "version": "0.1.2.25",
+      "date": "2026-12-09",
+      "title": "Dashboard aufgeräumt",
+      "changes": [
+        "Latest Achievements ausgeblendet",
+        "Doppelte Navigation zu Ligatabellen und Spieltagen ausgeblendet"
+      ]
+    },
+    {
+      "version": "0.1.2.24",
+      "date": "2026-12-09",
+      "title": "Navigation von oben",
+      "changes": [
+        "Modulwechsel und Rücknavigation beginnen oben",
+        "Dialoge und Monatsauswertung starten am Inhaltsanfang",
+        "Archiv-Unterebenen beginnen oben"
+      ]
+    },
+    {
+      "version": "0.1.2.23",
+      "date": "2026-12-09",
+      "title": "Spieltag absagen",
+      "changes": [
+        "Datum des letzten Spieltags",
+        "Admin kann Testspieltag absagen oder wieder freigeben",
+        "Abgesagter Spieltag ohne Bierdienst und Gruppenrotation überspringbar"
+      ]
+    },
+    {
+      "version": "0.1.2.22",
+      "date": "2026-12-09",
+      "title": "Kompakter Bierdienst",
+      "changes": [
+        "Bierdienst direkt über Next Matchday",
+        "Kompakte freiwillige Übernahme mit Rücknahme"
+      ]
+    },
+    {
+      "version": "0.1.2.21",
+      "date": "2026-12-09",
+      "title": "Kompakte Siegerehrung",
+      "changes": [
+        "Spieler mit gleicher Anzahl Tagessiege zusammengefasst und alphabetisch sortiert"
+      ]
+    },
+    {
+      "version": "0.1.2.20",
+      "date": "2026-12-09",
+      "title": "Siegerehrung Feinschliff",
+      "changes": [
+        "Monatssieger-Kachel ausgeblendet",
+        "Pokal, Titel und Siegername zentral ausgerichtet"
+      ]
+    },
+    {
+      "version": "0.1.2.19",
+      "date": "2026-12-09",
+      "title": "Monatssiegerehrung",
+      "changes": [
+        "Tagessiege pro Spieler zusammengefasst",
+        "Deutsche Texte mit Dart-Stammtisch-Humor"
+      ]
+    },
+    {
+      "version": "0.1.2.18",
+      "date": "2026-12-09",
+      "title": "Monthly Awards",
+      "changes": [
+        "Monatliche Siegerehrung als einmaliges Testfenster",
+        "Monats- und Tagessieger im Testarchiv",
+        "Testfenster über Entwicklungssteuerung erneut aufrufbar"
+      ]
+    },
+    {
+      "version": "0.1.2.17",
+      "date": "2026-12-09",
+      "title": "Personal Matchday Header",
+      "changes": [
+        "Eigener Abstimmungsstatus im Next Matchday Header",
+        "Saisonjahr und Hinrunde im Dashboard-Header statt separater Saisonanzeige"
+      ]
+    },
+    {
+      "version": "0.1.2.16",
+      "date": "2026-12-09",
+      "title": "Game Mode Header",
+      "changes": [
+        "Aktiver Spielmodus mit Monatszeitraum im Dashboard-Header in allen drei Zuständen"
+      ]
+    },
+    {
+      "version": "0.1.2.15",
+      "date": "2026-12-09",
+      "title": "Focused Matchday Dashboard",
+      "changes": [
+        "Beer Duty, Active Game Mode, Game Mode Voting und Latest Achievements nur in Zustand C sichtbar"
+      ]
+    },
+    {
+      "version": "0.1.2.14",
+      "date": "2026-12-09",
+      "title": "Dynamic Dashboard Order",
+      "changes": [
+        "In Zustand C steht die Ligatabelle vor dem letzten Spieltag",
+        "In A und B bleibt der Spieltag vor der Tabelle"
+      ]
+    },
+    {
+      "version": "0.1.2.13",
+      "date": "2026-12-09",
+      "title": "Dashboard Tile Design",
+      "changes": [
+        "Kompakte Tabelle über volle Kachelbreite",
+        "Modulkacheln ohne Navigationspfeile und Zusatztexte"
+      ]
+    },
+    {
+      "version": "0.1.2.12",
+      "date": "2026-12-09",
+      "title": "Standings Test Data Fix",
+      "changes": [
+        "Testdaten auch bei leerem Saisondokument",
+        "Fiktiver Vergleichsstand für Platzentwicklung"
+      ]
+    },
+    {
+      "version": "0.1.2.11",
+      "date": "2026-12-09",
+      "title": "Personal League Standings",
+      "changes": [
+        "Persönliche Fünfer-Tabelle mit Platzentwicklung",
+        "Vollständiges Tabellenmodul per Klick"
+      ]
+    },
+    {
+      "version": "0.1.2.10",
+      "date": "2026-12-09",
+      "title": "Live League Standings",
+      "changes": [
+        "Ligatabelle direkt unter Spieltagskacheln",
+        "Live-Tabelle im Testmodus mit Siegen und abgeschlossenen Tagessiegen"
+      ]
+    },
+    {
+      "version": "0.1.2.9",
+      "date": "2026-12-09",
+      "title": "Faster Updater",
+      "changes": [
+        "Automatische Updateprüfung alle 10 Sekunden"
+      ]
+    },
+    {
+      "version": "0.1.2.8",
+      "date": "2026-12-09",
+      "title": "Throw Order",
+      "changes": [
+        "Anwurfreihenfolge per Pfeilen nach Ausbullen",
+        "Rundenübergreifender Anwurf pro Gruppe und Live-Anzeige"
+      ]
+    },
+    {
+      "version": "0.1.2.7",
+      "date": "2026-12-09",
+      "title": "Dashboard Phase Test",
+      "changes": [
+        "A/B/C Testreiter",
+        "Phasenabhängige Spieltagskacheln und Live Champions"
+      ]
+    },
+    {
+      "version": "0.1.2.6",
+      "date": "2026-12-09",
+      "title": "Champions Design",
+      "changes": [
+        "Matchday Champions mit einzelnen Stahlkacheln, Pokal- und Duell-SVGs",
+        "Siege unter Spielernamen und LIVE-Anzeige"
+      ]
+    },
+    {
+      "version": "0.1.2.5",
+      "date": "2026-12-09",
+      "title": "The Forge Archive",
+      "changes": [
+        "Eigenes Archivmodul für historische Ligatabellen und Spieltage",
+        "Saisonarchive aus Dashboard entfernt"
+      ]
+    },
+    {
+      "version": "0.1.2.4",
+      "date": "2026-12-09",
+      "title": "Live Champions",
+      "changes": [
+        "Live-Tagessieger unter Spieltagskachel",
+        "Decider-Auswahl und offizieller Abschluss im Adminbereich"
+      ]
+    },
+    {
+      "version": "0.1.2.3",
+      "date": "2026-12-09",
+      "title": "Matchday Navigation",
+      "changes": [
+        "Integrierter Aufklapppfeil im Next Matchday",
+        "Spieltagsergebnisse dauerhaft sichtbar und gesamte Kachel öffnet eigenes Modul"
+      ]
+    },
+    {
+      "version": "0.1.2.2",
+      "date": "2026-12-09",
+      "title": "Unlimited Matchday",
+      "changes": [
+        "Keine feste Spielobergrenze je Gruppe",
+        "Gruppenwechselintervall frei eintragbar, Standard 2"
+      ]
+    },
+    {
+      "version": "0.1.2.1",
+      "date": "2026-12-09",
+      "title": "Group Rotation",
+      "changes": [
+        "Admin-Einstellung Spiele pro Gruppenwechsel, Standard 2",
+        "Aktive Gruppe anhand erfasster Siege und Spielbereitschaft berechnen"
+      ]
+    },
+    {
+      "version": "0.1.2.0",
+      "date": "2026-12-09",
+      "title": "Matchday Control",
+      "changes": [
+        "Lokale Test-Ergebniserfassung für Admin",
+        "Check-in und Startgruppenrotation im Testmodus",
+        "Startgruppenansage Dienstag 19:25 bis 19:30"
+      ]
+    },
+    {
+      "version": "0.1.1.19",
+      "date": "2026-12-09",
+      "title": "Matchday Live",
+      "changes": [
+        "Next Matchday einklappbar",
+        "Ergebniskachel mit Gruppen und Siegen",
+        "Automatischer Titelwechsel Dienstag 19 Uhr bis Mitternacht (Berlin)"
+      ]
+    },
+    {
+      "version": "0.1.1.18",
+      "date": "2026-12-09",
+      "title": "Test Matchday",
+      "changes": [
+        "Fiktiver Spieltag mit vier Gruppen und berechneter Tabelle bei leerer Saison",
+        "Spieltag über Navigation einsehbar; keine Firebase-Schreibvorgänge"
+      ]
+    },
+    {
+      "version": "0.1.1.17",
+      "date": "2026-12-09",
+      "title": "Fire Dart",
+      "changes": [
+        "Flammender SVG-Dartpfeil ersetzt Lichtschimmer im Intro"
+      ]
+    },
+    {
+      "version": "0.1.1.16",
+      "date": "2026-12-09",
+      "title": "Forge Update Check",
+      "changes": [
+        "Automatische Updateprüfung alle 30 statt 60 Sekunden"
+      ]
+    },
+    {
+      "version": "0.1.1.15",
+      "date": "2026-12-09",
+      "title": "Attendance Cards",
+      "changes": [
+        "Teilnehmerübersicht mit farbigen SVG-Spielericons und zentrierten Namen",
+        "Einheitliche Kacheloptik für Zusagen, Absagen, offene Stimmen und Gäste"
+      ]
+    },
+    {
+      "version": "0.1.1.14",
+      "date": "2026-12-09",
+      "title": "Industrial Forge",
+      "changes": [
+        "Gäste füllen freie Gruppenplätze in aufsteigender Reihenfolge",
+        "Dunkelblau-schwarzer Dashboardverlauf und rostige Stahlkacheln",
+        "Dezenter animierter Funkenflug in Dialogfenstern"
+      ]
+    },
+    {
+      "version": "0.1.1.13",
+      "date": "2026-12-09",
+      "title": "Group Cards",
+      "changes": [
+        "Gruppenkacheln mit SVG-Spielericons und zentrierten Namen",
+        "Gäste kupferfarben gekennzeichnet"
+      ]
+    },
+    {
+      "version": "0.1.1.12",
+      "date": "2026-12-09",
+      "title": "Fair Groups",
+      "changes": [
+        "Ligaspieler gleichmäßig auf Gruppen verteilen, bevor Gäste zugeteilt werden"
+      ]
+    },
+    {
+      "version": "0.1.1.11",
+      "date": "2026-12-09",
+      "title": "Instant Forge",
+      "changes": [
+        "Intro startet bei bekannter Sitzung vor Firebase",
+        "Anmeldeprüfung läuft parallel; Finale wartet bei Bedarf"
+      ]
+    },
+    {
+      "version": "0.1.1.10",
+      "date": "2026-12-09",
+      "title": "Forged in Fire",
+      "changes": [
+        "Cineastischer Logo-Einschlag mit 72 Funken, Lichtschweif und Druckwelle",
+        "Zeitversetztes GAME ON und Spielername mit Standzeit"
+      ]
+    },
+    {
+      "version": "0.1.1.9",
+      "date": "2026-12-09",
+      "title": "Dark Forge",
+      "changes": [
+        "Dunkelblau-schwarzer Verlauf beim Login und Intro",
+        "Weiche Logo-Randmaske ohne sichtbaren Bildrahmen"
+      ]
+    },
+    {
+      "version": "0.1.1.8",
+      "date": "2026-12-09",
+      "title": "Matchday Gruppen",
+      "changes": [
+        "Aufklappbare Gruppenvorschau unter Teilnehmer",
+        "Automatische Neuberechnung anhand der Testzusagen und Gäste"
+      ]
+    },
+    {
+      "version": "0.1.1.7",
+      "date": "2026-12-09",
+      "title": "Seamless Game On",
+      "changes": [
+        "Kein sichtbares Loginformular bei bestehender Anmeldung",
+        "Überspringen-Button entfernt",
+        "Finale bleibt zwei Sekunden sichtbar"
+      ]
+    },
+    {
+      "version": "0.1.1.6",
+      "date": "2026-12-09",
+      "title": "Triple 180",
+      "changes": [
+        "Drei einzelne Dartwürfe mit jeweils synchronisiertem 180-Feuerwerk",
+        "Zeitversetzter Zoom für GAME ON und Spielername"
+      ]
+    },
+    {
+      "version": "0.1.1.5",
+      "date": "2026-12-09",
+      "title": "Game On!",
+      "changes": [
+        "Dartflug von links nach rechts",
+        "Drei animierte 180-Feuerwerke",
+        "Logo mit GAME ON und persönlichem Spielernamen"
+      ]
+    },
+    {
+      "version": "0.1.1.4",
+      "date": "2026-12-09",
+      "title": "Triple Bull & Game On!",
+      "changes": [
+        "Animiertes SVG-Dartboard mit drei Bulltreffern und personalisiertem Dart",
+        "Automatische Update-Benachrichtigung beim Appstart und während der Nutzung",
+        "Überspringbare Loginanimation"
+      ]
+    },
+    {
+      "version": "0.1.1.3",
+      "date": "2026-12-09",
+      "title": "Matchday Layout",
+      "changes": [
+        "Teilnahme und Gastanmeldung nebeneinander",
+        "Aufklappbare Teilnehmerliste mit farblich getrennten Statusgruppen und einzeiligen Namen",
+        "Abstimmungsanzeige unverändert"
+      ]
+    },
+    {
+      "version": "0.1.1.2",
+      "date": "2026-12-09",
+      "title": "Separater Adminbereich",
+      "changes": [
+        "Alle bestehenden Verwaltungsfunktionen aus dem Dashboard in einen eigenen Adminbereich verschoben",
+        "Zurück-Navigation zum Dashboard"
+      ]
+    },
+    {
+      "version": "0.1.1.1",
+      "date": "2026-12-09",
+      "title": "Mobile & Design Refinement",
+      "changes": [
+        "Mobile-first Abstände, Typografie und zweispaltige Kacheln",
+        "Silberne SVG-Icons mit festen Größen",
+        "Kompakte Ligatabelle und farbige Teilnahmezustände",
+        "Texte und Farbpalette näher an der Dashboard-Vorlage"
+      ]
+    },
+    {
+      "version": "0.1.1.0",
+      "date": "2026-12-09",
+      "title": "Dashboard 2.0 – Entwicklungsansicht",
+      "changes": [
+        "Responsive Stahl-Kacheln und Modulnavigation",
+        "Interaktive lokale Teilnahme-, Gast- und Voting-Vorschau",
+        "Bierdienst-Testübernahme und Game Mode Kachel",
+        "Bestehende Ligatabellen und Firebase-Daten unverändert"
+      ]
+    },
+    {
+      "version": "0.1.0.1",
+      "date": "2026-12-09",
+      "title": "So kommst du zur App",
+      "changes": [
+        "Installationsanleitung vor der Anmeldung für Android, iOS und Windows",
+        "Direkte App-Installation bei unterstützten Browsern"
+      ]
+    },
+    {
+      "version": "0.1.0.0",
+      "date": "2026-12-09",
+      "title": "Entwicklungsstart",
+      "changes": [
+        "Versionsverwaltung und Update-Historie",
+        "Manuelle Prüfung auf neue veröffentlichte App-Versionen",
+        "Bestehende Firebase-Anbindung und Saisonarchive bleiben erhalten"
+      ]
+    }
+  ]
+}
