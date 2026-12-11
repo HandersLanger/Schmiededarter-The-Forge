@@ -1,6 +1,14 @@
 {
-  "version": "0.3.2.22",
+  "version": "0.3.2.23",
   "history": [
+    {
+      "version": "0.3.2.23",
+      "date": "2026-12-11",
+      "title": "Dezenter Gruppenbutton",
+      "changes": [
+        "Vollständigkeitsbutton als dezente Textaktion"
+      ]
+    },
     {
       "version": "0.3.2.22",
       "date": "2026-12-11",
