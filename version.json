@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.4",
+  "version": "0.3.2.5",
   "history": [
+    {
+      "version": "0.3.2.5",
+      "date": "2026-12-11",
+      "title": "Monatskacheln im Spieltagsarchiv",
+      "changes": [
+        "Abgeschlossene Spieltage nach Monaten gruppieren",
+        "Geplante und ausgefallene Termine aus dem Spieltagsarchiv ausblenden"
+      ]
+    },
     {
       "version": "0.3.2.4",
       "date": "2026-12-11",
