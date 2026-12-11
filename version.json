@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.9",
+  "version": "0.3.4.10",
   "history": [
+    {
+      "version": "0.3.4.10",
+      "date": "2026-12-11",
+      "title": "Spieler-Dashboard Design",
+      "changes": [
+        "Spieltagsergebnisse mit SVG-Spielern",
+        "Goldene Tagessiegerkarten",
+        "Persönliche Statistik mit Tabellenplatz und Siegquote"
+      ]
+    },
     {
       "version": "0.3.4.9",
       "date": "2026-12-11",
