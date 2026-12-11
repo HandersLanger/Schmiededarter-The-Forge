@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.2",
+  "version": "0.3.4.3",
   "history": [
+    {
+      "version": "0.3.4.3",
+      "date": "2026-12-11",
+      "title": "Abstände und Abstimmungs-Toggle",
+      "changes": [
+        "Abstände in Next Matchday angepasst",
+        "Erneuter Klick setzt Teilnahme auf offen; Firebase-Regel ergänzen"
+      ]
+    },
     {
       "version": "0.3.4.2",
       "date": "2026-12-11",
