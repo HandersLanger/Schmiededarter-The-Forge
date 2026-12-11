@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.23",
+  "version": "0.3.4.24",
   "history": [
+    {
+      "version": "0.3.4.24",
+      "date": "2026-12-11",
+      "title": "Player Control",
+      "changes": [
+        "Spielerkarten, Filter und Suche",
+        "Profilpflege und personalisierte WhatsApp-Einladungen",
+        "Archivierung und Saisonstatistik"
+      ]
+    },
     {
       "version": "0.3.4.23",
       "date": "2026-12-11",
