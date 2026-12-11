@@ -1,6 +1,16 @@
 {
-  "version": "0.3.4.3",
+  "version": "0.3.4.4",
   "history": [
+    {
+      "version": "0.3.4.4",
+      "date": "2026-12-11",
+      "title": "BEER CONTROL",
+      "changes": [
+        "Admin-Bierdienstverwaltung und dauerhafte Freistellungen",
+        "Aufklappbare persönliche Bierdienstvorschau",
+        "Firebase-Anbindung für Bierdienst und freiwillige Übernahme"
+      ]
+    },
     {
       "version": "0.3.4.3",
       "date": "2026-12-11",
