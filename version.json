@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.28",
+  "version": "0.3.4.29",
   "history": [
+    {
+      "version": "0.3.4.29",
+      "date": "2026-12-11",
+      "title": "Gruppen einzeln speichern",
+      "changes": [
+        "Gruppenweise Speicherung und Erhalt anderer Entwürfe",
+        "Forge-Bestätigung auch für Tabellenkorrekturen"
+      ]
+    },
     {
       "version": "0.3.4.28",
       "date": "2026-12-11",
