@@ -1,6 +1,17 @@
 {
-  "version": "0.9.4.0",
+  "version": "0.9.5.0",
   "history": [
+    {
+      "version": "0.9.5.0",
+      "date": "2026-12-11",
+      "title": "Admin Control",
+      "changes": [
+        "Eigenständiges Admin-Dashboard mit originalem Schmiededarter-Logo",
+        "Bestehende Spieltags- und Verwaltungsfunktionen verlinkt",
+        "Systemeinstellungen mit Updates und Debugging",
+        "Autodarts-Bereich für Saison 2027 vorbereitet"
+      ]
+    },
     {
       "version": "0.9.4.0",
       "date": "2026-12-11",
