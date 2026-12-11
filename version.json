@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.16",
+  "version": "0.3.4.17",
   "history": [
+    {
+      "version": "0.3.4.17",
+      "date": "2026-12-11",
+      "title": "Matchday Control – Wiederherstellung",
+      "changes": [
+        "Spieltagscode exakt aus Version 0.3.4.12 wiederhergestellt",
+        "Admindashboard und Saisonstatistik bleiben erhalten"
+      ]
+    },
     {
       "version": "0.3.4.16",
       "date": "2026-12-11",
