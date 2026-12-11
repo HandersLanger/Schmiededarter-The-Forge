@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.1",
+  "version": "0.3.2.2",
   "history": [
+    {
+      "version": "0.3.2.2",
+      "date": "2026-12-11",
+      "title": "Aktive Kalendersaison",
+      "changes": [
+        "Aktuelle Saison beim Login laden",
+        "Fiktive Spieltagskacheln in aktiver Saison ausblenden"
+      ]
+    },
     {
       "version": "0.3.2.1",
       "date": "2026-12-11",
