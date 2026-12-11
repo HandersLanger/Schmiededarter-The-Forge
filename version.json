@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.5",
+  "version": "0.3.2.6",
   "history": [
+    {
+      "version": "0.3.2.6",
+      "date": "2026-12-11",
+      "title": "Entfallene Spieltage im Archiv",
+      "changes": [
+        "Ausgefallene Spieltage rot als ENTFALLEN kennzeichnen",
+        "Entfallene Termine separat zählen; geplante Spieltage bleiben verborgen"
+      ]
+    },
     {
       "version": "0.3.2.5",
       "date": "2026-12-11",
