@@ -1,6 +1,16 @@
 {
-  "version": "0.9.6.4",
+  "version": "0.9.6.5",
   "history": [
+    {
+      "version": "0.9.6.5",
+      "date": "2026-12-11",
+      "title": "Matchday Audit",
+      "changes": [
+        "Offizielle Spieltagsresets im Änderungsverlauf protokolliert",
+        "Spieltagsauswahl in Ligaverwaltung absteigend sortiert",
+        "Ligaverwaltung nach Reset aktualisiert"
+      ]
+    },
     {
       "version": "0.9.6.4",
       "date": "2026-12-11",
