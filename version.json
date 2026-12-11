@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.37",
+  "version": "0.3.4.38",
   "history": [
+    {
+      "version": "0.3.4.38",
+      "date": "2026-12-11",
+      "title": "Offizieller Spieltagsabschluss",
+      "changes": [
+        "Atomarer Abschluss mit Firebase und Sicherung",
+        "Admin-Reset bei unveränderten Folgedaten"
+      ]
+    },
     {
       "version": "0.3.4.37",
       "date": "2026-12-11",
