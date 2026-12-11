@@ -1,6 +1,15 @@
 {
-  "version": "0.3.2.23",
+  "version": "0.3.2.24",
   "history": [
+    {
+      "version": "0.3.2.24",
+      "date": "2026-12-11",
+      "title": "Persönliches Admin-Dashboard",
+      "changes": [
+        "Spieltag starten direkt auf dem Hauptdashboard des Admins",
+        "Spieler-Dashboard unverändert"
+      ]
+    },
     {
       "version": "0.3.2.23",
       "date": "2026-12-11",
