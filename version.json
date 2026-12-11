@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.19",
+  "version": "0.3.4.20",
   "history": [
+    {
+      "version": "0.3.4.20",
+      "date": "2026-12-11",
+      "title": "Teilnehmer-Vorauswahl",
+      "changes": [
+        "Aktuelle Zusagen bei erneutem Öffnen übernehmen",
+        "Manuelle Auswahl bleibt während der Teilnehmerauswahl möglich"
+      ]
+    },
     {
       "version": "0.3.4.19",
       "date": "2026-12-11",
