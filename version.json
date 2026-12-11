@@ -1,6 +1,16 @@
 {
-  "version": "0.9.7.3",
+  "version": "0.9.7.4",
   "history": [
+    {
+      "version": "0.9.7.4",
+      "date": "2026-12-11",
+      "title": "Forge Tile Polish",
+      "changes": [
+        "Hall of Fame und Archiv vertikal mit zentrierten SVGs und sauberen Textumbrüchen",
+        "Firestore-Status im Spielerbereich ausgeblendet",
+        "Versionsanzeige synchronisiert"
+      ]
+    },
     {
       "version": "0.9.7.3",
       "date": "2026-12-11",
