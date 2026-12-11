@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.10",
+  "version": "0.3.4.11",
   "history": [
+    {
+      "version": "0.3.4.11",
+      "date": "2026-12-11",
+      "title": "Monthly Champion",
+      "changes": [
+        "Monatssieger im goldenen Tagessiegerdesign",
+        "Zusätzliches Pokal-SVG über Krone und Spieler"
+      ]
+    },
     {
       "version": "0.3.4.10",
       "date": "2026-12-11",
