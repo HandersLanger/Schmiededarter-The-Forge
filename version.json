@@ -1,6 +1,15 @@
 {
-  "version": "0.3.4.4",
+  "version": "0.3.4.5",
   "history": [
+    {
+      "version": "0.3.4.5",
+      "date": "2026-12-11",
+      "title": "Kompakte Bierdienstkachel",
+      "changes": [
+        "Kompakte einzeilige Kachelanordnung mit SVG-Pfeil",
+        "Alten Übernahmebutton ausgeblendet; freiwillige Übernahme nur für Spieler im aufgeklappten Bereich"
+      ]
+    },
     {
       "version": "0.3.4.4",
       "date": "2026-12-11",
