@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.6",
+  "version": "1.1.0.7",
   "history": [
+    {
+      "version": "1.1.0.7",
+      "date": "2026-12-12",
+      "title": "Beer Duty Preview",
+      "changes": [
+        "Kompakte Bierdienstübersicht mit geplantem und aktuellem Bierdienst",
+        "Aktueller Bierdienst anhand bestätigter Teilnahme und bestehender Reihenfolge",
+        "Aufgeklappte Übersicht und offizielle Bierdienstverwaltung unverändert"
+      ]
+    },
     {
       "version": "1.1.0.6",
       "date": "2026-12-12",
