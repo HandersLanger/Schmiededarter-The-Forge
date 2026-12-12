@@ -1,6 +1,16 @@
 {
-  "version": "1.0.0.0",
+  "version": "1.0.0.1",
   "history": [
+    {
+      "version": "1.0.0.1",
+      "date": "2026-12-12",
+      "title": "Forge Identity",
+      "changes": [
+        "Dartnamen in Siegerpodien, Hall of Fame, Tour Card und sportlichen Übersichten",
+        "Profilname ergänzend; Admin-Spielerverwaltung mit umgekehrter Namenshierarchie",
+        "Bierdienst, Teilnehmerlisten und historische Zuordnungen unverändert"
+      ]
+    },
     {
       "version": "1.0.0.0",
       "date": "2026-12-12",
