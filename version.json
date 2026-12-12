@@ -1,6 +1,16 @@
 {
-  "version": "0.9.7.8",
+  "version": "1.0.0.0",
   "history": [
+    {
+      "version": "1.0.0.0",
+      "date": "2026-12-12",
+      "title": "Official Release",
+      "changes": [
+        "Bierdienstverwaltung im Admin-Dashboard wieder sichtbar",
+        "Get the App mit nativer Installation oder Geräteanleitung",
+        "Dartnamen in Ligatabellen über getrennte Ligaprofile"
+      ]
+    },
     {
       "version": "0.9.7.8",
       "date": "2026-12-12",
