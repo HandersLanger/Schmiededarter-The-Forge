@@ -1,6 +1,14 @@
 {
-  "version": "1.0.0.6",
+  "version": "1.0.0.7",
   "history": [
+    {
+      "version": "1.0.0.7",
+      "date": "2026-12-12",
+      "title": "Pocket Edition",
+      "changes": [
+        "Installationsdialog im Forge-Stil mit gerätespezifischen nummerierten Schritten"
+      ]
+    },
     {
       "version": "1.0.0.6",
       "date": "2026-12-12",
