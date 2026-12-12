@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0.7",
+  "version": "1.1.0.8",
   "history": [
+    {
+      "version": "1.1.0.8",
+      "date": "2026-12-12",
+      "title": "Beer Duty Layout Fix",
+      "changes": [
+        "Bierdienstvorschau nutzt die volle verfügbare Kachelbreite",
+        "Mobile Spalten und Textumbrüche korrigiert"
+      ]
+    },
     {
       "version": "1.1.0.7",
       "date": "2026-12-12",
