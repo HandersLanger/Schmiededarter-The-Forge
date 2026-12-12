@@ -1,6 +1,15 @@
 {
-  "version": "1.0.0.4",
+  "version": "1.0.0.5",
   "history": [
+    {
+      "version": "1.0.0.5",
+      "date": "2026-12-12",
+      "title": "Guest Identity",
+      "changes": [
+        "Gastname prominent, Gast klein darunter in Spieltags- und Liveansichten sowie Archiv 2026",
+        "Bestehende Gastzuordnungen und Ergebnisse unverändert"
+      ]
+    },
     {
       "version": "1.0.0.4",
       "date": "2026-12-12",
