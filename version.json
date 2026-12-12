@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.3",
+  "version": "1.1.0.4",
   "history": [
+    {
+      "version": "1.1.0.4",
+      "date": "2026-12-12",
+      "title": "Profile Photos",
+      "changes": [
+        "Profilbilder für Ligamitglieder synchronisiert",
+        "Profilbilder in fremden Spielerprofilen sichtbar",
+        "Übrige Ansichten unverändert"
+      ]
+    },
     {
       "version": "1.1.0.3",
       "date": "2026-12-12",
