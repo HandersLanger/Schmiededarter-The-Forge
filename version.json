@@ -1,6 +1,15 @@
 {
-  "version": "1.0.0.3",
+  "version": "1.0.0.4",
   "history": [
+    {
+      "version": "1.0.0.4",
+      "date": "2026-12-12",
+      "title": "Personal Identity",
+      "changes": [
+        "Eigener gespeicherter Dartname auf Tour Card und Willkommen zurück",
+        "Statistikzuordnung weiterhin über Profilname"
+      ]
+    },
     {
       "version": "1.0.0.3",
       "date": "2026-12-12",
