@@ -1,6 +1,16 @@
 {
-  "version": "1.0.0.7",
+  "version": "1.0.0.8",
   "history": [
+    {
+      "version": "1.0.0.8",
+      "date": "2026-12-12",
+      "title": "Smart Auto Update",
+      "changes": [
+        "Automatische Übernahme neuer Versionen beim Start oder Login",
+        "Bestätigung für Updates während laufender Nutzung",
+        "Schutz vor wiederholtem Neuladen und parallelen Versionsprüfungen"
+      ]
+    },
     {
       "version": "1.0.0.7",
       "date": "2026-12-12",
