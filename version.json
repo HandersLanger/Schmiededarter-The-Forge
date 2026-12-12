@@ -1,6 +1,14 @@
 {
-  "version": "1.0.0.5",
+  "version": "1.0.0.6",
   "history": [
+    {
+      "version": "1.0.0.6",
+      "date": "2026-12-12",
+      "title": "Compact Install",
+      "changes": [
+        "Get the App oben rechts im Willkommensfenster ohne separate Zeile"
+      ]
+    },
     {
       "version": "1.0.0.5",
       "date": "2026-12-12",
