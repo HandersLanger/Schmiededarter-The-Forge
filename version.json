@@ -1,6 +1,14 @@
 {
-  "version": "1.1.0.8",
+  "version": "1.1.0.9",
   "history": [
+    {
+      "version": "1.1.0.9",
+      "date": "2026-12-12",
+      "title": "Beer Duty Header",
+      "changes": [
+        "Präsente kupferfarbene Bierdienstüberschrift mit Bierkrug-SVG"
+      ]
+    },
     {
       "version": "1.1.0.8",
       "date": "2026-12-12",
