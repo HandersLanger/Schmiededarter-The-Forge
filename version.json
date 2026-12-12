@@ -1,6 +1,15 @@
 {
-  "version": "1.0.0.1",
+  "version": "1.0.0.2",
   "history": [
+    {
+      "version": "1.0.0.2",
+      "date": "2026-12-12",
+      "title": "Matchday Identity Fix",
+      "changes": [
+        "Profilnamen unter Dartnamen im letzten Spieltag sichtbar",
+        "Namensdarstellung auch in der Test-Spieltagansicht korrigiert"
+      ]
+    },
     {
       "version": "1.0.0.1",
       "date": "2026-12-12",
