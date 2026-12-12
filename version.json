@@ -1,6 +1,14 @@
 {
-  "version": "1.1.0.5",
+  "version": "1.1.0.6",
   "history": [
+    {
+      "version": "1.1.0.6",
+      "date": "2026-12-12",
+      "title": "Player Version Display",
+      "changes": [
+        "Versionsanzeige im Spieler-Dashboard an tatsächliche App-Version gekoppelt"
+      ]
+    },
     {
       "version": "1.1.0.5",
       "date": "2026-12-12",
