@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0.0",
+  "version": "1.1.0.1",
   "history": [
+    {
+      "version": "1.1.0.1",
+      "date": "2026-12-12",
+      "title": "Live Dashboard Priority",
+      "changes": [
+        "Aktueller Spieltag und Live-Ligatabelle direkt unter dem Profilkopf",
+        "Normale Kachelreihenfolge nach Spieltagsabschluss"
+      ]
+    },
     {
       "version": "1.1.0.0",
       "date": "2026-12-12",
