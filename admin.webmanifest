@@ -1,0 +1,18 @@
+{
+  "name": "Schmiededarter – THE FORGE ADMIN",
+  "short_name": "FORGE ADMIN",
+  "id": "./?app=admin",
+  "start_url": "./?app=admin",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#101820",
+  "icons": [
+    {
+      "src": "admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

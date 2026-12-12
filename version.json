@@ -1,6 +1,16 @@
 {
-  "version": "0.9.7.7",
+  "version": "0.9.7.8",
   "history": [
+    {
+      "version": "0.9.7.8",
+      "date": "2026-12-12",
+      "title": "Forge Admin",
+      "changes": [
+        "Separates PWA-Installationsprofil für Administratoren",
+        "Eigenes Admin-Icon und gemeinsamer Anwendungscode",
+        "Admin-Einstieg auf bestehendes Administratorkonto beschränkt"
+      ]
+    },
     {
       "version": "0.9.7.7",
       "date": "2026-12-11",
