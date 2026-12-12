@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.1",
+  "version": "1.1.0.2",
   "history": [
+    {
+      "version": "1.1.0.2",
+      "date": "2026-12-12",
+      "title": "Matchday Live Control",
+      "changes": [
+        "Live-Modus beenden und fortsetzen",
+        "Spieltag ohne offizielle Wertung abbrechen",
+        "Separate Verwaltungskacheln mit Sicherheitsabfrage"
+      ]
+    },
     {
       "version": "1.1.0.1",
       "date": "2026-12-12",
