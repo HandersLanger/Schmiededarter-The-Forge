@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0.11",
+  "version": "1.1.0.12",
   "history": [
+    {
+      "version": "1.1.0.12",
+      "date": "2026-12-12",
+      "title": "Beer Duty Absence",
+      "changes": [
+        "Geplanter Bierdienst zeigt bei Absage einen roten Hinweis",
+        "Freiwillige Übernahme mit Häkchen gekennzeichnet"
+      ]
+    },
     {
       "version": "1.1.0.11",
       "date": "2026-12-12",
