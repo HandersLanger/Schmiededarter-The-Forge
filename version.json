@@ -1,6 +1,15 @@
 {
-  "version": "1.0.0.2",
+  "version": "1.0.0.3",
   "history": [
+    {
+      "version": "1.0.0.3",
+      "date": "2026-12-12",
+      "title": "Identity Alignment",
+      "changes": [
+        "Einheitliche zweite Namenszeile auch ohne Dartnamen",
+        "Bierdienst und Teilnehmerlisten unverändert"
+      ]
+    },
     {
       "version": "1.0.0.2",
       "date": "2026-12-12",
