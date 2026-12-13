@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0.14",
+  "version": "1.1.0.15",
   "history": [
+    {
+      "version": "1.1.0.15",
+      "date": "2026-12-13",
+      "title": "Aktueller Spielmodus",
+      "changes": [
+        "Spielmodusanzeige im Header wieder aktiviert",
+        "Spielmodus und Zeitraum werden aus dem Saisondokument gelesen"
+      ]
+    },
     {
       "version": "1.1.0.14",
       "date": "2026-12-13",
