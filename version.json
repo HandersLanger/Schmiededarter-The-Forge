@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.17",
+  "version": "1.1.0.18",
   "history": [
+    {
+      "version": "1.1.0.18",
+      "date": "2026-12-14",
+      "title": "Kompakte Gruppeneinteilung",
+      "changes": [
+        "Dropdown entfernt und Spielericons verkleinert",
+        "Spieler per Drag & Drop einfügen und übrige Spieler automatisch nachrücken lassen",
+        "Gruppengrößen bleiben erhalten"
+      ]
+    },
     {
       "version": "1.1.0.17",
       "date": "2026-12-14",
