@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0.22",
+  "version": "1.1.0.23",
   "history": [
+    {
+      "version": "1.1.0.23",
+      "date": "2026-12-15",
+      "title": "Teilnahme ohne Registrierung",
+      "changes": [
+        "Admin kann auch nicht registrierte aktive Spieler anmelden",
+        "Doppelte Antworten nach Registrierung werden anhand des Spielernamens zusammengeführt"
+      ]
+    },
     {
       "version": "1.1.0.22",
       "date": "2026-12-15",
