@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.23",
+  "version": "1.1.0.24",
   "history": [
+    {
+      "version": "1.1.0.24",
+      "date": "2026-12-16",
+      "title": "Bierdienstfreistellung",
+      "changes": [
+        "Freigestellte Spieler werden auch bei gespeicherten Zuweisungen automatisch übersprungen",
+        "Adminbereich und Spielervorschau verwenden dieselbe freistellungsbereinigte Planung",
+        "Freiwillige Übernahmen und abgeschlossene Bierdienste bleiben erhalten"
+      ]
+    },
     {
       "version": "1.1.0.23",
       "date": "2026-12-15",
