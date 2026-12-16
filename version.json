@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.24",
+  "version": "1.1.0.25",
   "history": [
+    {
+      "version": "1.1.0.25",
+      "date": "2026-12-16",
+      "title": "Bierdienst-Nachtrag & kompakte Updates",
+      "changes": [
+        "Offener oder nicht erfüllter Bierdienst wird auf den nächsten Termin übernommen",
+        "Vergangene Spieltage im Beer Control direkt korrigieren und abhaken, auch wenn sie noch als geplant geführt werden",
+        "Beim Öffnen automatische Aktualisierung über die aktuelle App-Datei, bei laufender App nur noch eine kompakte Änderungsübersicht"
+      ]
+    },
     {
       "version": "1.1.0.24",
       "date": "2026-12-16",
