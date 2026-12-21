@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,attendanceSelection,selectedParticipants,drawTeams} from './season-final.js';
+import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
 const state=newEvent();
 assert.equal(state.enabled.length,25);
 assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
@@ -53,28 +53,25 @@ action('reset');assert.equal(stored().results.length,0);assert.equal(stored().st
 console.log('Controller: start, six rounds, Joker selection, persisted results, undo, reset, admin guard: OK');
 
 
-// Attendance and independent invitations, including manual/registered identity deduplication.
-const date='2026-12-22';
+
+// Roster only: nobody is automatically selected, even if an old attendance payload exists.
 const roster=Array.from({length:14},(_,i)=>'Spieler '+(i+1));
-const source={roster:[...roster,'Toni'],responses:[
- ...roster.slice(0,11).map((nickname,i)=>({uid:'uid'+i,nickname,status:'yes'})),
- {uid:'uid13',nickname:roster[13],status:'no',guest:true},
- {uid:'manual-sheriff',nickname:'Sheriff',status:'no'},
- {uid:'real-toni',nickname:'Toni',status:'yes'},
-],knownGuests:['Bekannter Gast']};
-const signup=attendanceSelection(date,source);
-assert.equal(signup.players.filter(x=>x.selected).length,12);
+const source={roster:[...roster,'Toni','Sheriff'],responses:[{nickname:'Toni',status:'yes',guest:true}],knownGuests:['Bekannter Gast']};
+const signup=rosterSelection(source);
+assert.equal(signup.players.length,15);
+assert.equal(signup.players.filter(x=>x.selected).length,0);
+assert.equal(signup.guests.length,0);
 assert.equal(signup.players.filter(x=>x.key==='sheriff').length,1);
-assert.equal(signup.guests.length,1);
-assert.equal(signup.guests[0].inviter,roster[13]);
+for(const player of signup.players.slice(0,12))player.selected=true;
+assert.equal(selectedParticipants(signup).length,12);
+signup.guests.push({id:'manual:1',name:'',included:true});
 assert.throws(()=>selectedParticipants(signup),/Gäste/);
 signup.guests[0].name='Bekannter Gast';
 assert.equal(selectedParticipants(signup).length,13);
-const repeated=attendanceSelection(date,source,signup);
+const repeated=rosterSelection(source,signup);
+assert.equal(repeated.players.filter(p=>p.selected).length,12);
 assert.equal(repeated.guests[0].name,'Bekannter Gast');
-signup.guests[0].included=false;
-assert.equal(selectedParticipants(signup).length,12);
-signup.guests[0].included=true;signup.guests.push({id:'manual:1',name:'Gast zwei',included:true,inviter:''});
+signup.guests.push({id:'manual:2',name:'Gast zwei',included:true});
 assert.equal(selectedParticipants(signup).length,14);
 signup.guests[1].name='Toni';assert.throws(()=>selectedParticipants(signup),/Ligaspieler/);signup.guests[1].name='Gast zwei';
 for(const number of [12,13,14]){
@@ -88,18 +85,28 @@ for(const number of [12,13,14]){
  }
 }
 assert.throws(()=>drawTeams(selectedParticipants(signup).slice(0,11)));
-console.log('Attendance: independent +1, guest resolution, date refresh, alias deduplication, 12–14 randomized assignments OK');
+const migrated=rosterSelection(source,{players:[{name:'Toni',selected:true}],guests:[{id:'invite:x',included:true,name:''},{id:'invite:y',included:true,name:'Alter Gast'},{id:'manual:x',included:false,name:'Abwesend'}]});
+assert.equal(migrated.players.filter(p=>p.selected).length,1);
+assert.deepEqual(migrated.guests.map(g=>g.name),['Alter Gast']);
+console.log('Roster: no registration preselection, active selection, guests, refresh, old draft migration and 12–14 randomized assignments OK');
 
-// New UI workflow: default load, confirmation before draw and persistence of guests.
+// New SVG UI workflow: default load, click people, add guest, confirmation and persisted teams.
 values.clear();root.dataset={};
-mountSeasonFinal(root,()=>admin,{defaultDate:date,load:async d=>{assert.equal(d,date);return source}});
+mountSeasonFinal(root,()=>admin,{load:async()=>source});
 await new Promise(r=>setImmediate(r));
-assert.equal(stored().signup.loadedDate,date);
-assert.equal(stored().setupMode,'attendance');
-action('draw-teams');assert.equal(stored().setupMode,'attendance');
-input('[data-guest-name]',{guestName:'0'},'Gast Eins');
+assert.equal(stored().signup.loaded,true);
+assert.equal(stored().setupMode,'selection');
+assert.match(root.innerHTML,/<svg viewBox="0 0 24 24"/);
+assert.doesNotMatch(root.innerHTML,/Spieltagsanmeldung|type="date"/);
+assert.equal(stored().signup.players.filter(p=>p.selected).length,0);
+action('draw-teams');assert.equal(stored().setupMode,'selection');
+for(let i=0;i<12;i++)action('toggle-player',String(i));
+assert.equal(stored().signup.players.filter(p=>p.selected).length,12);
+action('toggle-player','0');assert.equal(stored().signup.players.filter(p=>p.selected).length,11);
+action('toggle-player','0');action('add-guest');input('[data-guest-name]',{guestName:'0'},'Gast Eins');
+action('add-guest');action('remove-guest','1');assert.equal(stored().signup.guests.length,1);
 globalThis.confirm=()=>false;
-action('draw-teams');assert.equal(stored().setupMode,'attendance');
+action('draw-teams');assert.equal(stored().setupMode,'selection');
 globalThis.confirm=()=>true;
 action('draw-teams');assert.equal(stored().setupMode,'drawn');
 assert.equal(stored().teams.flatMap(t=>t.members).length,13);
@@ -107,4 +114,15 @@ assert.equal(stored().guestNames[0],'Gast Eins');
 assert.equal(stored().started,false);
 action('start');assert.equal(stored().started,true);
 assert.equal(stored().teams.flatMap(t=>t.members).filter(Boolean).length,13);
-console.log('Controller: load, guest entry, cancellation, random draw, team confirmation and start OK');
+console.log('Controller: load active roster, SVG toggle, add/remove guest, cancel, random draw and start OK');
+
+// Unconfirmed v1.1.0.27 attendance imports no longer preselect anyone.
+values.clear();root.dataset={};
+const old=newEvent();old.setupMode='attendance';old.signup={date:'2026-12-22',loadedDate:'2026-12-22',players:[{name:'Toni',status:'yes',selected:true}],guests:[{id:'invite:x',included:true,name:'Benannter Gast'},{id:'invite:y',included:true,name:''}],knownGuests:[]};
+localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(old));
+mountSeasonFinal(root,()=>admin,{load:async()=>source});
+await new Promise(r=>setImmediate(r));
+assert.equal(stored().setupMode,'selection');
+assert.equal(stored().signup.players.filter(p=>p.selected).length,0);
+assert.deepEqual(stored().signup.guests.map(g=>g.name),['Benannter Gast']);
+console.log('Migration: old unconfirmed attendance selections cleared; named guests preserved');
