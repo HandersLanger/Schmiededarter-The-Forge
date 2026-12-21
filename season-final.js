@@ -42,8 +42,53 @@ export const deck=[
 const byId=id=>deck.find(c=>c.id===id);
 const pick=(arr,random=Math.random)=>{const copy=[...arr];for(let i=copy.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy};
 const emptyResults=()=>Array(6).fill('');
+const canonical=name=>{const key=String(name??'').normalize('NFKC').trim().toLowerCase();return key==='toni'?'sheriff':key==='brocki'?'brocksen':key==='tobi'?'twobeers':key};
+const emptySignup=(date='')=>({date,loadedDate:'',players:[],guests:[],knownGuests:[]});
+/* Mirror Matchday Control: confirmed members and +1 invitations are independent. */
+export function attendanceSelection(date,source,previous=emptySignup()){
+  const roster=new Map();
+  for(const name of source.roster||[])if(canonical(name))roster.set(canonical(name),String(name).trim());
+  const answers=new Map();
+  for(const r of source.responses||[]){
+    const k=canonical(r.nickname);if(!k)continue;
+    const old=answers.get(k);
+    if(!old||String(old.uid).startsWith('manual-')&&!String(r.uid).startsWith('manual-'))answers.set(k,r);
+    if(!roster.has(k))roster.set(k,String(r.nickname).trim());
+  }
+  const players=[...roster].map(([key,name])=>{
+    const status=answers.get(key)?.status;
+    return {key,name,status:['yes','no'].includes(status)?status:'open',selected:status==='yes'};
+  }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const sameDate=previous.loadedDate===date;
+  const oldGuests=new Map(sameDate?previous.guests.map(g=>[g.id,g]):[]);
+  const guests=[...answers].filter(([,r])=>r.guest===true).map(([key,r])=>{
+    const id='invite:'+key,old=oldGuests.get(id);
+    return {id,inviter:roster.get(key)||r.nickname,name:old?.name||'',included:old?.included??true};
+  });
+  if(sameDate)guests.push(...previous.guests.filter(g=>g.id.startsWith('manual:')));
+  const knownGuests=[...new Set((source.knownGuests||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  return {date,loadedDate:date,players,guests,knownGuests};
+}
+export function selectedParticipants(signup){
+  if(signup.loadedDate!==signup.date||!signup.loadedDate)throw Error('Bitte die Spieltagsanmeldung für das ausgewählte Datum laden.');
+  const players=signup.players.filter(p=>p.selected).map(p=>({name:p.name.trim(),guest:false}));
+  const guests=signup.guests.filter(g=>g.included).map(g=>({name:g.name.trim(),guest:true}));
+  if(guests.some(g=>!g.name))throw Error('Bitte alle anwesenden Gäste namentlich eintragen oder als nicht erschienen markieren.');
+  const roster=new Set(signup.players.map(p=>canonical(p.name)));
+  if(guests.some(g=>roster.has(canonical(g.name))))throw Error('Ein Ligaspieler steht als Gast in der Liste. Bitte über die Teilnehmerauswahl hinzufügen.');
+  const all=[...players,...guests];
+  if(new Set(all.map(p=>canonical(p.name))).size!==all.length)throw Error('Bitte doppelte Teilnehmer- oder Gastnamen entfernen.');
+  if(all.length<12||all.length>14)throw Error('Für sechs Teams sind 12–14 Teilnehmer erforderlich.');
+  return all;
+}
+export function drawTeams(participants,random=Math.random){
+  if(participants.length<12||participants.length>14||new Set(participants.map(p=>canonical(p.name))).size!==participants.length||participants.some(p=>!canonical(p.name)))throw Error('12–14 eindeutige Teilnehmer erforderlich.');
+  const shuffled=pick(participants,random),extra=new Set(pick([0,1,2,3,4,5],random).slice(0,participants.length-12));
+  let cursor=0;
+  return Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:shuffled.slice(cursor,cursor+=extra.has(i)?3:2).map(p=>p.name)}));
+}
 export function newEvent(){
-  return {version:1,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
+  return {version:1,setupMode:'attendance',signup:emptySignup(),guestNames:[],teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
 }
 export function rankings(state){
   const sums=Array(6).fill(0);
@@ -81,7 +126,7 @@ export function validateTeams(teams){
   const members=teams.flatMap(t=>t.members.map(s=>s.trim()).filter(Boolean));
   if(teams.some(t=>!t.name.trim()||t.members.filter(s=>s.trim()).length<2)||members.length<12||members.length>14)
     throw Error('Sechs feste Teams mit je 2–3 Personen und insgesamt 12–14 Spielern eintragen.');
-  if(new Set(members.map(s=>s.toLocaleLowerCase('de-DE'))).size!==members.length)throw Error('Ein Spieler darf nur in einem Team stehen.');
+  if(new Set(members.map(canonical)).size!==members.length)throw Error('Ein Spieler darf nur in einem Team stehen.');
   if(new Set(teams.map(t=>t.name.trim().toLocaleLowerCase('de-DE'))).size!==6)throw Error('Bitte eindeutige Teamnamen vergeben.');
 }
 function readRaw(value,max,label){
@@ -115,19 +160,61 @@ const styles=`
 #seasonFinalPanel .sf-note{font-size:13px;color:#c9b8a8}#seasonFinalPanel .sf-error{color:#fec5b2;background:#522a22;border-radius:5px;padding:8px;white-space:pre-wrap}
 #seasonFinalPanel .sf-positive{color:#83cc9a}#seasonFinalPanel .sf-negative{color:#eda28e}
 #seasonFinalPanel details{margin:16px 0;padding:10px;border:1px solid #63503e;border-radius:7px}#seasonFinalPanel summary{cursor:pointer;color:#e1b28b;font-weight:700}
+#seasonFinalPanel .sf-person{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;padding:9px 10px;border:1px solid #665240;border-radius:6px;background:#1a2229;font-size:13px;font-weight:600;min-width:0}
+#seasonFinalPanel .sf-person span{min-width:0;overflow-wrap:anywhere;flex:1}
+#seasonFinalPanel .sf-person input,#seasonFinalPanel .sf-check{width:auto;min-width:18px;margin:0;accent-color:#c59160}
+#seasonFinalPanel .sf-person small{font-size:11px;font-weight:400;white-space:nowrap}#seasonFinalPanel .sf-person[data-status=yes] small{color:#83cc9a}#seasonFinalPanel .sf-person[data-status=no] small{color:#eda28e}
+#seasonFinalPanel .sf-guest{color:#e6b96e;font-weight:700;font-size:11px}
 #seasonFinalPanel input:disabled,#seasonFinalPanel button:disabled{opacity:.55;cursor:not-allowed}
 `;
 const modeNames={hs:'Highscore',x01:'301 MO',gotcha:'Gotcha DO',bermuda:'Bermuda'};
-export function mountSeasonFinal(root,isAdmin){
+export function mountSeasonFinal(root,isAdmin,attendance={}){
   if(!isAdmin())return;
   if(root.dataset.mounted)return;
   root.dataset.mounted='true';
   const key='forge-grand-score-2026-v1';
-  let state=newEvent(),status='',storageWarning='';
+  let state=newEvent(),status='',storageWarning='',loading=false,loadRequest=0;
   try{const saved=localStorage.getItem(key);if(saved){const data=JSON.parse(saved);if(data.version!==1||!Array.isArray(data.teams)||data.teams.length!==6||!Array.isArray(data.results)||!Array.isArray(data.enabled))throw Error('Ungültiger Spielstand');state=data}}
   catch(err){storageWarning='Lokaler Spielstand konnte nicht geladen werden: '+err.message+'. Bitte vor dem Neustart prüfen.'}
+  // Keep the existing local event; older manually prepared drafts remain editable.
+  if(!state.setupMode)state.setupMode=state.teams.some(t=>t.members.some(Boolean))?'manual':'attendance';
+  if(!state.signup)state.signup=emptySignup();
+  if(!Array.isArray(state.guestNames))state.guestNames=[];
+  if(!state.signup.date)state.signup.date=attendance.defaultDate||'';
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
   const teamName=i=>esc(state.teams[i].name);
+  const isGuest=n=>state.guestNames.some(g=>canonical(g)===canonical(n));
+  const memberLabel=n=>esc(n)+(isGuest(n)?' <span class="sf-guest">Gast</span>':'');
+  const countSignup=()=>state.signup.players.filter(p=>p.selected).length+state.signup.guests.filter(g=>g.included).length;
+  function signupView(){
+    const a=state.signup,loaded=!!a.loadedDate&&a.loadedDate===a.date;
+    const guestCount=a.guests.filter(g=>g.included).length;
+    return `<h3>1 · Teilnehmer auswählen</h3><label>Spieltagsanmeldung<input type="date" data-signup-date value="${esc(a.date)}" ${loading?'disabled':''}></label>
+      <button data-action="load-signup" ${loading||!a.date||!attendance.load?'disabled':''}>${loading?'Lade Anmeldungen …':loaded?'Anmeldungen aktualisieren':'Anmeldungen übernehmen'}</button>
+      ${loaded?`<p class="sf-note"><strong id="sfSignupCount">${countSignup()}</strong> Teilnehmer · ${guestCount} Gäste · Anmeldung vom ${esc(a.loadedDate.split('-').reverse().join('.'))}. Zusagen sind vorausgewählt.</p>
+        <div class="sf-grid">${a.players.map((t,i)=>`<label class="sf-person" data-status="${esc(t.status)}"><input type="checkbox" data-participant="${i}" ${t.selected?'checked':''} ${loading?'disabled':''}><span>${esc(t.name)}</span><small>${({yes:'Zugesagt',no:'Abgesagt',open:'Offen'})[t.status]}</small></label>`).join('')}</div>
+        <h3>Gäste eintragen</h3><p class="sf-note">Auch +1-Anmeldungen von abwesenden Einladern werden übernommen. Nicht erschienene Gäste bitte abwählen.</p>
+        <datalist id="sfKnownGuests">${a.knownGuests.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+        <div class="sf-grid">${a.guests.map((g,i)=>`<article class="sf-card"><small>${g.inviter?'Eingeladen von '+esc(g.inviter):'Zusätzlicher Gast'}</small><label><input type="checkbox" data-guest-present="${i}" ${g.included?'checked':''} ${loading?'disabled':''}> Anwesend</label><label>Gastname<input data-guest-name="${i}" list="sfKnownGuests" maxlength="80" placeholder="Gast auswählen oder eintragen" value="${esc(g.name)}" ${!g.included||loading?'disabled':''}></label></article>`).join('')}</div>
+        <button class="sf-secondary" data-action="add-guest" ${loading?'disabled':''}>＋ Weiteren Gast hinzufügen</button>
+        <button data-action="draw-teams" ${loading||countSignup()<12||countSignup()>14?'disabled':''}>Teilnehmer bestätigen &amp; Teams auslosen</button>
+        <p class="sf-note">12 = 6 Zweierteams · 13 = 5 Zweierteams + 1 Dreierteam · 14 = 4 Zweierteams + 2 Dreierteams.</p>`:'<p class="sf-note">Wähle den Spieltag, dessen Anmeldungen du übernehmen möchtest.</p>'}
+      <button class="sf-secondary" data-action="manual" ${loading?'disabled':''}>Teams stattdessen manuell eintragen</button>`;
+  }
+  async function loadSignup(){
+    if(!isAdmin()||state.started||loading||!attendance.load)return;
+    const date=state.signup.date;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){status='Bitte ein gültiges Spieltagsdatum auswählen.';render();return}
+    if(state.signup.loadedDate===date&&state.signup.players.length&&!confirm('Anmeldungen erneut übernehmen? Manuelle Teilnehmerauswahlen werden auf die aktuellen Zusagen zurückgesetzt; Gastnamen bleiben erhalten.'))return;
+    const request=++loadRequest;loading=true;status='';render();
+    try{
+      const data=await attendance.load(date);
+      if(!isAdmin()||request!==loadRequest||state.started||state.signup.date!==date)return;
+      state.signup=attendanceSelection(date,data,state.signup);save();
+    }catch(err){
+      if(request===loadRequest&&isAdmin())status='Anmeldungen konnten nicht geladen werden: '+err.message;
+    }finally{if(request===loadRequest){loading=false;render()}}
+  }
   const check=()=>{if(!isAdmin())throw Error('Nur für Administratoren.')};
   function render(){
     if(!isAdmin())return;
@@ -142,9 +229,9 @@ export function mountSeasonFinal(root,isAdmin){
     root.innerHTML=`<style>${styles}</style><div class="sf-header"><div class="sf-eyebrow">Season Final · Teamturnier 2026</div><h2>THE GRAND SCORE</h2><p>6 feste Teams · 6 Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p></div>
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
       <div class="sf-chips">${rounds.map((r,i)=>`<span class="sf-chip ${active&&i===index?'current':''}">${i<index?'✓ ':''}${i+1}. ${esc(r.name)} ${r.sign===1?'+':'−'}</span>`).join('')}</div>
-      ${!state.started?`<h3>Feste Teams <small id="sfPlayerCount"> · ${names}/12–14 Spieler</small></h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="start">Turnier starten &amp; Teams fixieren</button>`:
+       ${!state.started?(state.setupMode==='attendance'?signupView():`<h3>${state.setupMode==='drawn'?'2 · Ausgeloste Teams':'Feste Teams'} <small id="sfPlayerCount"> · ${names}/12–14 Spieler</small></h3>${state.setupMode==='drawn'?'<p class="sf-note">Zufallsauslosung gespeichert. Die Mitglieder bleiben beim Start des Turniers fest. Teamnamen könnt ihr noch vergeben.</p>':''}<div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${state.setupMode==='drawn'?t.members.filter(Boolean).map(m=>`<p>${memberLabel(m)}</p>`).join(''):t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="start">Turnier starten &amp; Teams fixieren</button><button class="sf-secondary" data-action="attendance-mode">Zurück zur Teilnehmerauswahl</button>`):
       `<h3>${done?(leaders.length===1?'🏆 '+teamName(leaders[0].i)+' gewinnt!':'Gleichstand an der Spitze · Decider erforderlich'):'Gesamtwertung · '+index+'/6 Disziplinen'}</h3>
-      <div class="sf-table"><table><thead><tr><th>Pl.</th><th>Team</th>${state.results.map((r,i)=>`<th>R${i+1}</th>`).join('')}<th>Gesamt</th></tr></thead><tbody>${standings.map((t,i)=>`<tr class="${i===0&&index?'sf-leader':''}"><td>${standings.findIndex(x=>x.total===t.total)+1}</td><td>${teamName(t.i)}<br><small>${state.teams[t.i].members.filter(Boolean).map(esc).join(' · ')}</small></td>${state.results.map(r=>`<td class="${r.delta[t.i]<0?'sf-negative':'sf-positive'}">${signed(r.delta[t.i])}</td>`).join('')}<td><strong>${t.total}</strong></td></tr>`).join('')}</tbody></table></div>`}
+      <div class="sf-table"><table><thead><tr><th>Pl.</th><th>Team</th>${state.results.map((r,i)=>`<th>R${i+1}</th>`).join('')}<th>Gesamt</th></tr></thead><tbody>${standings.map((t,i)=>`<tr class="${i===0&&index?'sf-leader':''}"><td>${standings.findIndex(x=>x.total===t.total)+1}</td><td>${teamName(t.i)}<br><small>${state.teams[t.i].members.filter(Boolean).map(memberLabel).join(' · ')}</small></td>${state.results.map(r=>`<td class="${r.delta[t.i]<0?'sf-negative':'sf-positive'}">${signed(r.delta[t.i])}</td>`).join('')}<td><strong>${t.total}</strong></td></tr>`).join('')}</tbody></table></div>`}
       ${active?`<h3>Runde ${index+1} · ${esc(round.name)}</h3><p class="sf-note">${esc(round.detail)} · ${esc(round.end)}. ${round.sign===-1?'Restpunkte werden abgezogen.':'Endpunkte werden addiert.'}</p><p class="sf-note">Anwurf: ${Array.from({length:6},(_,i)=>teamName(state.order[(index+i)%6])).join(' → ')}</p>
       ${index>0?`<h3>Underdog Joker · ${teamName(pending.owner)}</h3>${selected?`<div class="sf-grid">${jokerCard(selected,true)}</div>${selected.id===9?`<button data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ Second Chance verbraucht':'Second Chance als verbraucht markieren'}</button>`:''}`:`<p class="sf-note">Drei zufällige Karten passend zum Modus. Einmalig auswählen, dann starten.</p><div class="sf-grid">${pending.offers.map(id=>jokerCard(byId(id),true)).join('')}</div>`}`:'<p class="sf-note">In Runde 1 gibt es noch keinen Joker.</p>'}
       ${!index||selected?`<h3>Endstände aus Autodarts</h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>${teamName(i)} · ${round.sign===-1?'Restpunkte':'Endpunkte'}<input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<label>${esc(selected.extra)}<input type="number" min="0" max="${selected.max}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0"></label>`:''}<div id="sfPreview" class="sf-note"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}`:''
@@ -160,7 +247,8 @@ export function mountSeasonFinal(root,isAdmin){
   }
   root.addEventListener('input',e=>{
     if(!isAdmin())return;const el=e.target;
-    if(el.matches('[data-team]'))state.teams[Number(el.dataset.team)].name=el.value;
+    if(el.matches('[data-guest-name]')&&!state.started&&!loading){state.signup.guests[Number(el.dataset.guestName)].name=el.value;}
+    else if(el.matches('[data-team]'))state.teams[Number(el.dataset.team)].name=el.value;
     else if(el.matches('[data-member]')){const [i,j]=el.dataset.member.split(':').map(Number);state.teams[i].members[j]=el.value;}
     else if(el.matches('[data-raw]')&&state.pending)state.pending.raw[Number(el.dataset.raw)]=el.value;
     else if(el.matches('[data-extra]')&&state.pending)state.pending.extra=el.value;
@@ -168,16 +256,37 @@ export function mountSeasonFinal(root,isAdmin){
     save();preview();const count=root.querySelector('#sfPlayerCount');if(count)count.textContent=' · '+state.teams.flatMap(t=>t.members).filter(s=>s.trim()).length+'/12–14 Spieler';
   });
   root.addEventListener('change',e=>{
-    if(!isAdmin()||state.started||!e.target.matches('[data-enable]'))return;
+    if(!isAdmin()||state.started||loading)return;
+    const target=e.target;
+    if(target.matches('[data-signup-date]')){state.signup.date=target.value;save();render();return}
+    if(target.matches('[data-participant]')){state.signup.players[Number(target.dataset.participant)].selected=target.checked;save();render();return}
+    if(target.matches('[data-guest-present]')){state.signup.guests[Number(target.dataset.guestPresent)].included=target.checked;save();render();return}
+    if(!target.matches('[data-enable]'))return;
     const id=Number(e.target.dataset.enable),c=byId(id);if(!c||c.unavailable)return;
     state.enabled=e.target.checked?[...new Set([...state.enabled,id])]:state.enabled.filter(x=>x!==id);save();render();
   });
   root.addEventListener('click',e=>{
-    const button=e.target.closest('button[data-action]');if(!button||!isAdmin())return;
+    const button=e.target.closest('button[data-action]');if(!button||!isAdmin()||loading)return;
     try{
       check();status='';
       switch(button.dataset.action){
+        case 'load-signup':void loadSignup();return;
+        case 'manual':state.setupMode='manual';state.guestNames=[];break;
+        case 'attendance-mode':
+          if(state.started)return;
+          if(state.teams.some(t=>t.members.some(Boolean))&&!confirm('Zur Teilnehmerauswahl zurückkehren? Die aktuelle Teameinteilung wird verworfen; Anmeldungen und Gastzuordnung bleiben erhalten.'))return;
+          state.teams=newEvent().teams;state.guestNames=[];state.setupMode='attendance';break;
+        case 'add-guest':
+          if(state.started||state.signup.loadedDate!==state.signup.date)return;
+          state.signup.guests.push({id:'manual:'+Date.now()+':'+state.signup.guests.length,inviter:'',name:'',included:true});break;
+        case 'draw-teams':{
+          if(state.started||state.setupMode!=='attendance')return;
+          const participants=selectedParticipants(state.signup);
+          if(!confirm(participants.length+' Teilnehmer bestätigen und sechs feste Teams zufällig auslosen?'))return;
+          state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';break;
+        }
         case 'start':
+          if(state.started||state.setupMode==='attendance')return;
           validateTeams(state.teams);
           for(const m of ['hs','x01','gotcha','bermuda'])if(deck.filter(c=>state.enabled.includes(c.id)&&!c.unavailable&&c.modes.includes(m)).length<3)throw Error('Mindestens drei verfügbare Joker pro Spielmodus aktivieren.');
           if(!confirm('Turnier mit diesen sechs festen Teams starten?'))return;
@@ -195,7 +304,7 @@ export function mountSeasonFinal(root,isAdmin){
           if(!state.results.length||!confirm('Letzte Wertung und gegebenenfalls bereits gezogenen Joker der folgenden Runde verwerfen?'))return;
           const previous=state.results.pop();state.pending={index:previous.index,owner:previous.owner,offers:previous.offers,joker:previous.joker,raw:previous.raw.map(String),extra:String(previous.extra),used:previous.used};break;
         }
-        case 'reset':if(!confirm('Alle lokalen Turnierdaten unwiderruflich zurücksetzen?'))return;state=newEvent();break;
+        case 'reset':if(!confirm('Alle lokalen Turnierdaten unwiderruflich zurücksetzen?'))return;state=newEvent();state.signup.date=attendance.defaultDate||'';break;
         case 'export':{
           const data=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
           const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download='THE-FORGE-Grand-Score-2026.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
@@ -205,4 +314,6 @@ export function mountSeasonFinal(root,isAdmin){
     }catch(err){status=err.message;render();}
   });
   render();
+  if(!state.started&&state.setupMode==='attendance'&&state.signup.date&&!state.signup.loadedDate&&attendance.load)void loadSignup();
 }
+

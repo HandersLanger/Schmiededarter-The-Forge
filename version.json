@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.26",
+  "version": "1.1.0.27",
   "history": [
+    {
+      "version": "1.1.0.27",
+      "date": "2026-12-21",
+      "title": "Season Final · Teilnehmer & Teamauslosung",
+      "changes": [
+        "Spieltag auswählen und Anmeldungen inklusive unabhängiger +1-Einladungen übernehmen; Zusagen vorausgewählt",
+        "Gäste namentlich eintragen, bekannte Gäste auswählen, Nichterschienene abwählen und zusätzliche Gäste ergänzen",
+        "Nach Bestätigung zufällige Auslosung von sechs festen Teams für 12–14 Teilnehmer; bestehende Ligadaten unverändert"
+      ]
+    },
     {
       "version": "1.1.0.26",
       "date": "2026-12-21",

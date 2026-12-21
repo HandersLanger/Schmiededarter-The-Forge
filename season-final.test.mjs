@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize} from './season-final.js';
+import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,attendanceSelection,selectedParticipants,drawTeams} from './season-final.js';
 const state=newEvent();
 assert.equal(state.enabled.length,25);
 assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
@@ -33,6 +33,7 @@ mountSeasonFinal(root,()=>admin);
 const stored=()=>JSON.parse([...values.values()][0]);
 const input=(attr,dataset,value)=>listeners.input({target:{matches:q=>q===attr,dataset,value}});
 const action=(action,id)=>listeners.click({target:{closest:()=>({dataset:{action,id}})}});
+action('manual');
 for(let i=0;i<6;i++)for(let j=0;j<2;j++)input('[data-member]',{member:i+':'+j},'Name '+i+' '+j);
 action('start');assert.equal(stored().started,true);
 for(let index=0;index<6;index++){
@@ -50,3 +51,60 @@ admin=false;action('reset');assert.equal(stored().results.length,5);
 admin=true;
 action('reset');assert.equal(stored().results.length,0);assert.equal(stored().started,false);
 console.log('Controller: start, six rounds, Joker selection, persisted results, undo, reset, admin guard: OK');
+
+
+// Attendance and independent invitations, including manual/registered identity deduplication.
+const date='2026-12-22';
+const roster=Array.from({length:14},(_,i)=>'Spieler '+(i+1));
+const source={roster:[...roster,'Toni'],responses:[
+ ...roster.slice(0,11).map((nickname,i)=>({uid:'uid'+i,nickname,status:'yes'})),
+ {uid:'uid13',nickname:roster[13],status:'no',guest:true},
+ {uid:'manual-sheriff',nickname:'Sheriff',status:'no'},
+ {uid:'real-toni',nickname:'Toni',status:'yes'},
+],knownGuests:['Bekannter Gast']};
+const signup=attendanceSelection(date,source);
+assert.equal(signup.players.filter(x=>x.selected).length,12);
+assert.equal(signup.players.filter(x=>x.key==='sheriff').length,1);
+assert.equal(signup.guests.length,1);
+assert.equal(signup.guests[0].inviter,roster[13]);
+assert.throws(()=>selectedParticipants(signup),/Gäste/);
+signup.guests[0].name='Bekannter Gast';
+assert.equal(selectedParticipants(signup).length,13);
+const repeated=attendanceSelection(date,source,signup);
+assert.equal(repeated.guests[0].name,'Bekannter Gast');
+signup.guests[0].included=false;
+assert.equal(selectedParticipants(signup).length,12);
+signup.guests[0].included=true;signup.guests.push({id:'manual:1',name:'Gast zwei',included:true,inviter:''});
+assert.equal(selectedParticipants(signup).length,14);
+signup.guests[1].name='Toni';assert.throws(()=>selectedParticipants(signup),/Ligaspieler/);signup.guests[1].name='Gast zwei';
+for(const number of [12,13,14]){
+ const participants=selectedParticipants(signup).slice(0,number);
+ for(let i=0;i<100;i++){
+  const teams=drawTeams(participants);
+  validateTeams(teams);
+  assert.equal(teams.filter(t=>t.members.length===3).length,number-12);
+  assert.equal(teams.filter(t=>t.members.length===2).length,18-number);
+  assert.deepEqual(teams.flatMap(t=>t.members).sort(),participants.map(p=>p.name).sort());
+ }
+}
+assert.throws(()=>drawTeams(selectedParticipants(signup).slice(0,11)));
+console.log('Attendance: independent +1, guest resolution, date refresh, alias deduplication, 12–14 randomized assignments OK');
+
+// New UI workflow: default load, confirmation before draw and persistence of guests.
+values.clear();root.dataset={};
+mountSeasonFinal(root,()=>admin,{defaultDate:date,load:async d=>{assert.equal(d,date);return source}});
+await new Promise(r=>setImmediate(r));
+assert.equal(stored().signup.loadedDate,date);
+assert.equal(stored().setupMode,'attendance');
+action('draw-teams');assert.equal(stored().setupMode,'attendance');
+input('[data-guest-name]',{guestName:'0'},'Gast Eins');
+globalThis.confirm=()=>false;
+action('draw-teams');assert.equal(stored().setupMode,'attendance');
+globalThis.confirm=()=>true;
+action('draw-teams');assert.equal(stored().setupMode,'drawn');
+assert.equal(stored().teams.flatMap(t=>t.members).length,13);
+assert.equal(stored().guestNames[0],'Gast Eins');
+assert.equal(stored().started,false);
+action('start');assert.equal(stored().started,true);
+assert.equal(stored().teams.flatMap(t=>t.members).filter(Boolean).length,13);
+console.log('Controller: load, guest entry, cancellation, random draw, team confirmation and start OK');
