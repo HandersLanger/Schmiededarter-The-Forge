@@ -147,13 +147,25 @@ assert.match(root.innerHTML,/SO WIRD GESPIELT!/);
 assert.equal(stored().briefing.page,0);
 assert.equal(stored().briefing.open,true);
 assert.equal((root.innerHTML.match(/class="sf-brief-round"/g)||[]).length,6);
+assert.equal((root.innerHTML.match(/class="sf-brief-rule"/g)||[]).length,4);
+for(const label of ['Alle gegen alle','Ein Checkout – alle stoppen','Ein Punktekonto','Wer holt den Titel?','Restpunkte abziehen','Decider'])assert.ok(root.innerHTML.includes(label),label);
 assert.doesNotMatch(root.innerHTML,/data-action="start"/);
 assert.deepEqual(stored().teams.map(t=>t.members),assignments);
 assert.equal(stored().teams[1].name,'Die Schläger');
 action('start');assert.equal(stored().started,false);
 action('next-briefing');assert.equal(stored().briefing.page,1);
 assert.match(root.innerHTML,/UNDERDOG PRIVILEGE/);
-assert.match(root.innerHTML,/3 Joker zur Auswahl/);
+assert.match(root.innerHTML,/<b>3<\/b><span>Joker zur Auswahl<\/span>/);
+assert.match(root.innerHTML,/<b>1<\/b><span>darf aktiviert werden<\/span>/);
+assert.equal((root.innerHTML.match(/class="sf-brief-rule"/g)||[]).length,4);
+for(const label of ['Vor dem Spiel','Wer darf ziehen?','Nur eine Disziplin','Autodarts &amp; Wertung','alle fünf','Miss','Turnierwertung'])assert.ok(root.innerHTML.includes(label),label);
+assert.equal((root.innerHTML.match(/data-brief-joker="/g)||[]).length,stored().enabled.length);
+for(const c of deck){
+  const show=stored().enabled.includes(c.id)&&!c.unavailable;
+  assert.equal(root.innerHTML.includes('data-brief-joker="'+c.id+'"'),show,c.name);
+}
+assert.match(root.innerHTML,/Die letzte eigene Aufnahme wird jedem Gegner abgezogen/);
+assert.match(root.innerHTML,/Einmal direkt nach der Aufnahme alle drei Darts erneut werfen/);
 action('previous-briefing');assert.equal(stored().briefing.page,0);
 action('pause-briefing');assert.equal(stored().briefing.open,false);
 assert.match(root.innerHTML,/BEREIT FÜR DIE SCHMIEDE/);
@@ -243,5 +255,6 @@ assert.deepEqual(stored(),activeBefore);
 assert.match(root.innerHTML,/Gesamtwertung/);
 assert.doesNotMatch(root.innerHTML,/SO WIRD GESPIELT!/);
 console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and existing events safe OK');
+
 
 

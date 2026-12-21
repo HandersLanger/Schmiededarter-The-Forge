@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.32",
+  "version": "1.1.0.33",
   "history": [
+    {
+      "version": "1.1.0.33",
+      "date": "2026-12-21",
+      "title": "Season Final · Spielregeln und Jokerkarten im Forge-Stil",
+      "changes": [
+        "Übersichtliche Regelkacheln mit SVG-Symbolen, größeren Texten und farblich markierter Punktewertung",
+        "Jokerbriefing mit allen freigegebenen Karten des Los-Pools, kurzem Erklärungstext und passenden Spielmodi",
+        "Power-ups und Debuffs optisch getrennt; Turnierregeln und Spielablauf bleiben unverändert"
+      ]
+    },
     {
       "version": "1.1.0.32",
       "date": "2026-12-21",
