@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.29",
+  "version": "1.1.0.30",
   "history": [
+    {
+      "version": "1.1.0.30",
+      "date": "2026-12-21",
+      "title": "Season Final · Turnierauftakt & Briefing",
+      "changes": [
+        "Großer Grand-Score-Turnierauftakt mit Metallpokal, Glutoptik und drei Eckdaten",
+        "Nach der Namensgebung zwei eigene Briefing-Seiten: So wird gespielt! und Underdog Privilege",
+        "Turnierstart erst nach dem Briefing; Teilnehmer, Mannschaften und laufende Turniere bleiben erhalten"
+      ]
+    },
     {
       "version": "1.1.0.29",
       "date": "2026-12-21",

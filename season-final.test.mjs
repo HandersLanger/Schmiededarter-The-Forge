@@ -35,7 +35,7 @@ const input=(attr,dataset,value)=>listeners.input({target:{matches:q=>q===attr,d
 const action=(action,id)=>listeners.click({target:{closest:()=>({dataset:{action,id}})}});
 action('manual');
 for(let i=0;i<6;i++)for(let j=0;j<2;j++)input('[data-member]',{member:i+':'+j},'Name '+i+' '+j);
-action('start');assert.equal(stored().started,true);
+action('open-briefing');assert.equal(stored().briefing.page,0);action('next-briefing');assert.equal(stored().briefing.page,1);action('start');assert.equal(stored().started,true);
 for(let index=0;index<6;index++){
   const p=stored().pending;
   assert.equal(p.index,index);
@@ -96,6 +96,7 @@ mountSeasonFinal(root,()=>admin,{load:async()=>source});
 await new Promise(r=>setImmediate(r));
 assert.equal(stored().signup.loaded,true);
 assert.equal(stored().setupMode,'selection');
+assert.match(root.innerHTML,/class="sf-hero"/);
 assert.match(root.innerHTML,/<svg viewBox="0 0 24 24"/);
 assert.doesNotMatch(root.innerHTML,/Spieltagsanmeldung|type="date"/);
 assert.equal(stored().signup.players.filter(p=>p.selected).length,0);
@@ -142,10 +143,26 @@ for(let i=2;i<6;i++){
 assert.equal(stored().naming.step,6);
 assert.equal(stored().naming.open,false);
 assert.ok(namesComplete(stored()));
-assert.match(root.innerHTML,/BEREIT FÜR DIE SCHMIEDE/);
+assert.match(root.innerHTML,/SO WIRD GESPIELT!/);
+assert.equal(stored().briefing.page,0);
+assert.equal(stored().briefing.open,true);
+assert.equal((root.innerHTML.match(/class="sf-brief-round"/g)||[]).length,6);
+assert.doesNotMatch(root.innerHTML,/data-action="start"/);
 assert.deepEqual(stored().teams.map(t=>t.members),assignments);
 assert.equal(stored().teams[1].name,'Die Schläger');
+action('start');assert.equal(stored().started,false);
+action('next-briefing');assert.equal(stored().briefing.page,1);
+assert.match(root.innerHTML,/UNDERDOG PRIVILEGE/);
+assert.match(root.innerHTML,/3 Joker zur Auswahl/);
+action('previous-briefing');assert.equal(stored().briefing.page,0);
+action('pause-briefing');assert.equal(stored().briefing.open,false);
+assert.match(root.innerHTML,/BEREIT FÜR DIE SCHMIEDE/);
+root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>source});
+action('open-briefing');assert.equal(stored().briefing.page,0);
+action('next-briefing');
+assert.equal(stored().briefing.page,1);
 action('start');assert.equal(stored().started,true);
+assert.equal(stored().briefing.open,false);
 assert.deepEqual(stored().teams.map(t=>t.members),assignments);
 console.log('Controller: SVG selection, random draw, team overview, sequential naming, duplicate guard, pause/reload/back, complete and start OK');
 
@@ -191,3 +208,21 @@ delayed();
 assert.equal(stored().naming.open,true);
 assert.match(root.innerHTML,/sfNameDialog/);
 console.log('Automatic transition from visible draw to Team 1 naming window OK');
+
+
+// Saved named teams from the previous release receive the briefing without redrawing.
+values.clear();root.dataset={};
+const preBrief=newEvent();preBrief.setupMode='drawn';
+preBrief.teams=completeOld;preBrief.naming=makeNaming(completeOld,true);
+delete preBrief.briefing;
+localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(preBrief));
+mountSeasonFinal(root,()=>admin);
+assert.match(root.innerHTML,/SO WIRD GESPIELT!/);
+action('next-briefing');assert.deepEqual(stored().teams,completeOld);
+action('start');assert.equal(stored().started,true);
+const activeBefore=stored();root.dataset={};
+mountSeasonFinal(root,()=>admin);
+assert.deepEqual(stored(),activeBefore);
+assert.match(root.innerHTML,/Gesamtwertung/);
+assert.doesNotMatch(root.innerHTML,/SO WIRD GESPIELT!/);
+console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and existing events safe OK');

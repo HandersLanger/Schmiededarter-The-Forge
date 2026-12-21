@@ -72,8 +72,9 @@ export function drawTeams(participants,random=Math.random){
   return Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:shuffled.slice(cursor,cursor+=extra.has(i)?3:2).map(p=>p.name)}));
 }
 export function newEvent(){
-  return {version:1,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
+  return {version:1,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
 }
+const newBriefing=()=>({page:0,open:true});
 const normalizedTeamName=name=>String(name??'').normalize('NFKC').trim().toLocaleLowerCase('de-DE');
 export function makeNaming(teams,preserveExisting=false){
   const drafts=teams.map((t,i)=>preserveExisting&&normalizedTeamName(t.name)!==normalizedTeamName('Team '+(i+1))?String(t.name??'').trim():'');
@@ -210,6 +211,45 @@ const styles=`
 #seasonFinalPanel .sf-name-dialog .sf-name-hint{margin:0 0 6px;min-height:1.4em;font-size:12px;color:#eda28e}
 #seasonFinalPanel .sf-name-dialog button{min-height:43px}
 #seasonFinalPanel .sf-name-dialog .sf-ghost{background:transparent;border-color:transparent;color:#c9b8a8;box-shadow:none}
+#seasonFinalPanel .sf-hero{position:relative;text-align:center;padding:24px 14px 18px;border:2px solid #98613f;border-radius:13px;margin:0 0 20px;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#823a1d6e,transparent 58%),linear-gradient(145deg,#27292a,#141719 55%,#24211f);box-shadow:inset 0 0 0 3px #201d1b,0 8px 28px #0007}
+#seasonFinalPanel .sf-hero .sf-eyebrow{font-size:clamp(10px,2.4vw,14px);color:#cfa985;letter-spacing:2px;font-weight:700}
+#seasonFinalPanel .sf-hero svg{display:block;width:min(100%,360px);height:auto;margin:2px auto}
+#seasonFinalPanel .sf-hero h2{color:#e4b77d;font-size:clamp(29px,6.6vw,48px);font-weight:900;letter-spacing:1.5px;line-height:1.04;margin:2px 0 8px;text-shadow:0 2px 0 #694628,0 4px 14px #000b}
+#seasonFinalPanel .sf-hero p{color:#ce9d70;font-size:clamp(12px,2.5vw,16px);font-weight:600;margin:8px 0 20px}
+#seasonFinalPanel .sf-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border-top:1px solid #70503a;padding-top:14px}
+#seasonFinalPanel .sf-hero-stats div{padding:10px 3px;background:linear-gradient(145deg,#32302e,#242526);border:1px solid #66503a;border-radius:6px;min-width:0}
+#seasonFinalPanel .sf-hero-stats b{display:block;font-size:clamp(28px,5vw,40px);line-height:1.1;color:#d9ae75}
+#seasonFinalPanel .sf-hero-stats small{font-size:10px;color:#c9b8a8;letter-spacing:1px;font-weight:700}
+#seasonFinalPanel .sf-briefing{padding:clamp(10px,2.5vw,22px);border:1px solid #98613f;border-radius:12px;background:radial-gradient(ellipse at top,#64351d55,transparent 45%),#151819;box-shadow:0 6px 24px #0005}
+#seasonFinalPanel .sf-brief-title{text-align:center;padding:12px 0 20px}
+#seasonFinalPanel .sf-brief-title svg{display:block;width:48px;height:48px;margin:0 auto 10px;stroke:#d6a679;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#seasonFinalPanel .sf-brief-title h3{margin:5px 0;font-size:clamp(24px,5vw,38px);font-weight:900;color:#e4b77d;letter-spacing:1px;line-height:1.12;overflow-wrap:anywhere}
+#seasonFinalPanel .sf-brief-title p{margin:7px 0;color:#d0bca8;font-size:clamp(14px,2vw,17px)}
+#seasonFinalPanel .sf-brief-progress{display:flex;justify-content:center;gap:6px;margin:0 auto 14px;max-width:180px}
+#seasonFinalPanel .sf-brief-progress span{height:5px;flex:1;background:#3d3a35;border-radius:4px}#seasonFinalPanel .sf-brief-progress .on{background:#d6a679}
+#seasonFinalPanel .sf-brief-rounds{display:grid;gap:9px}
+#seasonFinalPanel .sf-brief-round{min-width:0;display:grid;grid-template-columns:48px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:12px 9px;border:1px solid #67503b;border-radius:8px;background:linear-gradient(135deg,#2c2d2b,#1d2022)}
+#seasonFinalPanel .sf-brief-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:7px;background:#30302c;color:#d6a679}
+#seasonFinalPanel .sf-brief-icon svg,#seasonFinalPanel .sf-brief-feature svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#seasonFinalPanel .sf-brief-round small{display:block;color:#c4aa92;font-size:10px;letter-spacing:1px}
+#seasonFinalPanel .sf-brief-round strong{display:block;font-size:clamp(17px,3.8vw,22px);color:#f0e2d2;line-height:1.15;overflow-wrap:anywhere;margin:3px 0}
+#seasonFinalPanel .sf-brief-round p{font-size:13px;color:#c6b9a8;line-height:1.35;margin:0}
+#seasonFinalPanel .sf-brief-round .sf-brief-sign{font-size:35px;font-weight:800;text-align:center}
+#seasonFinalPanel .sf-brief-legend{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:14px;font-weight:700;gap:8px;border-top:1px solid #70503a;margin:15px 0;padding-top:13px}
+#seasonFinalPanel .sf-brief-rule{padding:13px;border:1px solid #66503a;border-radius:8px;background:#222629;margin:12px 0;font-size:15px;color:#e2d7ca}
+#seasonFinalPanel .sf-brief-rule p{margin:6px 0;line-height:1.45}
+#seasonFinalPanel .sf-brief-feature{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #70503a;color:#d6a679}
+#seasonFinalPanel .sf-brief-feature strong{display:block;font-size:17px}
+#seasonFinalPanel .sf-brief-feature p{color:#c9b8a8;line-height:1.45;font-size:14px;margin:3px 0}
+#seasonFinalPanel .sf-brief-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 4px}
+#seasonFinalPanel .sf-brief-card{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:110px;padding:12px 4px;border:1px solid #a47740;border-radius:9px;background:linear-gradient(155deg,#34322e,#24282a);color:#d6aa60;min-width:0}
+#seasonFinalPanel .sf-brief-card.debuff{color:#d17c6c;border-color:#a4584c}
+#seasonFinalPanel .sf-brief-card svg{width:40px;height:40px;margin-bottom:12px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#seasonFinalPanel .sf-brief-card strong{font-size:clamp(10px,2.5vw,14px);line-height:1.2;overflow-wrap:anywhere}
+#seasonFinalPanel .sf-brief-center{text-align:center;color:#c9b8a8;margin:5px 0 16px}
+#seasonFinalPanel .sf-brief-highlight{text-align:center;margin:15px 0;padding:16px 8px;border:1px solid #a47740;border-radius:8px;background:#302a22;color:#e4b77d;font-size:clamp(17px,4vw,24px);font-weight:800;line-height:1.35}
+#seasonFinalPanel .sf-brief-primary{min-height:54px;background:linear-gradient(125deg,#a76939,#633d27);border-color:#cf996b;font-size:18px;font-weight:800;letter-spacing:.5px}
+@media(min-width:700px){#seasonFinalPanel .sf-brief-rounds{grid-template-columns:repeat(2,minmax(0,1fr))}#seasonFinalPanel .sf-brief-round{padding:16px;grid-template-columns:54px minmax(0,1fr) 36px}}
 #seasonFinalPanel input:disabled,#seasonFinalPanel button:disabled{opacity:.55;cursor:not-allowed}
 `;
 const modeNames={hs:'Highscore',x01:'301 MO',gotcha:'Gotcha DO',bermuda:'Bermuda'};
@@ -235,6 +275,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   if(typeof state.signup.loaded!=='boolean')state.signup={...state.signup,loaded:false};
   // Existing completed tournaments are never migrated into a naming flow.
   if(!state.started&&state.setupMode==='drawn'&&(!state.naming||!Array.isArray(state.naming.drafts)||!Array.isArray(state.naming.confirmed)||state.naming.drafts.length!==6||state.naming.confirmed.length!==6))state.naming=makeNaming(state.teams,true);
+  // Only unfinished drawn tournaments receive the new briefing.
+  if(!state.started&&state.setupMode==='drawn'&&namesComplete(state)&&!state.naming.open&&!state.briefing)state.briefing=newBriefing();
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
   const teamName=i=>esc(state.teams[i].name);
   const isGuest=n=>state.guestNames.some(g=>canonical(g)===canonical(n));
@@ -257,6 +299,49 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       <button type="button" class="sf-ghost" data-action="pause-name">Auslosung ansehen</button>
     </dialog>`;
   }
+  const briefIcon=(paths)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const icons={
+    target:briefIcon('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+    hammer:briefIcon('<path d="m4 20 9-9m-4-4 5-5 7 7-5 5zM13 11l-2-2"/>'),
+    swords:briefIcon('<path d="m3 3 6 2 11 11-4 4L5 9zM3 21l5-5m-4-1 5 5M21 3l-6 2-4 4m5 7 5 5m-5-7 4 4"/>'),
+    triangle:briefIcon('<path d="M12 3 22 20H2Z M12 9v5m0 3h.01"/>'),
+    flame:briefIcon('<path d="M12 22c-4.5 0-8-3.1-8-7.5 0-4 2.8-7 6-10-.2 4 1.5 5.3 2 5.8C15 7 15.8 4 15 2c3.5 3.8 5 8 5 12.5 0 4.4-3.5 7.5-8 7.5zM12 22c-1.6 0-3-1.3-3-3.2 0-1.7 1.3-3.3 3-5.3 1.7 2 3 3.6 3 5.3 0 1.9-1.4 3.2-3 3.2z"/>'),
+    shield:briefIcon('<path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z"/>'),
+    ban:briefIcon('<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>'),
+    skull:briefIcon('<path d="M12 2a9 9 0 0 0-6 16v4h12v-4a9 9 0 0 0-6-16zM9 22v-4m6 4v-4m-3 4v-3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><path d="m12 13-1 2h2z"/>'),
+    bolt:briefIcon('<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>')
+  };
+  function tournamentHero(){
+    return `<header class="sf-hero">
+      <div class="sf-eyebrow">SCHMIEDEDARTER · SAISONFINALE 2026</div>
+      <svg viewBox="0 0 300 180" aria-hidden="true"><defs><radialGradient id="sfHeroGlow"><stop offset="0%" stop-color="#C87832" stop-opacity=".4"/><stop offset="100%" stop-color="#C87832" stop-opacity="0"/></radialGradient><linearGradient id="sfHeroGold" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#F0CE90"/><stop offset="45%" stop-color="#A47740"/><stop offset="65%" stop-color="#D3AC6A"/><stop offset="100%" stop-color="#6D472B"/></linearGradient></defs><ellipse cx="150" cy="90" rx="146" ry="89" fill="url(#sfHeroGlow)"/>${Array.from({length:48},(_,i)=>`<circle cx="${10+(i*79)%280}" cy="${8+(i*43)%162}" r="${i%4===0?1.8:0.7}" fill="#E59B51" opacity="${.1+(i%5)*.17}"/>`).join('')}<path d="M75 26H225L210 112L150 160L90 112Z" fill="#222527" stroke="#75543B" stroke-width="3"/><path d="M95 42H205L193 103L150 142L107 103Z" fill="#181A1B" stroke="#A47740"/><path d="M116 46H184V77Q184 107 150 113Q116 107 116 77Z" fill="url(#sfHeroGold)" stroke="#EDC88B" stroke-width="1.5"/><path d="M116 55H99V66Q99 86 119 89M184 55H201V66Q201 86 181 89" fill="none" stroke="#C49A5C" stroke-width="8"/><path d="M145 111H155V132H172V139H128V132H145Z" fill="url(#sfHeroGold)"/><path d="M150 59L157 72L172 74L161 84L163 99L150 92L137 99L139 84L128 74L143 72Z" fill="#65462F"/></svg>
+      <h2>THE GRAND SCORE</h2><p>Six teams. Six challenges. One champion.</p>
+      <div class="sf-hero-stats"><div><b>6</b><small>TEAMS</small></div><div><b>6</b><small>RUNDEN</small></div><div><b>1</b><small>SIEGER</small></div></div>
+    </header>`;
+  }
+  function briefingView(){
+    const page=state.briefing.page,progress=`<div class="sf-brief-progress" aria-label="Turnierbriefing ${page+1} von 2"><span class="on"></span><span class="${page===1?'on':''}"></span></div>`;
+    if(page===0){
+      const descriptions=['12 Darts · Score addieren.','Erstes Checkout beendet die Runde. Restscore abziehen.','Gegner zurücksetzen · Double Out · Endscore addieren.','Erstes Checkout beendet die Runde. Restscore abziehen.','Rundenziel treffen oder Punktestand halbieren. Endscore addieren.','18 Darts · Score addieren.'];
+      const symbols=['hammer','target','swords','target','triangle','flame'];
+      return `<section class="sf-briefing">${progress}<header class="sf-brief-title">${icons.target}<h3>SO WIRD GESPIELT!</h3><p>6 Disziplinen · Ein gemeinsames Punktekonto pro Team</p></header>
+        <div class="sf-brief-rounds">${rounds.map((r,i)=>`<article class="sf-brief-round"><div class="sf-brief-icon">${icons[symbols[i]]}</div><div><small>RUNDE ${i+1}</small><strong>${esc(r.name)}${r.mode==='gotcha'?' DO':''}</strong><p>${esc(descriptions[i])}</p></div><span class="sf-brief-sign ${r.sign>0?'sf-positive':'sf-negative'}">${r.sign>0?'+':'−'}</span></article>`).join('')}</div>
+        <div class="sf-brief-legend"><span class="sf-positive">+ Punkte sammeln</span><span class="sf-negative">− Restpunkte verlieren</span></div>
+        <div class="sf-brief-rule"><p><strong>Alle sechs Teams spielen jede Disziplin.</strong> Innerhalb des Teams wechseln sich die Spieler ab. Die Startreihenfolge rotiert von Runde zu Runde.</p><p><strong>Beim ersten gültigen Checkout</strong> in 301 MO oder Gotcha endet die Runde für alle Teams. Die aktuellen Endstände werden übernommen.</p><p>Die Punkte werden über alle sechs Runden addiert bzw. abgezogen. Das Konto darf negativ werden. Wer nach dem Finale die meisten Punkte hat, gewinnt; bei Gleichstand entscheidet ein Decider.</p></div>
+        <button type="button" class="sf-brief-primary" data-action="next-briefing">Weiter: UNDERDOG PRIVILEGE →</button><button type="button" class="sf-secondary" data-action="pause-briefing">Zur Teamübersicht</button>
+      </section>`;
+    }
+    return `<section class="sf-briefing">${progress}<header class="sf-brief-title">${icons.flame}<h3>UNDERDOG PRIVILEGE</h3><p><strong>Der Letzte schlägt zurück!</strong></p><p>Nach jeder Disziplin erhält das letzte Team der Gesamtwertung drei zum nächsten Spielmodus passende Joker zur Auswahl.</p></header>
+      <div class="sf-brief-cards"><div class="sf-brief-card">${icons.shield}<strong>IRON SHIELD</strong></div><div class="sf-brief-card debuff">${icons.ban}<strong>BLACKOUT 20</strong></div><div class="sf-brief-card debuff">${icons.skull}<strong>LAST STRIKE</strong></div></div>
+      <p class="sf-brief-center">Beispielhafte Jokerkarten</p>
+      <div class="sf-brief-feature">${icons.bolt}<div><strong>POWER-UPS</strong><p>Vorteile für das eigene Team, zum Beispiel zusätzliche Turnierpunkte.</p></div></div>
+      <div class="sf-brief-feature" style="color:#d17c6c">${icons.skull}<div><strong>DEBUFFS</strong><p>Nachteile für alle fünf gegnerischen Teams, zum Beispiel gesperrte Trefferfelder.</p></div></div>
+      <div class="sf-brief-highlight">3 Joker zur Auswahl.<br>1 darf aktiviert werden.</div>
+      <div class="sf-brief-rule"><p>In Runde 1 gibt es noch keinen Joker. Ab Runde 2 wird der Joker vor Spielbeginn ausgewählt. Bei punktgleichem letzten Platz entscheidet das Los.</p><p>Er gilt nur für die bevorstehende Disziplin und wird nicht angespart. Gesperrte Treffer werden in Autodarts als Miss korrigiert; reine Punkteboni und Abzüge werden in der Turnierwertung verrechnet.</p></div>
+      <button type="button" class="sf-brief-primary" data-action="start">TURNIER STARTEN</button>
+      <button type="button" class="sf-secondary" data-action="previous-briefing">← Zurück zu den Spielregeln</button><button type="button" class="sf-secondary" data-action="pause-briefing">Zur Teamübersicht</button>
+    </section>`;
+  }
   function drawnView(){
     const complete=namesComplete(state);
     const shuffleSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c4 0 7-12 11-12h4m-3-3 3 3-3 3"/></svg>';
@@ -264,7 +349,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     return `<div class="sf-draw-heading">${complete?trophySvg:shuffleSvg}<h3>${complete?'BEREIT FÜR DIE SCHMIEDE!':'TEAMS AUSGELOST'}</h3><small>${state.teams.flatMap(t=>t.members).filter(Boolean).length} Spieler · 6 Teams</small></div>
       <div class="sf-team-grid">${state.teams.map((t,i)=>`<article class="sf-team-tile"><h4>${state.naming?.confirmed[i]?'<small>TEAM '+(i+1)+'</small>'+esc(t.name):'TEAM '+(i+1)}</h4><hr>${t.members.filter(Boolean).map(m=>`<div class="sf-team-member">${personSvg}<span>${memberLabel(m)}</span></div>`).join('')}</article>`).join('')}</div>
       <p class="sf-draw-status">${complete?'✓ Alle sechs Teams wurden benannt.':'✓ Mannschaften stehen fest'}</p>
-      ${complete?'<button type="button" data-action="start" '+(state.naming?.open?'disabled':'')+'>Turnier starten</button><button type="button" class="sf-secondary" data-action="open-naming">Teamnamen bearbeiten</button>':'<button type="button" data-action="open-naming">Namensgebung '+(state.naming?.confirmed.some(Boolean)?'fortsetzen':'starten')+'</button>'}
+      ${complete?'<button type="button" data-action="open-briefing" '+(state.naming?.open?'disabled':'')+'>Zum Turnierbriefing</button><button type="button" class="sf-secondary" data-action="open-naming">Teamnamen bearbeiten</button>':'<button type="button" data-action="open-naming">Namensgebung '+(state.naming?.confirmed.some(Boolean)?'fortsetzen':'starten')+'</button>'}
       <button type="button" class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>
       ${namingDialog()}`;
   }
@@ -307,10 +392,10 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     const done=state.started&&index===rounds.length;
     const leaders=standings.filter(t=>t.total===standings[0].total);
     const jokerCard=(c,selectable=false)=>`<article class="sf-card sf-${c.type}${selected?.id===c.id?' sf-active':''}"><small>#${String(c.id).padStart(2,'0')} · ${c.type==='power'?'POWER-UP':'DEBUFF'}${c.candidate?' · Vorschlag':''}</small><div class="sf-title">${esc(c.name)}</div><p>${esc(c.rule)}</p><small>${c.modes.map(m=>modeNames[m]).join(' · ')}</small>${selectable?`<button data-action="choose" data-id="${c.id}" ${pending.joker?'disabled':''}>${pending.joker===c.id?'✓ Aktiviert':'Joker wählen'}</button>`:`<label><input type="checkbox" data-enable="${c.id}" ${state.enabled.includes(c.id)?'checked':''} ${c.unavailable||state.started?'disabled':''}>${c.unavailable?'Nicht freigegeben':'Im Los-Pool'}</label>`}</article>`;
-    root.innerHTML=`<style>${styles}</style><div class="sf-header"><div class="sf-eyebrow">Season Final · Teamturnier 2026</div><h2>THE GRAND SCORE</h2><p>6 feste Teams · 6 Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p></div>
+    root.innerHTML=`<style>${styles}</style>${!state.started&&state.briefing?.open?'':!state.started&&state.setupMode==='selection'?tournamentHero():`<div class="sf-header"><div class="sf-eyebrow">Season Final · Teamturnier 2026</div><h2>THE GRAND SCORE</h2><p>6 feste Teams · 6 Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p></div>`}
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
-      <div class="sf-chips">${rounds.map((r,i)=>`<span class="sf-chip ${active&&i===index?'current':''}">${i<index?'✓ ':''}${i+1}. ${esc(r.name)} ${r.sign===1?'+':'−'}</span>`).join('')}</div>
-       ${!state.started?(state.setupMode==='selection'?participantView():state.setupMode==='drawn'?drawnView():`<h3>Feste Teams <small id="sfPlayerCount"> · ${names}/12–14 Spieler</small></h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="start">Turnier starten &amp; Teams fixieren</button><button class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>`):
+      ${state.started?`<div class="sf-chips">${rounds.map((r,i)=>`<span class="sf-chip ${active&&i===index?'current':''}">${i<index?'✓ ':''}${i+1}. ${esc(r.name)} ${r.sign===1?'+':'−'}</span>`).join('')}</div>`:''}
+       ${!state.started?(state.briefing?.open?briefingView():state.setupMode==='selection'?participantView():state.setupMode==='drawn'?drawnView():`<h3>Feste Teams <small id="sfPlayerCount"> · ${names}/12–14 Spieler</small></h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="open-briefing">Zum Turnierbriefing</button><button class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>`):
 
       `<h3>${done?(leaders.length===1?'🏆 '+teamName(leaders[0].i)+' gewinnt!':'Gleichstand an der Spitze · Decider erforderlich'):'Gesamtwertung · '+index+'/6 Disziplinen'}</h3>
       <div class="sf-table"><table><thead><tr><th>Pl.</th><th>Team</th>${state.results.map((r,i)=>`<th>R${i+1}</th>`).join('')}<th>Gesamt</th></tr></thead><tbody>${standings.map((t,i)=>`<tr class="${i===0&&index?'sf-leader':''}"><td>${standings.findIndex(x=>x.total===t.total)+1}</td><td>${teamName(t.i)}<br><small>${state.teams[t.i].members.filter(Boolean).map(memberLabel).join(' · ')}</small></td>${state.results.map(r=>`<td class="${r.delta[t.i]<0?'sf-negative':'sf-positive'}">${signed(r.delta[t.i])}</td>`).join('')}<td><strong>${t.total}</strong></td></tr>`).join('')}</tbody></table></div>`}
@@ -318,9 +403,9 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       ${index>0?`<h3>Underdog Joker · ${teamName(pending.owner)}</h3>${selected?`<div class="sf-grid">${jokerCard(selected,true)}</div>${selected.id===9?`<button data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ Second Chance verbraucht':'Second Chance als verbraucht markieren'}</button>`:''}`:`<p class="sf-note">Drei zufällige Karten passend zum Modus. Einmalig auswählen, dann starten.</p><div class="sf-grid">${pending.offers.map(id=>jokerCard(byId(id),true)).join('')}</div>`}`:'<p class="sf-note">In Runde 1 gibt es noch keinen Joker.</p>'}
       ${!index||selected?`<h3>Endstände aus Autodarts</h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>${teamName(i)} · ${round.sign===-1?'Restpunkte':'Endpunkte'}<input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<label>${esc(selected.extra)}<input type="number" min="0" max="${selected.max}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0"></label>`:''}<div id="sfPreview" class="sf-note"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}`:''
       }
-      <details data-sf-details="deck" ${deckOpen?'open':''}><summary>Jokerpool · ${enabled} im Los</summary><p class="sf-note">Debuffs gelten für alle gegnerischen Teams. Trefferregeln werden in Autodarts als Miss kontrolliert. Nicht freigegebene Karten sind nur Entwürfe. Änderungen am Pool sind vor Turnierstart möglich.</p><div class="sf-grid">${deck.map(c=>jokerCard(c)).join('')}</div></details>
+      ${!state.started&&state.briefing?.open?'':`<details data-sf-details="deck" ${deckOpen?'open':''}><summary>Jokerpool · ${enabled} im Los</summary><p class="sf-note">Debuffs gelten für alle gegnerischen Teams. Trefferregeln werden in Autodarts als Miss kontrolliert. Nicht freigegebene Karten sind nur Entwürfe. Änderungen am Pool sind vor Turnierstart möglich.</p><div class="sf-grid">${deck.map(c=>jokerCard(c)).join('')}</div></details>
       <details data-sf-details="rules" ${rulesOpen?'open':''}><summary>Spielregeln &amp; Spielplan</summary><p class="sf-note">Erster Checkout beendet 301/Gotcha für alle sechs Teams. Endstände direkt übernehmen. Negative Gesamtpunkte sind erlaubt. Ein Joker je Runde ab Runde 2; bei Gleichstand auf dem letzten Platz entscheidet das Los. Zweier- und Dreierteams rotieren intern fortlaufend.</p>${rounds.map((r,i)=>`<p>${i+1}. <strong>${esc(r.name)}</strong> · ${esc(r.detail)} · ${r.sign>0?'addieren':'abziehen'}</p>`).join('')}</details>
-      <div class="sf-actions">${state.results.length?`<button class="sf-secondary" data-action="undo">Letzte Wertung zurücknehmen</button>`:''}${state.started?`<button class="sf-secondary" data-action="export">Spielstand exportieren</button>`:''}<button class="sf-danger" data-action="reset">Neues Turnier / zurücksetzen</button></div>`;
+      <div class="sf-actions">${state.results.length?`<button class="sf-secondary" data-action="undo">Letzte Wertung zurücknehmen</button>`:''}${state.started?`<button class="sf-secondary" data-action="export">Spielstand exportieren</button>`:''}<button class="sf-danger" data-action="reset">Neues Turnier / zurücksetzen</button></div>`}`;
     preview();
     const dialog=root.querySelector('#sfNameDialog');
     if(dialog){
@@ -380,11 +465,11 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         case 'remove-guest':
           if(state.started||state.setupMode!=='selection')return;
           state.signup.guests.splice(Number(button.dataset.id),1);break;
-        case 'manual':state.setupMode='manual';state.guestNames=[];break;
+        case 'manual':state.setupMode='manual';state.guestNames=[];state.briefing=null;break;
         case 'selection-mode':
           if(state.started)return;
           if(state.teams.some(t=>t.members.some(Boolean))&&!confirm('Zur Teilnehmerauswahl zurückkehren? Die aktuelle Teameinteilung wird verworfen; Teilnehmerauswahl und Gastnamen bleiben erhalten.'))return;
-          state.teams=newEvent().teams;state.guestNames=[];state.naming=null;state.setupMode='selection';if(!state.signup.loaded&&rosterProvider.load){save();void loadRoster();return}break;
+          state.teams=newEvent().teams;state.guestNames=[];state.naming=null;state.briefing=null;state.setupMode='selection';if(!state.signup.loaded&&rosterProvider.load){save();void loadRoster();return}break;
         case 'add-guest':
           if(state.started||state.setupMode!=='selection'||!state.signup.loaded)return;
           state.signup.guests.push({id:'manual:'+Date.now()+':'+state.signup.guests.length,name:'',included:true});break;
@@ -392,7 +477,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           if(state.started||state.setupMode!=='selection')return;
           const participants=selectedParticipants(state.signup);
           if(!confirm(participants.length+' Teilnehmer bestätigen und sechs feste Teams zufällig auslosen?'))return;
-          state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';state.naming=makeNaming(state.teams);state.naming.open=false;
+          state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';state.briefing=null;state.naming=makeNaming(state.teams);state.naming.open=false;
           const n=state.naming;
           // Present the complete draw first, then open the first naming window.
           nameTransition=setTimeout(()=>{
@@ -405,7 +490,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           if(state.started||state.setupMode!=='drawn')return;
           if(!state.naming)state.naming=makeNaming(state.teams,true);
           if(state.naming.step>=6)state.naming.step=0;
-          state.naming.open=true;break;
+          if(state.briefing)state.briefing.open=false;state.naming.open=true;break;
         case 'pause-name':
           if(state.started||!state.naming)return;
           state.naming.open=false;break;
@@ -414,14 +499,28 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           state.naming.step--;break;
         case 'confirm-name':
           if(state.started||state.setupMode!=='drawn')return;
-          confirmTeamName(state);break;
+          confirmTeamName(state);if(namesComplete(state)&&!state.naming.open)state.briefing=newBriefing();break;
+        case 'open-briefing':
+          if(state.started||state.setupMode==='selection')return;
+          if(state.setupMode==='drawn'&&(!namesComplete(state)||state.naming.open))throw Error('Bitte zunächst alle sechs Teamnamen bestätigen.');
+          validateTeams(state.teams);state.briefing??=newBriefing();state.briefing.open=true;break;
+        case 'next-briefing':
+          if(state.started||!state.briefing?.open)return;
+          state.briefing.page=1;break;
+        case 'previous-briefing':
+          if(state.started||!state.briefing?.open)return;
+          state.briefing.page=0;break;
+        case 'pause-briefing':
+          if(state.started||!state.briefing)return;
+          state.briefing.open=false;break;
         case 'start':
           if(state.started||state.setupMode==='selection')return;
           if(state.setupMode==='drawn'&&(!namesComplete(state)||state.naming.open))throw Error('Bitte zunächst alle sechs Teamnamen bestätigen.');
+          if(!state.briefing?.open||state.briefing.page!==1)throw Error('Bitte zunächst das Turnierbriefing durchgehen.');
           validateTeams(state.teams);
           for(const m of ['hs','x01','gotcha','bermuda'])if(deck.filter(c=>state.enabled.includes(c.id)&&!c.unavailable&&c.modes.includes(m)).length<3)throw Error('Mindestens drei verfügbare Joker pro Spielmodus aktivieren.');
           if(!confirm('Turnier mit diesen sechs festen Teams starten?'))return;
-          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.order=pick(state.order);state.pending=makePending(state);break;
+          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.briefing.open=false;state.order=pick(state.order);state.pending=makePending(state);break;
         case 'choose':{
           const id=Number(button.dataset.id);if(!state.pending||state.pending.joker||!state.pending.offers.includes(id))return;
           if(!confirm(byId(id).name+' verbindlich aktivieren?'))return;state.pending.joker=id;break;
@@ -442,12 +541,14 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         }
       }
       save();render();
+      if(!state.started&&state.briefing?.open&&['confirm-name','open-briefing','next-briefing','previous-briefing'].includes(button.dataset.action))root.querySelector('.sf-briefing')?.scrollIntoView?.({block:'start'});
       if(button.dataset.action==='toggle-player')root.querySelector('[data-action="toggle-player"][data-id="'+Number(button.dataset.id)+'"]')?.focus?.({preventScroll:true});
     }catch(err){status=err.message;render();}
   });
   render();
   if(!state.started&&state.setupMode==='selection'&&rosterProvider.load)void loadRoster();
 }
+
 
 
 
