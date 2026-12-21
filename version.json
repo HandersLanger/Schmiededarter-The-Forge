@@ -1,6 +1,16 @@
 {
-  "version": "1.2.2.0",
+  "version": "1.2.2.1",
   "history": [
+    {
+      "version": "1.2.2.1",
+      "date": "2026-12-21",
+      "title": "THE GRAND SCORE · Bullseye Only",
+      "changes": [
+        "26 aktive Jokerkarten: neuer Debuff Bullseye Only in 301 MO und Gotcha 301 DO",
+        "Alle fünf gegnerischen Teams dürfen nur mit dem Bullseye (50) auschecken; das Joker-Team spielt mit normalen Checkout-Regeln",
+        "Neue und noch nicht gestartete Turniere erhalten die Karte; laufende Turniere bleiben unverändert"
+      ]
+    },
     {
       "version": "1.2.2.0",
       "date": "2026-12-21",

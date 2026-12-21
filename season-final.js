@@ -50,7 +50,8 @@ export const deck=[
   card(25,'Even Hell','debuff',['hs'],'Alle geraden Zahlensegmente zählen für alle Gegner als Miss. Bull bleibt erlaubt. Nur Highscore.'),
   card(26,'Cold Start','debuff',ALL,'Gegner beginnen nur ihre erste Aufnahme mit zwei Miss; danach normal weiterspielen.',{candidate:true}),
   card(27,'Triple or Nothing','debuff',OPEN,'In der ersten gegnerischen Aufnahme zählen nur Triple-Treffer. Danach normal weiterspielen.',{candidate:true}),
-  card(28,'Reload','power',ALL,'Einmalig einen einzelnen Dart unmittelbar wiederholen. Noch nicht freigegeben: Einzelwurf-Wiederholung nicht bestätigt.',{candidate:true,unavailable:true})
+  card(28,'Reload','power',ALL,'Einmalig einen einzelnen Dart unmittelbar wiederholen. Noch nicht freigegeben: Einzelwurf-Wiederholung nicht bestätigt.',{candidate:true,unavailable:true}),
+  card(29,'Bullseye Only','debuff',['x01','gotcha'],'Alle fünf Gegnerteams dürfen ausschließlich mit dem Bullseye (50 Punkte) auschecken. Sie müssen sich 50 Restpunkte stellen; andere Treffer zählen beim normalen Scoring weiterhin. Nicht erlaubte Finish-Darts sofort in Autodarts als Miss korrigieren. Für das Joker-Team gelten die normalen Checkout-Regeln.')
 ];
 const byId=id=>deck.find(c=>c.id===id);
 const pick=(arr,random=Math.random)=>{const copy=[...arr];for(let i=copy.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy};
@@ -85,7 +86,7 @@ export function drawTeams(participants,random=Math.random){
   return Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:shuffled.slice(cursor,cursor+=extra.has(i)?3:2).map(p=>p.name)}));
 }
 export function newEvent(){
-  return {version:1,roundPlan:copyPlan(defaultRoundPlan),planEditor:null,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,overviewOpen:false,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,transition:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
+  return {version:1,jokerPoolVersion:2,roundPlan:copyPlan(defaultRoundPlan),planEditor:null,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,overviewOpen:false,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,transition:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
 }
 const newBriefing=()=>({page:0,open:true});
 const normalizedTeamName=name=>String(name??'').normalize('NFKC').trim().toLocaleLowerCase('de-DE');
@@ -523,6 +524,11 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   let state=newEvent(),status='',storageWarning='',loading=false,loadRequest=0;
   try{const saved=localStorage.getItem(key);if(saved){const data=JSON.parse(saved);if(data.version!==1||!Array.isArray(data.teams)||data.teams.length!==6||!Array.isArray(data.results)||!Array.isArray(data.enabled))throw Error('Ungültiger Spielstand');state=data}}
   catch(err){storageWarning='Lokaler Spielstand konnte nicht geladen werden: '+err.message+'. Bitte vor dem Neustart prüfen.'}
+  // Enable the new card once for existing setup drafts, but never change a live pool or a deliberate later deselection.
+  if((state.jokerPoolVersion||1)<2){
+    if(!state.started&&!state.enabled.includes(29))state.enabled.push(29);
+    state.jokerPoolVersion=2;
+  }
   // Keep the existing local event; older manually prepared drafts remain editable.
   if(!validRoundPlan(state.roundPlan))state.roundPlan=copyPlan(state.started?legacyRoundPlan:defaultRoundPlan);
   if(state.started||!validRoundPlan(state.planEditor?.draft))state.planEditor=null;
@@ -626,12 +632,13 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     24:['ban','Ungerade Segmente sind für die Gegner gesperrt. Bull bleibt erlaubt.'],
     25:['ban','Gerade Segmente sind für die Gegner gesperrt. Bull bleibt erlaubt.'],
     26:['clock','Die Gegner beginnen nur ihre erste Aufnahme mit zwei Miss.'],
-    27:['target','Nur Triple-Treffer zählen in der ersten gegnerischen Aufnahme.']
+    27:['target','Nur Triple-Treffer zählen in der ersten gegnerischen Aufnahme.'],
+    29:['target','Alle Gegner dürfen nur mit dem Bullseye (50) auschecken. Das Joker-Team checkt normal.']
   };
   // Short card faces keep the exact, authoritative rule behind a native disclosure.
   const jokerHints={
     1:'Restpunkte halbieren',2:'Zusätzliche Turnierpunkte',3:'Restpunkte schützen',4:'Mehr eigene Punkte',5:'Gegnern Punkte abziehen',6:'Mindestpunktzahl sichern',7:'Zusätzliche Aufnahme',9:'Aufnahme wiederholen',
-    11:'20 sperren',12:'19 sperren',13:'18 sperren',14:'Triple sperren',15:'Doppel-Checkout erzwingen',16:'Bull sperren',17:'Segmente 1–5 sperren',18:'Gegnerische Punkte reduzieren',19:'Ersten Dart streichen',20:'Bonuswürfe aufs Bull',21:'Ungewohnte Wurfhand',22:'Gegnern Punkte abziehen',23:'Double sperren',24:'Ungerade Segmente sperren',25:'Gerade Segmente sperren',26:'Gegner starten mit Miss',27:'Erste Aufnahme: nur Triple'
+    11:'20 sperren',12:'19 sperren',13:'18 sperren',14:'Triple sperren',15:'Doppel-Checkout erzwingen',16:'Bull sperren',17:'Segmente 1–5 sperren',18:'Gegnerische Punkte reduzieren',19:'Ersten Dart streichen',20:'Bonuswürfe aufs Bull',21:'Ungewohnte Wurfhand',22:'Gegnern Punkte abziehen',23:'Double sperren',24:'Ungerade Segmente sperren',25:'Gerade Segmente sperren',26:'Gegner starten mit Miss',27:'Erste Aufnahme: nur Triple',29:'Checkout nur mit Bullseye'
   };
   function liveJokerCard(c,roundIndex,activated=false){
     const symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull');

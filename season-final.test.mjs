@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {rounds,eventRounds,validRoundPlan,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,makeNaming,namingIssue,namesComplete,confirmTeamName,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
 const state=newEvent();
-assert.equal(state.enabled.length,25);
+assert.equal(state.enabled.length,26);
 assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
 assert.deepEqual(calculate(rounds[5],[420,380,460,350,410,390],5,5,100),[320,280,360,250,310,390]);
 assert.deepEqual(calculate(rounds[1],[1,0,301,100,16,15],2,1),[-1,0,-150,-100,-16,-15]);
@@ -544,3 +544,43 @@ assert.match(root.innerHTML,/Turnier abgeschlossen/);
 action('undo');assert.equal(stored().pending.index,2);
 assert.deepEqual(stored().roundPlan,[{mode:'hs',darts:9},{mode:'gotcha'},{mode:'x01'}]);
 console.log('Custom tournament plan: defaults, add/remove, drag and cancel, editable darts, persistence, dynamic rules, Joker modes, scoring, completion and locked live plan OK');
+
+// Bullseye Only is a manual checkout restriction, never a score modifier.
+const bull=deck.find(c=>c.id===29);
+assert.equal(bull.name,'Bullseye Only');
+assert.equal(bull.type,'debuff');
+assert.deepEqual(bull.modes,['x01','gotcha']);
+assert.ok(newEvent().enabled.includes(29));
+for(const mode of ['x01','gotcha','hs','bermuda']){
+ const e=newEvent();
+ e.roundPlan=[{mode:'hs',darts:12},mode==='hs'?{mode,darts:12}:{mode}];
+ e.enabled=[2,19,29];
+ e.results=[{delta:[0,1,2,3,4,5]}];
+ const p=makePending(e,()=>.5);
+ assert.equal(p.offers.includes(29),bull.modes.includes(mode));
+ if(bull.modes.includes(mode)){
+   const r=eventRounds(e)[1],raw=[0,50,100,150,200,250];
+   assert.deepEqual(calculate(r,raw,0,29),calculate(r,raw).map(n=>n===0?0:n));
+ }
+}
+// An existing pre-start draft receives the new card once; deliberate changes persist.
+const oldPool=newEvent();delete oldPool.jokerPoolVersion;oldPool.enabled=oldPool.enabled.filter(id=>id!==29);
+values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(oldPool));
+mountSeasonFinal(root,()=>admin);
+assert.match(root.innerHTML,/data-enable="29" checked/);
+action('open-plan');action('close-plan');
+assert.ok(stored().enabled.includes(29));
+assert.equal(stored().jokerPoolVersion,2);
+listeners.change({target:{matches:q=>q==='[data-enable]',dataset:{enable:'29'},checked:false}});
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.doesNotMatch(root.innerHTML,/data-enable="29" checked/);
+// Active legacy events retain their selected joker pool and pending offers.
+const oldLive=JSON.parse(JSON.stringify(activeBefore));
+delete oldLive.jokerPoolVersion;
+oldLive.enabled=oldLive.enabled.filter(id=>id!==29);
+values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(oldLive));
+mountSeasonFinal(root,()=>admin);
+input('[data-raw]',{raw:'0'},'100');
+assert.ok(!stored().enabled.includes(29));
+assert.deepEqual(stored().pending.offers,oldLive.pending.offers);
+console.log('Bullseye Only: correct modes, unchanged score, one-time draft migration, disabled preference and ongoing event preserved');
