@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
+import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,makeNaming,namingIssue,namesComplete,confirmTeamName,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
 const state=newEvent();
 assert.equal(state.enabled.length,25);
 assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
@@ -112,9 +112,42 @@ action('draw-teams');assert.equal(stored().setupMode,'drawn');
 assert.equal(stored().teams.flatMap(t=>t.members).length,13);
 assert.equal(stored().guestNames[0],'Gast Eins');
 assert.equal(stored().started,false);
+assert.match(root.innerHTML,/TEAMS AUSGELOST/);
+assert.match(root.innerHTML,/sf-team-grid/);
+const assignments=stored().teams.map(t=>t.members);
+action('start');assert.equal(stored().started,false);
+action('open-naming');
+assert.equal(stored().naming.step,0);
+assert.match(root.innerHTML,/sfNameDialog/);
+assert.match(root.innerHTML,/Wie heißt euer Team/);
+action('confirm-name');assert.equal(stored().naming.step,0);
+input('[data-name-draft]',{},'Die Hämmer');
+action('confirm-name');assert.equal(stored().naming.step,1);
+assert.equal(stored().teams[0].name,'Die Hämmer');
+input('[data-name-draft]',{},' die hämmer ');
+action('confirm-name');assert.equal(stored().naming.step,1);
+input('[data-name-draft]',{},'Die Schläger');
+action('pause-name');assert.equal(stored().naming.open,false);
+assert.equal(stored().naming.drafts[1],'Die Schläger');
+root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>source});
+action('open-naming');assert.equal(stored().naming.step,1);
+action('previous-name');assert.equal(stored().naming.step,0);
+assert.equal(stored().naming.drafts[0],'Die Hämmer');
+action('confirm-name');assert.equal(stored().naming.step,1);
+action('confirm-name');assert.equal(stored().naming.step,2);
+for(let i=2;i<6;i++){
+ input('[data-name-draft]',{},'Schmiedeteam '+(i+1));
+ action('confirm-name');
+}
+assert.equal(stored().naming.step,6);
+assert.equal(stored().naming.open,false);
+assert.ok(namesComplete(stored()));
+assert.match(root.innerHTML,/BEREIT FÜR DIE SCHMIEDE/);
+assert.deepEqual(stored().teams.map(t=>t.members),assignments);
+assert.equal(stored().teams[1].name,'Die Schläger');
 action('start');assert.equal(stored().started,true);
-assert.equal(stored().teams.flatMap(t=>t.members).filter(Boolean).length,13);
-console.log('Controller: load active roster, SVG toggle, add/remove guest, cancel, random draw and start OK');
+assert.deepEqual(stored().teams.map(t=>t.members),assignments);
+console.log('Controller: SVG selection, random draw, team overview, sequential naming, duplicate guard, pause/reload/back, complete and start OK');
 
 // Unconfirmed v1.1.0.27 attendance imports no longer preselect anyone.
 values.clear();root.dataset={};
@@ -126,3 +159,35 @@ assert.equal(stored().setupMode,'selection');
 assert.equal(stored().signup.players.filter(p=>p.selected).length,0);
 assert.deepEqual(stored().signup.guests.map(g=>g.name),['Benannter Gast']);
 console.log('Migration: old unconfirmed attendance selections cleared; named guests preserved');
+
+
+// Previously drawn, named teams retain their assignments and confirmed names.
+const oldDraw=newEvent();
+oldDraw.setupMode='drawn';
+oldDraw.teams=Array.from({length:6},(_,i)=>({name:i===2?'Team 3':'Mannschaft '+(i+1),members:['Person '+(i*2+1),'Person '+(i*2+2)]}));
+oldDraw.naming=makeNaming(oldDraw.teams,true);
+assert.equal(oldDraw.naming.step,2);
+assert.equal(oldDraw.naming.drafts[0],'Mannschaft 1');
+assert.equal(oldDraw.naming.drafts[2],'');
+assert.equal(oldDraw.naming.confirmed.filter(Boolean).length,5);
+const completeOld=oldDraw.teams.map((t,i)=>({...t,name:'Altteam '+i}));
+assert.equal(makeNaming(completeOld,true).step,6);
+assert.equal(makeNaming(completeOld,true).open,false);
+console.log('Migration: existing teams and prior custom names preserved');
+
+// Automatic progression after the overview is presented, without depending on wall time.
+values.clear();root.dataset={};
+mountSeasonFinal(root,()=>admin,{load:async()=>source});
+await new Promise(r=>setImmediate(r));
+for(let i=0;i<12;i++)action('toggle-player',String(i));
+let delayed;const originalTimer=globalThis.setTimeout;
+globalThis.setTimeout=(fn,ms)=>{assert.equal(ms,2200);delayed=fn;return 99};
+action('draw-teams');
+globalThis.setTimeout=originalTimer;
+assert.equal(stored().naming.open,false);
+assert.match(root.innerHTML,/TEAMS AUSGELOST/);
+assert.equal(typeof delayed,'function');
+delayed();
+assert.equal(stored().naming.open,true);
+assert.match(root.innerHTML,/sfNameDialog/);
+console.log('Automatic transition from visible draw to Team 1 naming window OK');

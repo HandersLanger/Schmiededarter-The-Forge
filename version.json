@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.28",
+  "version": "1.1.0.29",
   "history": [
+    {
+      "version": "1.1.0.29",
+      "date": "2026-12-21",
+      "title": "Season Final · Teamkacheln & Namensgebung",
+      "changes": [
+        "Sechs ausgeloste Mannschaften als nummerierte Kacheln im Forge-Stil mit ihren Mitgliedern",
+        "Automatischer Wechsel zur Namensgebung in sechs einzelnen Fenstern; Fortschritt, Zurück und Unterbrechen möglich",
+        "Nach sechs eindeutigen Teamnamen fertige Teamübersicht und Turnierstart; bestehende Auslosungen und Turnierstände bleiben erhalten"
+      ]
+    },
     {
       "version": "1.1.0.28",
       "date": "2026-12-21",
