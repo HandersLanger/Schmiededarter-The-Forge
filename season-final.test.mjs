@@ -598,7 +598,7 @@ const liveBeforePool=stored();
 action('open-pool');
 assert.match(root.innerHTML,/id="sfPoolDialog"/);
 assert.match(root.innerHTML,/data-action="toggle-joker" data-id="29" aria-pressed="false"/);
-assert.equal((root.innerHTML.match(/data-action="toggle-joker" data-id="/g)||[]).length,26);
+assert.equal((root.innerHTML.match(/data-action="toggle-joker" data-id="/g)||[]).length,29);
 action('toggle-joker','29');
 assert.ok(stored().enabled.includes(29));
 assert.match(root.innerHTML,/data-action="toggle-joker" data-id="29" aria-pressed="true"/);
@@ -634,24 +634,38 @@ assert.deepEqual(stored().enabled,[2,19,21]);assert.match(root.innerHTML,/mindes
 action('close-pool');
 console.log('Pool controls: live activate/deactivate, persistence, no changed offers/results, minimum draw pool, safe correction before scoring, bottom reset and title-only header OK');
 
-// Show all previously drafted cards again without exposing unsupported rules to the draw.
+// All three formerly disabled cards can now be manually released.
 action('reset');
 action('open-pool');
 assert.equal((root.innerHTML.match(/data-pool-card="/g)||[]).length,deck.length);
-assert.equal((root.innerHTML.match(/data-action="toggle-joker" data-id="/g)||[]).length,26);
+assert.equal((root.innerHTML.match(/data-action="toggle-joker" data-id="/g)||[]).length,29);
 assert.match(root.innerHTML,/26 von 29 Karten aktiv/);
-for(const c of deck.filter(c=>c.unavailable)){
- assert.ok(root.innerHTML.includes('data-pool-card="'+c.id+'"'));
- const tile=root.innerHTML.split('data-pool-card="'+c.id+'"')[1].split('</article>')[0];
- assert.match(tile,/disabled aria-label="[^"]+noch nicht freigegeben"/);
- assert.doesNotMatch(tile,/data-action="toggle-joker"/);
- action('toggle-joker',String(c.id));
- assert.ok(!stored().enabled.includes(c.id));
+for(const id of [8,10,28]){
+ assert.equal(deck.find(c=>c.id===id).optIn,true);
+ assert.match(root.innerHTML,new RegExp('data-action="toggle-joker" data-id="'+id+'" aria-pressed="false"'));
+ action('toggle-joker',String(id));
+ assert.ok(stored().enabled.includes(id));
+ assert.match(root.innerHTML,new RegExp('data-action="toggle-joker" data-id="'+id+'" aria-pressed="true"'));
 }
-assert.match(root.innerHTML,/Easy Finish · Straight Out/);
-assert.match(root.innerHTML,/Lucky Seven/);
-assert.match(root.innerHTML,/Reload/);
-action('toggle-joker','29');
-assert.match(root.innerHTML,/25 von 29 Karten aktiv/);
+assert.match(root.innerHTML,/29 von 29 Karten aktiv/);
 action('close-pool');
-console.log('Full pool: all 29 cards visible, 26 eligible cards remain switchable and 3 drafts stay unavailable');
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.equal(stored().enabled.length,29);
+assert.equal(deck.find(c=>c.id===8).modes.join(','),'x01');
+assert.deepEqual(calculate(rounds[1],[20,30,40,50,60,70],1,10,3),[-20,-9,-40,-50,-60,-70]);
+assert.deepEqual(calculate(rounds[0],[200,100,150,300,120,160],1,10,4),[200,128,150,300,120,160]);
+const lucky=newEvent();
+lucky.enabled.push(10);
+lucky.roundPlan=[{mode:'x01'},{mode:'hs',darts:12}];
+lucky.results=[{delta:[0,1,2,3,4,5]}];
+lucky.pending={index:1,owner:0,offers:[10,2,19],joker:10,raw:['100','101','102','103','104','105'],extra:'3',used:false};
+assert.equal(finalize(lucky).delta[0],121);
+lucky.pending.extra='13';assert.throws(()=>finalize(lucky));
+const reloadState=JSON.parse(JSON.stringify(activeBefore));
+reloadState.enabled.push(28);reloadState.results=[{index:0,delta:[10,20,30,40,50,60]}];
+reloadState.pending={index:1,owner:0,offers:[28,2,19],joker:28,raw:['','','','','',''],extra:'',used:false};
+reloadState.transition=null;
+values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(reloadState));mountSeasonFinal(root,()=>admin);
+assert.match(root.innerHTML,/Reload als verbraucht markieren/);action('used');assert.equal(stored().pending.used,true);assert.match(root.innerHTML,/Reload verbraucht/);
+assert.match(root.innerHTML,/data-action="correct-joker" hidden/);
+console.log('Opt-in cards: 29 selectable; Straight Out manual, Lucky Seven validated and scored, Reload usage persisted');

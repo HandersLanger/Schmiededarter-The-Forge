@@ -7,3 +7,8 @@
 
 ## Entwicklungsregeln
 Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifiziert. Bei Bedarf gezielt ergänzen. Große Dateien nicht komplett in den Chat ausgeben; auch einzelne CSS-Zeilen können sehr groß sein. Tool-Ergebnisse auf relevante Ausschnitte und Metadaten reduzieren. Kleine Änderungen lokal am betroffenen Bereich vorbereiten; falls die Schnittstelle nur vollständigen Dateiersatz unterstützt, Inhalte innerhalb der Verarbeitung halten und nicht in den Chat kopieren. Keine ungefragte Migration oder Refaktorierung. Login, Navigation, Saisonfilter und Update-Verhalten bei relevanten Änderungen testen. Dokumentation nach Änderungen aktualisieren.
+
+## Ergänzung 2026-12-22
+- `season-recap.js`: isolierte Datenvalidierung, Saisonabschluss-Modell, Countdown und DOM-Ausgabe. `index.html` integriert die Liga-Admin-Vorschau und den offiziellen Abschluss als Transaktion auf `seasons/2026.seasonRecap` mit finalem Tabellen-Snapshot; keine neue Sammlung, keine automatische Veröffentlichung.
+- `season-recap.test.mjs`: Modell-/DOM-Tests sowie simulierte Admin- und Spieler-Integration ohne echte Firestore-Schreibvorgänge.
+- `season-final.js` und `season-final.test.mjs`: separater Turnierbereich The Grand Score, inklusive frei wählbarem Jokerpool.

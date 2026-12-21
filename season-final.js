@@ -30,9 +30,9 @@ export const deck=[
   card(5,'Last Strike','debuff',['hs'],'Die letzte Aufnahme des Joker-Teams zählt auch normal zum eigenen Highscore und wird ALLEN Gegnern jeweils abgezogen.',{extra:'Letzte Aufnahme des Joker-Teams',max:180}),
   card(6,'Safety Net','power',POS,'Mindestens 100 Punkte für das Joker-Team in dieser Disziplin.'),
   card(7,'Extra Ammunition','power',['hs'],'Nach Spielende drei zusätzliche Darts; deren Score wird dem Joker-Team gutgeschrieben.',{extra:'Score der Zusatzaufnahme',max:180}),
-  card(8,'Easy Finish','power',['x01'],'Straight Out statt Master Out. Noch nicht in die Auslosung aufgenommen: Autodarts erkennt das individuelle Checkout nicht.',{unavailable:true}),
+  card(8,'Easy Finish','power',['x01'],'Das Joker-Team darf Straight Out statt Master Out spielen. Erreicht es mit einem beliebigen gültigen Treffer exakt 0, endet die Runde sofort für alle. Falls Autodarts den Single-Checkout als Bust wertet, Runde manuell stoppen und für das Joker-Team 0 Restpunkte eintragen; übrige Reststände unverändert übernehmen.',{optIn:true}),
   card(9,'Second Chance','power',ALL,'Einmalig direkt nach der eigenen Aufnahme und vor dem Teamwechsel entscheiden: Aufnahme zurücksetzen, alle drei Darts erneut werfen. Nur die Wiederholung zählt. Bei bereits beendeter Partie nicht mehr einsetzbar.'),
-  card(10,'Lucky Seven','power',ALL,'Sieben Bonuspunkte pro eigenem Treffer im 7er-Segment. Noch nicht in die Auslosung aufgenommen: zusätzliche Trefferliste nötig.',{unavailable:true}),
+  card(10,'Lucky Seven','power',ALL,'Jeder gültige eigene Dart in Single, Double oder Triple 7 zählt einmal als Treffer. Am Ende die Zahl dieser Treffer eintragen; pro Treffer erhält das Joker-Team 7 zusätzliche Turnierpunkte. Der normale Autodarts-Score bleibt bestehen.',{optIn:true,extra:'Anzahl gültiger 7er-Treffer des Joker-Teams',max:999}),
   card(11,'Blackout 20','debuff',OPEN,'Single, Double und Triple 20 sind für alle Gegner gesperrt. Treffer als Miss erfassen.'),
   card(12,'Blackout 19','debuff',OPEN,'Single, Double und Triple 19 sind für alle Gegner gesperrt. Treffer als Miss erfassen.'),
   card(13,'Blackout 18','debuff',OPEN,'Single, Double und Triple 18 sind für alle Gegner gesperrt. Treffer als Miss erfassen.'),
@@ -50,7 +50,7 @@ export const deck=[
   card(25,'Even Hell','debuff',['hs'],'Alle geraden Zahlensegmente zählen für alle Gegner als Miss. Bull bleibt erlaubt. Nur Highscore.'),
   card(26,'Cold Start','debuff',ALL,'Gegner beginnen nur ihre erste Aufnahme mit zwei Miss; danach normal weiterspielen.',{candidate:true}),
   card(27,'Triple or Nothing','debuff',OPEN,'In der ersten gegnerischen Aufnahme zählen nur Triple-Treffer. Danach normal weiterspielen.',{candidate:true}),
-  card(28,'Reload','power',ALL,'Einmalig einen einzelnen Dart unmittelbar wiederholen. Noch nicht freigegeben: Einzelwurf-Wiederholung nicht bestätigt.',{candidate:true,unavailable:true}),
+  card(28,'Reload','power',ALL,'Einmalig unmittelbar nach einem eigenen Dart und vor dem nächsten Wurf entscheiden: genau diesen Dart in Autodarts zurücksetzen und erneut werfen. Nur die Wiederholung zählt. Bei bereits beendeter Partie nicht mehr einsetzbar.',{optIn:true}),
   card(29,'Bullseye Only','debuff',['x01','gotcha'],'Alle fünf Gegnerteams dürfen ausschließlich mit dem Bullseye (50 Punkte) auschecken. Sie müssen sich 50 Restpunkte stellen; andere Treffer zählen beim normalen Scoring weiterhin. Nicht erlaubte Finish-Darts sofort in Autodarts als Miss korrigieren. Für das Joker-Team gelten die normalen Checkout-Regeln.')
 ];
 const byId=id=>deck.find(c=>c.id===id);
@@ -86,7 +86,7 @@ export function drawTeams(participants,random=Math.random){
   return Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:shuffled.slice(cursor,cursor+=extra.has(i)?3:2).map(p=>p.name)}));
 }
 export function newEvent(){
-  return {version:1,jokerPoolVersion:2,roundPlan:copyPlan(defaultRoundPlan),planEditor:null,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,overviewOpen:false,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,transition:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
+  return {version:1,jokerPoolVersion:2,roundPlan:copyPlan(defaultRoundPlan),planEditor:null,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,overviewOpen:false,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,transition:null,enabled:deck.filter(c=>!c.unavailable&&!c.optIn).map(c=>c.id)};
 }
 const newBriefing=()=>({page:0,open:true});
 const normalizedTeamName=name=>String(name??'').normalize('NFKC').trim().toLocaleLowerCase('de-DE');
@@ -142,6 +142,7 @@ export function calculate(round,raw,owner=null,joker=null,extra=0){
     case 5:for(let i=0;i<6;i++)if(i!==owner)delta[i]-=extra;break;
     case 6:delta[owner]=Math.max(100,delta[owner]);break;
     case 7:case 20:delta[owner]+=extra;break;
+    case 10:delta[owner]+=extra*7;break;
     case 18:for(let i=0;i<6;i++)if(i!==owner)delta[i]=Math.round(delta[i]*.85);break;
     case 22:for(let i=0;i<6;i++)if(i!==owner)delta[i]-=50;break;
   }
@@ -158,11 +159,12 @@ function readRaw(value,max,label){
   if(String(value).trim()===''||!Number.isSafeInteger(Number(value))||Number(value)<0||Number(value)>max)throw Error(label+': ganze Zahl von 0 bis '+max+' eintragen.');
   return Number(value);
 }
+const jokerExtraMax=(round,c)=>c?.id===10&&round.mode==='hs'?round.max/60:c?.max;
 export function finalize(state){
   const p=state.pending,round=eventRounds(state)[p.index];
   if(p.index&&(!p.joker||!p.offers.includes(p.joker)))throw Error('Bitte zuerst einen der drei Joker auswählen.');
   const raw=p.raw.map((n,i)=>readRaw(n,round.max,state.teams[i].name));
-  const c=byId(p.joker), extra=c?.extra?readRaw(p.extra,c.max,c.extra):0;
+  const c=byId(p.joker), extra=c?.extra?readRaw(p.extra,jokerExtraMax(round,c),c.extra):0;
   if(c?.step&&extra%c.step!==0)throw Error('Der Bonus muss ein Vielfaches von '+c.step+' sein.');
   if(p.joker===5&&extra>raw[p.owner])throw Error('Letzte Aufnahme kann nicht größer als der gesamte Highscore sein.');
   return {index:p.index,raw,owner:p.owner,offers:[...p.offers],joker:p.joker,extra,used:p.used,delta:calculate(round,raw,p.owner,p.joker,extra)};
@@ -664,8 +666,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   };
   // Short card faces keep the exact, authoritative rule behind a native disclosure.
   const jokerHints={
-    1:'Restpunkte halbieren',2:'Zusätzliche Turnierpunkte',3:'Restpunkte schützen',4:'Mehr eigene Punkte',5:'Gegnern Punkte abziehen',6:'Mindestpunktzahl sichern',7:'Zusätzliche Aufnahme',9:'Aufnahme wiederholen',
-    11:'20 sperren',12:'19 sperren',13:'18 sperren',14:'Triple sperren',15:'Doppel-Checkout erzwingen',16:'Bull sperren',17:'Segmente 1–5 sperren',18:'Gegnerische Punkte reduzieren',19:'Ersten Dart streichen',20:'Bonuswürfe aufs Bull',21:'Ungewohnte Wurfhand',22:'Gegnern Punkte abziehen',23:'Double sperren',24:'Ungerade Segmente sperren',25:'Gerade Segmente sperren',26:'Gegner starten mit Miss',27:'Erste Aufnahme: nur Triple',29:'Checkout nur mit Bullseye'
+    1:'Restpunkte halbieren',2:'Zusätzliche Turnierpunkte',3:'Restpunkte schützen',4:'Mehr eigene Punkte',5:'Gegnern Punkte abziehen',6:'Mindestpunktzahl sichern',7:'Zusätzliche Aufnahme',8:'Straight Out statt Master Out',9:'Aufnahme wiederholen',10:'7 Punkte je eigenem 7er-Treffer',
+    11:'20 sperren',12:'19 sperren',13:'18 sperren',14:'Triple sperren',15:'Doppel-Checkout erzwingen',16:'Bull sperren',17:'Segmente 1–5 sperren',18:'Gegnerische Punkte reduzieren',19:'Ersten Dart streichen',20:'Bonuswürfe aufs Bull',21:'Ungewohnte Wurfhand',22:'Gegnern Punkte abziehen',23:'Double sperren',24:'Ungerade Segmente sperren',25:'Gerade Segmente sperren',26:'Gegner starten mit Miss',27:'Erste Aufnahme: nur Triple',28:'Einen Dart wiederholen',29:'Checkout nur mit Bullseye'
   };
   function liveJokerCard(c,roundIndex,activated=false){
     const symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull');
@@ -682,7 +684,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       <header class="sf-joker-heading"><span class="sf-joker-kicker">Underdog Joker</span><h3 id="sfJokerTeam" class="sf-joker-team" tabindex="-1">${teamName(pending.owner)}</h3><p>${selected?'Euer Joker für diese Runde':'Wählt euren Joker für die nächste Runde!'}</p></header>
       <div class="sf-live-joker-grid${selected?' sf-picked':''}">${selected?liveJokerCard(selected,index,true):pending.offers.map(id=>liveJokerCard(byId(id),index)).join('')}</div>
       ${selected?`<button type="button" class="sf-secondary sf-joker-correct" data-action="correct-joker" ${canCorrectJoker()?'':'hidden'}>Joker deaktivieren / ändern</button>`:''}
-      ${selected?.id===9?`<button type="button" data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ Second Chance verbraucht':'Second Chance als verbraucht markieren'}</button>`:''}
+      ${[9,28].includes(selected?.id)?`<button type="button" data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ '+esc(selected.name)+' verbraucht':esc(selected.name)+' als verbraucht markieren'}</button>`:''}
     </section>`;
   }
   const roundSymbol=(r,i)=>r.mode==='hs'&&i===eventRounds(state).length-1?'flame':({hs:'hammer',x01:'target',gotcha:'swords',bermuda:'triangle'}[r.mode]||'target');
@@ -738,7 +740,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     return `<dialog id="sfPoolDialog" class="sf-transition-dialog sf-pool-dialog" aria-labelledby="sfPoolTitle">
       <header class="sf-transition-heading"><h3 id="sfPoolTitle" tabindex="-1">JOKERPOOL</h3><p>${poolCount()} von ${cards.length} Karten aktiv</p></header>
       <p class="sf-note">${state.started?'Änderungen gelten für die nächste neue Auslosung. Bereits gezogene oder gewählte Joker und Ergebnisse bleiben unverändert.':'Aktiviere oder deaktiviere Karten für die Joker-Auslosung.'}</p>
-      <p class="sf-note">Noch nicht freigegebene Karten sind ebenfalls sichtbar, werden aber nicht ausgelost.</p>
+      ${cards.some(c=>c.unavailable)?'<p class="sf-note">Noch nicht freigegebene Karten sind ebenfalls sichtbar, werden aber nicht ausgelost.</p>':''}
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
       <div class="sf-pool-grid">${cards.map(c=>{
         const active=!c.unavailable&&state.enabled.includes(c.id),symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull'),name=c.id===8?c.name+' · Straight Out':c.name;
@@ -883,7 +885,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     const compactOrder=active?`<section class="sf-throw-order sf-compact-order" aria-labelledby="sfThrowOrder"><h3 id="sfThrowOrder" class="sf-order-title">Anwurfreihenfolge</h3><ol class="sf-order-grid" role="list">${throwOrder.map((i,position)=>`<li data-throw-team="${i}"${position===0?' class="sf-order-first"':''}><span class="sf-order-number">${position+1}</span><span class="sf-order-name">${teamName(i)}</span></li>`).join('')}</ol></section>`:'';
     const liveRound=active?`<section class="sf-round-panel" aria-labelledby="sfLiveRound"><header class="sf-section-heading"><div><span class="sf-round-label">Runde ${index+1} von ${eventRounds(state).length}</span><h3 id="sfLiveRound">${esc(round.name)}${round.mode==='gotcha'?' DO':''}</h3></div><span class="sf-stage-count ${round.sign===-1?'sf-negative':'sf-positive'}">${round.sign===-1?'− Restpunkte':'+ Endpunkte'}</span></header><p class="sf-round-info">${esc(round.detail)} · ${esc(round.end)}. ${round.sign===-1?'Restpunkte werden abgezogen.':'Endpunkte werden addiert.'}</p>
       
-      ${!index||selected?`<h3 class="sf-live-subheading">Endstände aus Autodarts</h3><div class="sf-score-entry-grid">${throwOrder.map((i,position)=>`<article class="sf-score-entry"><label><span class="sf-entry-heading"><span class="sf-entry-position" aria-hidden="true">${position+1}</span><span class="sf-entry-team">${teamName(i)}</span></span><span class="sf-entry-kind">${round.sign===-1?'Restpunkte':'Endpunkte'}</span><input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<div class="sf-score-entry sf-score-extra"><label><span class="sf-entry-team">${esc(selected.extra)}</span><span class="sf-entry-kind">Jokerwert</span><input type="number" min="0" max="${selected.max}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0" inputmode="numeric"></label></div>`:''}<div id="sfPreview" class="sf-score-preview" role="status"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}</section>`:'';
+      ${!index||selected?`<h3 class="sf-live-subheading">Endstände aus Autodarts</h3><div class="sf-score-entry-grid">${throwOrder.map((i,position)=>`<article class="sf-score-entry"><label><span class="sf-entry-heading"><span class="sf-entry-position" aria-hidden="true">${position+1}</span><span class="sf-entry-team">${teamName(i)}</span></span><span class="sf-entry-kind">${round.sign===-1?'Restpunkte':'Endpunkte'}</span><input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<div class="sf-score-entry sf-score-extra"><label><span class="sf-entry-team">${esc(selected.extra)}</span><span class="sf-entry-kind">Jokerwert</span><input type="number" min="0" max="${jokerExtraMax(round,selected)}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0" inputmode="numeric"></label></div>`:''}<div id="sfPreview" class="sf-score-preview" role="status"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}</section>`:'';
     const planScroll=root.querySelector('#sfPlanDialog')?.scrollTop||0,poolScroll=root.querySelector('#sfPoolDialog')?.scrollTop||0;
     root.innerHTML=`<style>${styles}</style>${!state.started&&state.briefing?.open?'':!state.started&&state.setupMode==='selection'?tournamentHero():`<div class="sf-header${state.started?' sf-live-header':''}"><div class="sf-header-top"><div>${state.started?'':'<div class="sf-eyebrow">Season Final · Teamturnier 2026</div>'}<h2>THE GRAND SCORE</h2></div></div>${state.started?'':`<p>6 feste Teams · ${eventRounds(state).length} Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p>`}</div>`}
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
@@ -1147,7 +1149,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           const id=Number(button.dataset.id);if(state.transition!=='joker'||!state.pending||state.pending.joker||!state.pending.offers.includes(id))return;
           if(!confirm(byId(id).name+' verbindlich aktivieren?'))return;state.pending.joker=id;state.transition=null;break;
         }
-        case 'used':if(!state.transition&&state.pending?.joker===9)state.pending.used=true;break;
+        case 'used':if(!state.transition&&[9,28].includes(state.pending?.joker))state.pending.used=true;break;
         case 'submit':{
           if(!state.started||!state.pending||state.transition)return;
           const r=finalize(state);if(!confirm('Endstände und Jokerwirkung verbindlich werten?'))return;
