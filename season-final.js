@@ -340,6 +340,48 @@ body.forge-admin.signed main:has(#seasonFinalPanel:not([hidden])){max-width:1280
 #seasonFinalPanel .sf-score-extra{margin-top:12px}
 #seasonFinalPanel .sf-round-panel .sf-score-preview{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere;margin:14px 0 10px;padding:11px 12px;border:1px solid #75583f;border-radius:6px;background:#171b1c;color:#d7c6b2;line-height:1.45;font-size:14px}
 #seasonFinalPanel .sf-round-panel button[data-action=submit]{min-height:57px;margin:2px 0 0;color:#fff4e3;background:linear-gradient(145deg,#a56737,#674026);border:1px solid #ce9c6b;border-radius:7px;font-size:17px;font-weight:850;letter-spacing:.5px;box-shadow:inset 0 1px 0 #e7b87944,0 4px 12px #0007}
+/* Live joker selection: reuse the briefing symbols, show rules on demand. */
+#seasonFinalPanel .sf-joker-section{margin:22px 0 16px;padding:clamp(12px,2vw,20px);border:1px solid #8b5e3d;border-radius:10px;background:radial-gradient(ellipse at 50% 0,#82492135,transparent 58%),linear-gradient(145deg,#2c2926,#1c2022);box-shadow:inset 0 1px 0 #eab77b22,0 5px 16px #0005}
+#seasonFinalPanel .sf-joker-heading{text-align:center;margin:0 0 16px;padding:4px 6px 12px;border-bottom:1px solid #77563b}
+#seasonFinalPanel .sf-joker-heading .sf-joker-kicker{display:block;color:#ce9b71;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px}
+#seasonFinalPanel .sf-joker-heading .sf-joker-team{color:#f3c58f;font-size:clamp(23px,3.8vw,38px);font-weight:900;line-height:1.13;margin:0;letter-spacing:.5px;overflow-wrap:anywhere}
+#seasonFinalPanel .sf-joker-heading p{color:#efdfcf;font-size:clamp(15px,2vw,19px);font-weight:700;line-height:1.35;margin:8px 0 0}
+#seasonFinalPanel .sf-live-joker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+#seasonFinalPanel .sf-live-joker-grid.sf-picked{grid-template-columns:minmax(0,420px);justify-content:center}
+#seasonFinalPanel .sf-live-joker{--joker-accent:#edc382;--joker-edge:#a47740;--joker-metal:#332e26;--joker-glow:#a477403a;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:14px;border:1px solid var(--joker-edge);border-radius:9px;color:var(--joker-accent);background:radial-gradient(ellipse at 50% 8%,var(--joker-glow),transparent 58%),repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 4px),linear-gradient(150deg,var(--joker-metal),#242729 68%);box-shadow:inset 0 1px 0 #ffffff17,0 4px 12px #0006}
+#seasonFinalPanel .sf-live-joker.sf-debuff{--joker-accent:#f0a28f;--joker-edge:#a4584c;--joker-metal:#392c29;--joker-glow:#a4584c3a}
+#seasonFinalPanel .sf-live-joker.sf-activated{border-width:2px;box-shadow:0 0 0 2px var(--joker-glow),inset 0 1px 0 #ffffff17}
+#seasonFinalPanel .sf-joker-face{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;padding:3px 0 12px}
+#seasonFinalPanel .sf-joker-symbol{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:70px;height:70px;flex-shrink:0;border:1px solid var(--joker-edge);border-radius:12px;background:linear-gradient(145deg,var(--joker-glow),#17191b);box-shadow:inset 0 1px 0 #ffffff19,0 3px 8px #0005}
+#seasonFinalPanel .sf-joker-symbol svg{width:45px;height:45px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#seasonFinalPanel .sf-joker-labels{display:flex;flex-direction:column;gap:5px;min-width:0}
+#seasonFinalPanel .sf-joker-kind{font-size:11px;color:var(--joker-accent);font-weight:800;letter-spacing:1.4px}
+#seasonFinalPanel .sf-live-joker .sf-joker-name{min-height:2.24em;font-family:inherit;color:#f5e5d4;font-size:clamp(18px,2.4vw,25px);font-weight:900;line-height:1.12;letter-spacing:.15px;overflow-wrap:anywhere}
+#seasonFinalPanel .sf-joker-hint{min-height:2.6em;color:#e3d1c0;font-size:14px;line-height:1.3}
+#seasonFinalPanel .sf-live-joker details.sf-joker-rule{margin:0 0 10px;padding:0;border:0;border-top:1px solid var(--joker-edge);border-radius:0;background:transparent;box-shadow:none}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;padding:11px 1px;color:#edddcd;font-size:14px;cursor:pointer;font-weight:750}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary::-webkit-details-marker{display:none}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary:after{content:'+';font-size:22px;color:var(--joker-accent);line-height:1}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule[open] summary:after{content:'−'}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary .sf-hide-on-open{display:inline}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary .sf-show-on-open{display:none}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule[open] summary .sf-hide-on-open{display:none}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule[open] summary .sf-show-on-open{display:inline}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule summary:focus-visible{outline:2px solid var(--joker-accent);outline-offset:3px}
+#seasonFinalPanel .sf-live-joker .sf-joker-rule p{font-size:14px;color:#f0e2d2;line-height:1.5;margin:2px 0 10px;overflow-wrap:anywhere}
+#seasonFinalPanel .sf-live-joker button[data-action=choose]{width:100%;margin:0;padding:10px 4px;min-height:46px;color:#f9eddf;font-size:15px;font-weight:800;letter-spacing:.4px;background:linear-gradient(145deg,#956033,#624124);border:1px solid var(--joker-edge);border-radius:6px;box-shadow:inset 0 1px 0 #ffffff20}
+#seasonFinalPanel .sf-live-joker.sf-debuff button[data-action=choose]{background:linear-gradient(145deg,#884b3e,#532f2a)}
+#seasonFinalPanel .sf-joker-activated{display:block;text-align:center;color:#b1e6bf;font-size:16px;font-weight:850;padding:10px;background:#233e2e;border:1px solid #619a70;border-radius:6px}
+#seasonFinalPanel .sf-joker-section button[data-action=used]{max-width:420px;display:block;margin:10px auto 0}
+@container (max-width:780px){
+ #seasonFinalPanel .sf-live-joker-grid{grid-template-columns:1fr}
+ #seasonFinalPanel .sf-live-joker-grid.sf-picked{grid-template-columns:1fr}
+ #seasonFinalPanel .sf-joker-face{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;text-align:left;gap:12px;padding:2px 0 10px}
+ #seasonFinalPanel .sf-joker-symbol{width:58px;height:58px}
+ #seasonFinalPanel .sf-joker-symbol svg{width:36px;height:36px}
+ #seasonFinalPanel .sf-joker-hint{min-height:0}
+ #seasonFinalPanel .sf-live-joker .sf-joker-name{min-height:0}
+}
 #seasonFinalPanel input:disabled,#seasonFinalPanel button:disabled{opacity:.55;cursor:not-allowed}
 `;
 const modeNames={hs:'Highscore',x01:'301 MO',gotcha:'Gotcha DO',bermuda:'Bermuda'};
@@ -447,6 +489,27 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     26:['clock','Die Gegner beginnen nur ihre erste Aufnahme mit zwei Miss.'],
     27:['target','Nur Triple-Treffer zählen in der ersten gegnerischen Aufnahme.']
   };
+  // Short card faces keep the exact, authoritative rule behind a native disclosure.
+  const jokerHints={
+    1:'Restpunkte halbieren',2:'Zusätzliche Turnierpunkte',3:'Restpunkte schützen',4:'Mehr eigene Punkte',5:'Gegnern Punkte abziehen',6:'Mindestpunktzahl sichern',7:'Zusätzliche Aufnahme',9:'Aufnahme wiederholen',
+    11:'20 sperren',12:'19 sperren',13:'18 sperren',14:'Triple sperren',15:'Doppel-Checkout erzwingen',16:'Bull sperren',17:'Segmente 1–5 sperren',18:'Gegnerische Punkte reduzieren',19:'Ersten Dart streichen',20:'Bonuswürfe aufs Bull',21:'Ungewohnte Wurfhand',22:'Gegnern Punkte abziehen',23:'Double sperren',24:'Ungerade Segmente sperren',25:'Gerade Segmente sperren',26:'Gegner starten mit Miss',27:'Erste Aufnahme: nur Triple'
+  };
+  function liveJokerCard(c,roundIndex,activated=false){
+    const symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull');
+    const expanded=root.querySelector('details[data-joker-rule="'+c.id+'"][data-joker-round="'+roundIndex+'"]')?.open;
+    return `<article class="sf-live-joker sf-${c.type}${activated?' sf-activated':''}" data-live-joker="${c.id}">
+      <div class="sf-joker-face"><div class="sf-joker-symbol">${icons[symbol]}</div><div class="sf-joker-labels"><span class="sf-joker-kind">${c.type==='power'?'POWER-UP':'DEBUFF'}</span><strong class="sf-joker-name">${esc(c.name)}</strong><span class="sf-joker-hint">${esc(jokerHints[c.id]||'')}</span></div></div>
+      <details class="sf-joker-rule" data-joker-rule="${c.id}" data-joker-round="${roundIndex}" ${expanded?'open':''}><summary><span class="sf-hide-on-open">Erklärung anzeigen</span><span class="sf-show-on-open">Erklärung ausblenden</span></summary><p>${esc(c.rule)}</p></details>
+      ${activated?'<span class="sf-joker-activated">✓ Joker aktiviert</span>':`<button type="button" data-action="choose" data-id="${c.id}">Joker wählen</button>`}
+    </article>`;
+  }
+  function liveJokerView(pending,index,selected){
+    return `<section class="sf-joker-section" aria-labelledby="sfJokerTeam">
+      <header class="sf-joker-heading"><span class="sf-joker-kicker">Underdog Joker</span><h3 id="sfJokerTeam" class="sf-joker-team">${teamName(pending.owner)}</h3><p>${selected?'Euer Joker für diese Runde':'Wählt euren Joker für die nächste Runde!'}</p></header>
+      <div class="sf-live-joker-grid${selected?' sf-picked':''}">${selected?liveJokerCard(selected,index,true):pending.offers.map(id=>liveJokerCard(byId(id),index)).join('')}</div>
+      ${selected?.id===9?`<button type="button" data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ Second Chance verbraucht':'Second Chance als verbraucht markieren'}</button>`:''}
+    </section>`;
+  }
   function briefingJokerDeck(){
     const active=deck.filter(c=>!c.unavailable&&state.enabled.includes(c.id));
     const tile=c=>{
@@ -564,7 +627,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         <header class="sf-section-heading"><div><h3 id="sfScoreboardTitle">Gesamtwertung</h3>${done?`<p>${leaders.length===1?'🏆 '+teamName(leaders[0].i)+' gewinnt!':'Gleichstand an der Spitze · Decider erforderlich'}</p>`:''}</div><span class="sf-stage-count">${index} / ${rounds.length} Disziplinen</span></header>
         <div class="sf-table"><table aria-label="Gesamtwertung der sechs Teams"><thead><tr><th scope="col">Pl.</th><th scope="col">Team</th>${state.results.map((r,i)=>`<th scope="col" class="sf-round-delta">R${i+1}</th>`).join('')}<th scope="col">Gesamt</th></tr></thead><tbody>${standings.map(t=>`<tr class="${index&&t.total===standings[0].total?'sf-leader':''}"><td><span class="sf-rank-plate">${standings.findIndex(x=>x.total===t.total)+1}</span></td><td><span class="sf-score-team">${teamName(t.i)}</span><small class="sf-score-members">${state.teams[t.i].members.filter(Boolean).map(memberLabel).join(' · ')}</small>${index?`<div class="sf-history-mobile" aria-label="Rundenergebnisse">${state.results.map((r,i)=>`<span class="${r.delta[t.i]<0?'sf-negative':'sf-positive'}"><b>R${i+1}</b> ${signed(r.delta[t.i])}</span>`).join('')}</div>`:''}</td>${state.results.map(r=>`<td class="sf-round-delta ${r.delta[t.i]<0?'sf-negative':'sf-positive'}">${signed(r.delta[t.i])}</td>`).join('')}<td class="sf-total">${t.total}</td></tr>`).join('')}</tbody></table></div></section>`}
       ${active?`<section class="sf-round-panel" aria-labelledby="sfLiveRound"><header class="sf-section-heading"><div><span class="sf-round-label">Runde ${index+1} von ${rounds.length}</span><h3 id="sfLiveRound">${esc(round.name)}${round.mode==='gotcha'?' DO':''}</h3></div><span class="sf-stage-count ${round.sign===-1?'sf-negative':'sf-positive'}">${round.sign===-1?'− Restpunkte':'+ Endpunkte'}</span></header><p class="sf-round-info">${esc(round.detail)} · ${esc(round.end)}. ${round.sign===-1?'Restpunkte werden abgezogen.':'Endpunkte werden addiert.'}</p><p class="sf-round-info"><b>Anwurf:</b> ${Array.from({length:6},(_,i)=>teamName(state.order[(index+i)%6])).join(' → ')}</p>
-      ${index>0?`<h3 class="sf-live-subheading">Underdog Joker · ${teamName(pending.owner)}</h3>${selected?`<div class="sf-grid">${jokerCard(selected,true)}</div>${selected.id===9?`<button data-action="used" ${pending.used?'disabled':''}>${pending.used?'✓ Second Chance verbraucht':'Second Chance als verbraucht markieren'}</button>`:''}`:`<p class="sf-note">Drei zufällige Karten passend zum Modus. Einmalig auswählen, dann starten.</p><div class="sf-grid">${pending.offers.map(id=>jokerCard(byId(id),true)).join('')}</div>`}`:'<p class="sf-note">In Runde 1 gibt es noch keinen Joker.</p>'}
+      ${index>0?liveJokerView(pending,index,selected):'<p class="sf-note">In Runde 1 gibt es noch keinen Joker.</p>'}
       ${!index||selected?`<h3 class="sf-live-subheading">Endstände aus Autodarts</h3><div class="sf-score-entry-grid">${state.teams.map((t,i)=>`<article class="sf-score-entry"><label><span class="sf-entry-team">${teamName(i)}</span><span class="sf-entry-kind">${round.sign===-1?'Restpunkte':'Endpunkte'}</span><input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<div class="sf-score-entry sf-score-extra"><label><span class="sf-entry-team">${esc(selected.extra)}</span><span class="sf-entry-kind">Jokerwert</span><input type="number" min="0" max="${selected.max}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0" inputmode="numeric"></label></div>`:''}<div id="sfPreview" class="sf-score-preview" role="status"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}</section>`:''}
       ${state.started||state.briefing?.open?'':`<details data-sf-details="deck" ${deckOpen?'open':''}><summary>Jokerpool · ${enabled} im Los</summary><p class="sf-note">Debuffs gelten für alle gegnerischen Teams. Trefferregeln werden in Autodarts als Miss kontrolliert. Nicht freigegebene Karten sind nur Entwürfe. Änderungen am Pool sind vor Turnierstart möglich.</p><div class="sf-grid">${deck.map(c=>jokerCard(c)).join('')}</div></details>
       <details data-sf-details="rules" ${rulesOpen?'open':''}><summary>Spielregeln &amp; Spielplan</summary><p class="sf-note">Erster Checkout beendet 301/Gotcha für alle sechs Teams. Endstände direkt übernehmen. Negative Gesamtpunkte sind erlaubt. Ein Joker je Runde ab Runde 2; bei Gleichstand auf dem letzten Platz entscheidet das Los. Zweier- und Dreierteams rotieren intern fortlaufend.</p>${rounds.map((r,i)=>`<p>${i+1}. <strong>${esc(r.name)}</strong> · ${esc(r.detail)} · ${r.sign>0?'addieren':'abziehen'}</p>`).join('')}</details>

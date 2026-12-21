@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.34",
+  "version": "1.1.0.35",
   "history": [
+    {
+      "version": "1.1.0.35",
+      "date": "2026-12-21",
+      "title": "THE GRAND SCORE · Grafische Joker-Auswahl",
+      "changes": [
+        "Drei grafische Jokerkarten mit den SVG-Symbolen des Briefings",
+        "Teamname mit persönlicher Aufforderung zur Jokerwahl",
+        "Kurze Wirkung auf der Karte, genaue Erklärung aufklappbar; Wertung und Auswahlmechanik unverändert"
+      ]
+    },
     {
       "version": "1.1.0.34",
       "date": "2026-12-21",

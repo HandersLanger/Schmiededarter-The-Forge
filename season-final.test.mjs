@@ -275,3 +275,34 @@ assert.match(root.innerHTML,/Underdog Joker/);
 assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
 assert.ok(stored().results.length===1);
 console.log('Live Grand Score: named standings, round history and score inputs retained; redundant live pool and rules removed');
+
+// Live Joker cards: three graphics, concise faces, native collapsed exact rules,
+// addressed owner, no duplicate Joker list. Choosing is still a separate action.
+const offered=stored().pending.offers;
+const ownerName=stored().teams[stored().pending.owner].name;
+assert.match(root.innerHTML,/id="sfJokerTeam" class="sf-joker-team"/);
+assert.ok(root.innerHTML.includes(ownerName));
+assert.match(root.innerHTML,/Wählt euren Joker für die nächste Runde!/);
+assert.equal((root.innerHTML.match(/data-live-joker="/g)||[]).length,3);
+assert.equal((root.innerHTML.match(/class="sf-joker-symbol"><svg/g)||[]).length,3);
+assert.equal((root.innerHTML.match(/data-action="choose"/g)||[]).length,3);
+assert.equal((root.innerHTML.match(/class="sf-joker-rule" data-joker-rule="/g)||[]).length,3);
+assert.doesNotMatch(root.innerHTML,/<details class="sf-joker-rule"[^>]*\bopen\s*>/);
+for(const id of offered){
+ const card=deck.find(c=>c.id===id);
+ assert.ok(root.innerHTML.includes('data-live-joker="'+id+'"'));
+ assert.ok(root.innerHTML.includes(card.rule.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')));
+}
+// Preserve an expanded rule when exactly that Joker is activated in the same round.
+const chosen=offered[0],roundIndex=stored().pending.index;
+root.querySelector=q=>q==='details[data-joker-rule="'+chosen+'"][data-joker-round="'+roundIndex+'"]'?{open:true}:null;
+action('choose',String(chosen));
+root.querySelector=()=>null;
+assert.equal(stored().pending.joker,chosen);
+assert.equal((root.innerHTML.match(/data-live-joker="/g)||[]).length,1);
+assert.match(root.innerHTML,/✓ Joker aktiviert/);
+assert.match(root.innerHTML,/Euer Joker für diese Runde/);
+assert.match(root.innerHTML,/<details class="sf-joker-rule"[^>]*\bopen\s*>/);
+assert.equal((root.innerHTML.match(/data-raw="/g)||[]).length,6);
+assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
+console.log('Live Joker: owner prompt, three graphic cards, collapsed rules, chosen card and retained expanded detail OK');
