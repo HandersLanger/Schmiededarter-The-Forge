@@ -633,3 +633,25 @@ action('open-pool');action('toggle-joker','21');
 assert.deepEqual(stored().enabled,[2,19,21]);assert.match(root.innerHTML,/mindestens drei passende Joker/);
 action('close-pool');
 console.log('Pool controls: live activate/deactivate, persistence, no changed offers/results, minimum draw pool, safe correction before scoring, bottom reset and title-only header OK');
+
+// Show all previously drafted cards again without exposing unsupported rules to the draw.
+action('reset');
+action('open-pool');
+assert.equal((root.innerHTML.match(/data-pool-card="/g)||[]).length,deck.length);
+assert.equal((root.innerHTML.match(/data-action="toggle-joker" data-id="/g)||[]).length,26);
+assert.match(root.innerHTML,/26 von 29 Karten aktiv/);
+for(const c of deck.filter(c=>c.unavailable)){
+ assert.ok(root.innerHTML.includes('data-pool-card="'+c.id+'"'));
+ const tile=root.innerHTML.split('data-pool-card="'+c.id+'"')[1].split('</article>')[0];
+ assert.match(tile,/disabled aria-label="[^"]+noch nicht freigegeben"/);
+ assert.doesNotMatch(tile,/data-action="toggle-joker"/);
+ action('toggle-joker',String(c.id));
+ assert.ok(!stored().enabled.includes(c.id));
+}
+assert.match(root.innerHTML,/Easy Finish · Straight Out/);
+assert.match(root.innerHTML,/Lucky Seven/);
+assert.match(root.innerHTML,/Reload/);
+action('toggle-joker','29');
+assert.match(root.innerHTML,/25 von 29 Karten aktiv/);
+action('close-pool');
+console.log('Full pool: all 29 cards visible, 26 eligible cards remain switchable and 3 drafts stay unavailable');

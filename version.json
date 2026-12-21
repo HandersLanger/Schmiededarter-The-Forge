@@ -1,6 +1,15 @@
 {
-  "version": "1.2.2.2",
+  "version": "1.2.2.3",
   "history": [
+    {
+      "version": "1.2.2.3",
+      "date": "2026-12-22",
+      "title": "THE GRAND SCORE · Vollständiger Jokerpool",
+      "changes": [
+        "Alle 29 Jokerkarten sind im Jokerpool-Fenster sichtbar, inklusive Easy Finish (Straight Out), Lucky Seven und Reload",
+        "26 freigegebene Karten bleiben einzeln ein- und ausschaltbar; die drei noch nicht freigegebenen Karten werden weiterhin nicht ausgelost"
+      ]
+    },
     {
       "version": "1.2.2.2",
       "date": "2026-12-22",

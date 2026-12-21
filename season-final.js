@@ -639,7 +639,9 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     5:['swords','Die letzte eigene Aufnahme wird jedem Gegner abgezogen und zählt normal für euch.'],
     6:['shield','Mindestens 100 Punkte für das eigene Team.'],
     7:['target','Eine zusätzliche Aufnahme nach Spielende.'],
+    8:['target','Straight Out statt Master Out.'],
     9:['clock','Einmal direkt nach der Aufnahme alle drei Darts erneut werfen. Nur der neue Score zählt; nicht nach Spielende.'],
+    10:['dice','Sieben Bonuspunkte pro Treffer im 7er-Segment.'],
     11:['ban','Die komplette 20 ist für alle Gegner gesperrt.'],
     12:['ban','Die komplette 19 ist für alle Gegner gesperrt.'],
     13:['ban','Die komplette 18 ist für alle Gegner gesperrt.'],
@@ -657,6 +659,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     25:['ban','Gerade Segmente sind für die Gegner gesperrt. Bull bleibt erlaubt.'],
     26:['clock','Die Gegner beginnen nur ihre erste Aufnahme mit zwei Miss.'],
     27:['target','Nur Triple-Treffer zählen in der ersten gegnerischen Aufnahme.'],
+    28:['clock','Einen einzelnen Dart unmittelbar wiederholen.'],
     29:['target','Alle Gegner dürfen nur mit dem Bullseye (50) auschecken. Das Joker-Team checkt normal.']
   };
   // Short card faces keep the exact, authoritative rule behind a native disclosure.
@@ -731,15 +734,16 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   }
   function poolDialog(){
     if(!poolOpen||!canEditPool())return '';
-    const cards=deck.filter(c=>!c.unavailable);
+    const cards=deck;
     return `<dialog id="sfPoolDialog" class="sf-transition-dialog sf-pool-dialog" aria-labelledby="sfPoolTitle">
       <header class="sf-transition-heading"><h3 id="sfPoolTitle" tabindex="-1">JOKERPOOL</h3><p>${poolCount()} von ${cards.length} Karten aktiv</p></header>
       <p class="sf-note">${state.started?'Änderungen gelten für die nächste neue Auslosung. Bereits gezogene oder gewählte Joker und Ergebnisse bleiben unverändert.':'Aktiviere oder deaktiviere Karten für die Joker-Auslosung.'}</p>
+      <p class="sf-note">Noch nicht freigegebene Karten sind ebenfalls sichtbar, werden aber nicht ausgelost.</p>
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
       <div class="sf-pool-grid">${cards.map(c=>{
-        const active=state.enabled.includes(c.id),symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull');
+        const active=!c.unavailable&&state.enabled.includes(c.id),symbol=jokerPreviews[c.id]?.[0]||(c.type==='power'?'shield':'skull'),name=c.id===8?c.name+' · Straight Out':c.name;
         const expanded=root.querySelector('details[data-pool-rule="'+c.id+'"]')?.open;
-        return `<article class="sf-pool-tile sf-${c.type}${active?'':' sf-pool-inactive'}"><header>${icons[symbol]}<div><small>${c.type==='power'?'POWER-UP':'DEBUFF'}</small><strong>${esc(c.name)}</strong></div></header><small>${esc(c.modes.map(m=>modeNames[m]).join(' · '))}</small><details data-pool-rule="${c.id}" ${expanded?'open':''}><summary>Erklärung</summary><p>${esc(c.rule)}</p></details><button type="button" data-action="toggle-joker" data-id="${c.id}" aria-pressed="${active}" aria-label="${esc(c.name)} ${active?'deaktivieren':'aktivieren'}">${active?'✓ Aktiv · Deaktivieren':'Inaktiv · Aktivieren'}</button></article>`;
+        return `<article class="sf-pool-tile sf-${c.type}${active?'':' sf-pool-inactive'}" data-pool-card="${c.id}"><header>${icons[symbol]}<div><small>${c.type==='power'?'POWER-UP':'DEBUFF'}</small><strong>${esc(name)}</strong></div></header><small>${esc(c.modes.map(m=>modeNames[m]).join(' · '))}</small><details data-pool-rule="${c.id}" ${expanded?'open':''}><summary>Erklärung</summary><p>${esc(c.rule)}</p></details>${c.unavailable?`<button type="button" class="sf-secondary" disabled aria-label="${esc(name)} – noch nicht freigegeben">Noch nicht freigegeben</button>`:`<button type="button" data-action="toggle-joker" data-id="${c.id}" aria-pressed="${active}" aria-label="${esc(name)} ${active?'deaktivieren':'aktivieren'}">${active?'✓ Aktiv · Deaktivieren':'Inaktiv · Aktivieren'}</button>`}</article>`;
       }).join('')}</div>
       <div class="sf-pool-close"><button type="button" class="sf-transition-primary" data-action="close-pool">Fertig</button></div>
     </dialog>`;
