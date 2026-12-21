@@ -39,13 +39,23 @@ action('open-briefing');assert.equal(stored().briefing.page,0);action('next-brie
 for(let index=0;index<6;index++){
   const p=stored().pending;
   assert.equal(p.index,index);
-  if(index)action('choose',String(p.offers[0]));
+  if(index){
+    assert.equal(stored().transition,'result');
+    action('next-transition');assert.equal(stored().transition,'mode');
+    action('next-transition');assert.equal(stored().transition,'joker');
+    action('choose',String(p.offers[0]));assert.equal(stored().transition,null);
+  }
   for(let i=0;i<6;i++)input('[data-raw]',{raw:String(i)},String(i*20));
   if(deck.find(c=>c.id===stored().pending.joker)?.extra)input('[data-extra]',{},'0');
   action('submit');
   assert.equal(stored().results.length,index+1);
 }
 assert.equal(stored().pending,null);
+assert.equal(stored().transition,'result');
+assert.match(root.innerHTML,/Turnier abgeschlossen/);
+action('next-transition');assert.equal(stored().transition,null);
+assert.doesNotMatch(root.innerHTML,/id="sfTransitionDialog"/);
+assert.match(root.innerHTML,/data-action="export"/);
 action('undo');assert.equal(stored().results.length,5);assert.equal(stored().pending.index,5);
 admin=false;action('reset');assert.equal(stored().results.length,5);
 admin=true;
@@ -271,7 +281,34 @@ for(let i=0;i<6;i++)input('[data-raw]',{raw:String(i)},String(100+i*10));
 action('submit');
 assert.equal((root.innerHTML.match(/class="sf-history-mobile"/g)||[]).length,6);
 assert.match(root.innerHTML,/sf-round-delta sf-positive/);
+assert.match(root.innerHTML,/data-transition-stage="result"/);
+assert.match(root.innerHTML,/Runde 1 abgeschlossen/);
+assert.doesNotMatch(root.innerHTML,/data-raw="/);
+assert.doesNotMatch(root.innerHTML,/data-live-joker="/);
+const pendingAfterRound=stored().pending;
+action('submit');assert.equal(stored().results.length,1);
+action('choose',String(pendingAfterRound.offers[0]));assert.equal(stored().pending.joker,null);
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.equal(stored().transition,'result');
+action('next-transition');
+assert.equal(stored().transition,'mode');
+assert.match(root.innerHTML,/Nächster Spielmodus/);
+assert.match(root.innerHTML,/301 Master Out/);
+assert.match(root.innerHTML,/Restpunkte abziehen/);
+assert.doesNotMatch(root.innerHTML,/data-raw="/);
+assert.doesNotMatch(root.innerHTML,/data-live-joker="/);
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.equal(stored().transition,'mode');
+action('next-transition');assert.equal(stored().transition,'joker');
+assert.match(root.innerHTML,/data-transition-stage="joker"/);
 assert.match(root.innerHTML,/Underdog Joker/);
+action('previous-transition');assert.equal(stored().transition,'mode');
+action('previous-transition');assert.equal(stored().transition,'result');
+action('next-transition');action('next-transition');
+assert.deepEqual(stored().pending,pendingAfterRound);
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.equal(stored().transition,'joker');
+assert.match(root.innerHTML,/data-transition-stage="joker"/);
 assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
 assert.ok(stored().results.length===1);
 console.log('Live Grand Score: named standings, round history and score inputs retained; redundant live pool and rules removed');
@@ -299,6 +336,9 @@ root.querySelector=q=>q==='details[data-joker-rule="'+chosen+'"][data-joker-roun
 action('choose',String(chosen));
 root.querySelector=()=>null;
 assert.equal(stored().pending.joker,chosen);
+assert.equal(stored().transition,null);
+assert.doesNotMatch(root.innerHTML,/id="sfTransitionDialog"/);
+assert.ok(root.innerHTML.indexOf('data-live-joker="'+chosen+'"')<root.innerHTML.indexOf('<section class="sf-scoreboard"'));
 assert.equal((root.innerHTML.match(/data-live-joker="/g)||[]).length,1);
 assert.match(root.innerHTML,/✓ Joker aktiviert/);
 assert.match(root.innerHTML,/Euer Joker für diese Runde/);
@@ -329,8 +369,14 @@ for(const id of sameOrder){const found=previewBox.textContent.indexOf(stored().t
 root.querySelector=()=>null;
 action('submit');
 assert.deepEqual(stored().results.at(-1).raw,expectedRaw);
-assert.deepEqual(throwRows(),[...sameOrder.slice(1),sameOrder[0]]);
+assert.equal(stored().transition,'result');
+assert.equal(throwRows().length,0);
+assert.equal(scoreFields().length,0);
+action('next-transition');action('next-transition');
 assert.equal(scoreFields().length,0); // next round waits for Joker selection
+action('choose',String(stored().pending.offers[0]));
+assert.deepEqual(throwRows(),[...sameOrder.slice(1),sameOrder[0]]);
+assert.deepEqual(scoreFields(),throwRows());
 action('undo');
 assert.deepEqual(throwRows(),sameOrder);
 assert.deepEqual(scoreFields(),sameOrder);
@@ -350,3 +396,32 @@ assert.equal(stored().results.length,0);
 assert.equal(stored().setupMode,'selection');
 assert.doesNotMatch(root.innerHTML,/sf-reset-top" data-action="reset"/);
 console.log('Live order: numbered teams, matching entry order, correct team IDs, rotation, preview, undo, reload and confirmed reset OK');
+
+
+// Existing live tournament from the previous release, already waiting for Joker:
+const prior=JSON.parse(JSON.stringify(activeBefore));
+prior.pending.raw=['100','110','120','130','140','150'];
+prior.results.push(finalize(prior));
+prior.pending=makePending(prior,()=>.4);
+delete prior.transition;
+const priorPending=JSON.parse(JSON.stringify(prior.pending));
+values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(prior));
+mountSeasonFinal(root,()=>admin);
+assert.match(root.innerHTML,/data-transition-stage="joker"/);
+assert.equal((root.innerHTML.match(/data-live-joker="/g)||[]).length,3);
+assert.doesNotMatch(root.innerHTML,/data-raw="/);
+action('choose',String(priorPending.offers[0]));
+assert.deepEqual(stored().pending.offers,priorPending.offers);
+assert.deepEqual(stored().results,prior.results);
+assert.equal(stored().transition,null);
+const strip=root.innerHTML.match(/<div class="sf-chips sf-round-strip"[^>]*>(.*?)<\/div>/s)[1];
+assert.equal((strip.match(/role="listitem"/g)||[]).length,rounds.length);
+assert.equal((strip.match(/<svg /g)||[]).length,rounds.length);
+assert.equal((strip.match(/class="sf-strip-sign /g)||[]).length,rounds.length);
+const visibleStripText=strip.replace(/<[^>]+>/g,'').trim();
+assert.equal(visibleStripText,rounds.map(r=>r.sign>0?'+':'−').join(''));
+assert.match(strip,/aria-current="step"/);
+assert.equal(scoreFields().length,6);
+assert.match(root.innerHTML,/data-action="undo"/);
+assert.match(root.innerHTML,/data-action="export"/);
+console.log('Round intermission: result → mode → Joker → live, persistent stages/offers, final result, legacy migration and SVG-only itinerary OK');
