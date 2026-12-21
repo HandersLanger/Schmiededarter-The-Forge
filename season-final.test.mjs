@@ -192,23 +192,26 @@ assert.equal(makeNaming(completeOld,true).step,6);
 assert.equal(makeNaming(completeOld,true).open,false);
 console.log('Migration: existing teams and prior custom names preserved');
 
-// Automatic progression after the overview is presented, without depending on wall time.
+// The whole draw stays visible until naming is explicitly started.
 values.clear();root.dataset={};
 mountSeasonFinal(root,()=>admin,{load:async()=>source});
 await new Promise(r=>setImmediate(r));
 for(let i=0;i<12;i++)action('toggle-player',String(i));
-let delayed;const originalTimer=globalThis.setTimeout;
-globalThis.setTimeout=(fn,ms)=>{assert.equal(ms,2200);delayed=fn;return 99};
+const originalTimer=globalThis.setTimeout;
+globalThis.setTimeout=()=>{throw Error('Naming must not open on a timer')};
 action('draw-teams');
 globalThis.setTimeout=originalTimer;
 assert.equal(stored().naming.open,false);
 assert.match(root.innerHTML,/TEAMS AUSGELOST/);
-assert.equal(typeof delayed,'function');
-delayed();
+assert.equal((root.innerHTML.match(/class="sf-team-tile"/g)||[]).length,6);
+for(const member of stored().teams.flatMap(t=>t.members))assert.ok(root.innerHTML.includes(member));
+assert.doesNotMatch(root.innerHTML,/id="sfNameDialog"/);
+root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>source});
+assert.doesNotMatch(root.innerHTML,/id="sfNameDialog"/);
+action('open-naming');
 assert.equal(stored().naming.open,true);
 assert.match(root.innerHTML,/sfNameDialog/);
-console.log('Automatic transition from visible draw to Team 1 naming window OK');
-
+console.log('Complete team overview stays visible on reload until naming is started manually');
 
 // Saved named teams from the previous release receive the briefing without redrawing.
 values.clear();root.dataset={};
@@ -226,3 +229,4 @@ assert.deepEqual(stored(),activeBefore);
 assert.match(root.innerHTML,/Gesamtwertung/);
 assert.doesNotMatch(root.innerHTML,/SO WIRD GESPIELT!/);
 console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and existing events safe OK');
+

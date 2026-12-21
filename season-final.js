@@ -258,7 +258,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   if(root.dataset.mounted)return;
   root.dataset.mounted='true';
   const key='forge-grand-score-2026-v1';
-  let state=newEvent(),status='',storageWarning='',loading=false,loadRequest=0,nameTransition=null;
+  let state=newEvent(),status='',storageWarning='',loading=false,loadRequest=0;
   try{const saved=localStorage.getItem(key);if(saved){const data=JSON.parse(saved);if(data.version!==1||!Array.isArray(data.teams)||data.teams.length!==6||!Array.isArray(data.results)||!Array.isArray(data.enabled))throw Error('Ungültiger Spielstand');state=data}}
   catch(err){storageWarning='Lokaler Spielstand konnte nicht geladen werden: '+err.message+'. Bitte vor dem Neustart prüfen.'}
   // Keep the existing local event; older manually prepared drafts remain editable.
@@ -275,6 +275,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   if(typeof state.signup.loaded!=='boolean')state.signup={...state.signup,loaded:false};
   // Existing completed tournaments are never migrated into a naming flow.
   if(!state.started&&state.setupMode==='drawn'&&(!state.naming||!Array.isArray(state.naming.drafts)||!Array.isArray(state.naming.confirmed)||state.naming.drafts.length!==6||state.naming.confirmed.length!==6))state.naming=makeNaming(state.teams,true);
+  if(!state.started&&state.setupMode==='drawn'&&state.naming?.step===0&&!state.naming.confirmed.some(Boolean)&&!state.naming.drafts.some(n=>String(n).trim()))state.naming.open=false;
   // Only unfinished drawn tournaments receive the new briefing.
   if(!state.started&&state.setupMode==='drawn'&&namesComplete(state)&&!state.naming.open&&!state.briefing)state.briefing=newBriefing();
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
@@ -455,7 +456,6 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     const button=e.target.closest('button[data-action]');if(!button||!isAdmin()||loading)return;
     try{
       check();status='';
-      if(nameTransition!==null){clearTimeout(nameTransition);nameTransition=null}
       switch(button.dataset.action){
         case 'load-roster':void loadRoster();return;
         case 'toggle-player':{
@@ -478,13 +478,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           const participants=selectedParticipants(state.signup);
           if(!confirm(participants.length+' Teilnehmer bestätigen und sechs feste Teams zufällig auslosen?'))return;
           state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';state.briefing=null;state.naming=makeNaming(state.teams);state.naming.open=false;
-          const n=state.naming;
-          // Present the complete draw first, then open the first naming window.
-          nameTransition=setTimeout(()=>{
-            nameTransition=null;
-            if(!isAdmin()||state.started||state.setupMode!=='drawn'||state.naming!==n||root.closest?.('[hidden]'))return;
-            n.open=true;save();render();
-          },2200);break;
+          // Keep the entire draw visible until the administrator starts naming.
+          break;
         }
         case 'open-naming':
           if(state.started||state.setupMode!=='drawn')return;
@@ -548,6 +543,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   render();
   if(!state.started&&state.setupMode==='selection'&&rosterProvider.load)void loadRoster();
 }
+
 
 
 

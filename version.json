@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.30",
+  "version": "1.1.0.31",
   "history": [
+    {
+      "version": "1.1.0.31",
+      "date": "2026-12-21",
+      "title": "Season Final · Auslosung in Ruhe ansehen",
+      "changes": [
+        "Alle sechs ausgelosten Teamkacheln mit ihren Spielern bleiben sichtbar",
+        "Kein automatischer Fensterwechsel mehr: Namensgebung beginnt erst nach Klick auf Namensgebung starten",
+        "Auslosung und bestehende Turnierstände bleiben beim Neuladen erhalten"
+      ]
+    },
     {
       "version": "1.1.0.30",
       "date": "2026-12-21",
