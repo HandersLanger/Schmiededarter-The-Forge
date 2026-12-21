@@ -258,3 +258,20 @@ console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and
 
 
 
+
+// Live scoreboard only: setup/briefing content stays available, live overview omits
+// duplicative pool and rules, all six named teams and score input bindings remain.
+assert.equal((root.innerHTML.match(/class="sf-score-team"/g)||[]).length,6);
+assert.equal((root.innerHTML.match(/class="sf-total"/g)||[]).length,6);
+for(const team of activeBefore.teams)assert.ok(root.innerHTML.includes(team.name));
+assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
+assert.equal((root.innerHTML.match(/data-raw="/g)||[]).length,6);
+assert.match(root.innerHTML,/class="sf-score-entry-grid"/);
+for(let i=0;i<6;i++)input('[data-raw]',{raw:String(i)},String(100+i*10));
+action('submit');
+assert.equal((root.innerHTML.match(/class="sf-history-mobile"/g)||[]).length,6);
+assert.match(root.innerHTML,/sf-round-delta sf-positive/);
+assert.match(root.innerHTML,/Underdog Joker/);
+assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
+assert.ok(stored().results.length===1);
+console.log('Live Grand Score: named standings, round history and score inputs retained; redundant live pool and rules removed');
