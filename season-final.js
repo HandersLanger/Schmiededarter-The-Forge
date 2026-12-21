@@ -72,7 +72,7 @@ export function drawTeams(participants,random=Math.random){
   return Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:shuffled.slice(cursor,cursor+=extra.has(i)?3:2).map(p=>p.name)}));
 }
 export function newEvent(){
-  return {version:1,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
+  return {version:1,setupMode:'selection',signup:emptySignup(),guestNames:[],naming:null,briefing:null,overviewOpen:false,teams:Array.from({length:6},(_,i)=>({name:'Team '+(i+1),members:['','','']})),started:false,order:[0,1,2,3,4,5],results:[],pending:null,enabled:deck.filter(c=>!c.unavailable).map(c=>c.id)};
 }
 const newBriefing=()=>({page:0,open:true});
 const normalizedTeamName=name=>String(name??'').normalize('NFKC').trim().toLocaleLowerCase('de-DE');
@@ -250,6 +250,23 @@ const styles=`
 #seasonFinalPanel .sf-brief-highlight{text-align:center;margin:15px 0;padding:16px 8px;border:1px solid #a47740;border-radius:8px;background:#302a22;color:#e4b77d;font-size:clamp(17px,4vw,24px);font-weight:800;line-height:1.35}
 #seasonFinalPanel .sf-brief-primary{min-height:54px;background:linear-gradient(125deg,#a76939,#633d27);border-color:#cf996b;font-size:18px;font-weight:800;letter-spacing:.5px}
 @media(min-width:700px){#seasonFinalPanel .sf-brief-rounds{grid-template-columns:repeat(2,minmax(0,1fr))}#seasonFinalPanel .sf-brief-round{padding:16px;grid-template-columns:54px minmax(0,1fr) 36px}}
+#seasonFinalPanel .sf-overview-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1140px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;border:2px solid #98613f;border-radius:14px;padding:clamp(12px,2.4vw,25px);background:radial-gradient(ellipse at top,#64351d65,transparent 58%),#141719;color:#e0e4e9;box-shadow:0 14px 60px #000d}
+#seasonFinalPanel .sf-overview-dialog::backdrop{background:#08090bc9}
+#seasonFinalPanel .sf-overview-dialog .sf-draw-heading{padding:10px 0 15px}
+#seasonFinalPanel .sf-overview-dialog .sf-draw-heading h3{font-size:clamp(22px,4vw,34px);line-height:1.15;letter-spacing:1.5px}
+#seasonFinalPanel .sf-overview-dialog .sf-draw-heading svg{width:44px;height:44px}
+#seasonFinalPanel .sf-overview-dialog .sf-draw-heading small{font-size:15px;color:#c9b8a8}
+#seasonFinalPanel .sf-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(7px,1.8vw,15px);margin:0 0 14px}
+#seasonFinalPanel .sf-overview-grid .sf-team-tile{min-height:188px;padding:clamp(10px,2vw,20px);border:1px solid #9a6a47;border-radius:10px;background:linear-gradient(145deg,#37322e,#24272a 50%,#1b1e20);box-shadow:inset 0 1px 0 #d9b68530,0 5px 15px #0006;display:flex;flex-direction:column;justify-content:flex-start}
+#seasonFinalPanel .sf-overview-grid .sf-team-tile h4{font-size:clamp(20px,4vw,28px);font-weight:850;line-height:1.18}
+#seasonFinalPanel .sf-overview-grid .sf-team-tile h4 small{font-size:11px;margin-bottom:5px}
+#seasonFinalPanel .sf-overview-grid .sf-team-tile hr{margin:12px 0;border-color:#805a40;width:100%}
+#seasonFinalPanel .sf-overview-grid .sf-team-member{font-size:clamp(15px,2.8vw,19px);line-height:1.2;padding:6px 0;gap:9px}
+#seasonFinalPanel .sf-overview-grid .sf-team-member svg{width:clamp(26px,4vw,36px);height:clamp(26px,4vw,36px)}
+#seasonFinalPanel .sf-overview-dialog .sf-draw-status{font-size:16px}
+#seasonFinalPanel .sf-overview-dialog .sf-overview-primary{min-height:53px;background:linear-gradient(135deg,#a76939,#633d27);border-color:#cf996b;font-weight:800;font-size:17px}
+#seasonFinalPanel .sf-overview-dialog .sf-ghost{background:transparent;border-color:transparent;color:#c9b8a8;box-shadow:none}
+@media(min-width:850px){#seasonFinalPanel .sf-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #seasonFinalPanel input:disabled,#seasonFinalPanel button:disabled{opacity:.55;cursor:not-allowed}
 `;
 const modeNames={hs:'Highscore',x01:'301 MO',gotcha:'Gotcha DO',bermuda:'Bermuda'};
@@ -278,6 +295,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   if(!state.started&&state.setupMode==='drawn'&&state.naming?.step===0&&!state.naming.confirmed.some(Boolean)&&!state.naming.drafts.some(n=>String(n).trim()))state.naming.open=false;
   // Only unfinished drawn tournaments receive the new briefing.
   if(!state.started&&state.setupMode==='drawn'&&namesComplete(state)&&!state.naming.open&&!state.briefing)state.briefing=newBriefing();
+  if(!state.started&&state.setupMode==='drawn'&&typeof state.overviewOpen!=='boolean')state.overviewOpen=!state.naming?.open&&!state.briefing?.open;
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
   const teamName=i=>esc(state.teams[i].name);
   const isGuest=n=>state.guestNames.some(g=>canonical(g)===canonical(n));
@@ -347,11 +365,20 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     const complete=namesComplete(state);
     const shuffleSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c4 0 7-12 11-12h4m-3-3 3 3-3 3"/></svg>';
     const trophySvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4M12 15v6M7 21h10"/></svg>';
-    return `<div class="sf-draw-heading">${complete?trophySvg:shuffleSvg}<h3>${complete?'BEREIT FÜR DIE SCHMIEDE!':'TEAMS AUSGELOST'}</h3><small>${state.teams.flatMap(t=>t.members).filter(Boolean).length} Spieler · 6 Teams</small></div>
-      <div class="sf-team-grid">${state.teams.map((t,i)=>`<article class="sf-team-tile"><h4>${state.naming?.confirmed[i]?'<small>TEAM '+(i+1)+'</small>'+esc(t.name):'TEAM '+(i+1)}</h4><hr>${t.members.filter(Boolean).map(m=>`<div class="sf-team-member">${personSvg}<span>${memberLabel(m)}</span></div>`).join('')}</article>`).join('')}</div>
-      <p class="sf-draw-status">${complete?'✓ Alle sechs Teams wurden benannt.':'✓ Mannschaften stehen fest'}</p>
-      ${complete?'<button type="button" data-action="open-briefing" '+(state.naming?.open?'disabled':'')+'>Zum Turnierbriefing</button><button type="button" class="sf-secondary" data-action="open-naming">Teamnamen bearbeiten</button>':'<button type="button" data-action="open-naming">Namensgebung '+(state.naming?.confirmed.some(Boolean)?'fortsetzen':'starten')+'</button>'}
+    const open=state.overviewOpen&&!state.naming?.open&&!state.briefing?.open;
+    const heading=complete?'BEREIT FÜR DIE SCHMIEDE!':'TEAMS AUSGELOST';
+    const count=state.teams.flatMap(t=>t.members).filter(Boolean).length;
+    return `<div class="sf-draw-heading">${complete?trophySvg:shuffleSvg}<h3>${heading}</h3><small>${count} Spieler · 6 Teams</small></div>
+      <button type="button" class="sf-brief-primary" data-action="open-overview">Teamübersicht öffnen</button>
       <button type="button" class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>
+      ${open?`<dialog id="sfOverviewDialog" class="sf-overview-dialog" aria-labelledby="sfOverviewTitle">
+        <header class="sf-draw-heading">${complete?trophySvg:shuffleSvg}<h3 id="sfOverviewTitle" tabindex="-1" autofocus>${heading}</h3><small>${count} Spieler · 6 Teams</small></header>
+        <div class="sf-team-grid sf-overview-grid">${state.teams.map((t,i)=>`<article class="sf-team-tile"><h4>${state.naming?.confirmed[i]?'<small>TEAM '+(i+1)+'</small>'+esc(t.name):'TEAM '+(i+1)}</h4><hr>${t.members.filter(Boolean).map(m=>`<div class="sf-team-member">${personSvg}<span>${memberLabel(m)}</span></div>`).join('')}</article>`).join('')}</div>
+        <p class="sf-draw-status">${complete?'✓ Alle sechs Teams wurden benannt.':'✓ Mannschaften stehen fest'}</p>
+        ${complete?'<button type="button" class="sf-overview-primary" data-action="open-briefing">Zum Turnierbriefing →</button><button type="button" class="sf-secondary" data-action="open-naming">Teamnamen bearbeiten</button>':'<button type="button" class="sf-overview-primary" data-action="open-naming">Namensgebung '+(state.naming?.confirmed.some(Boolean)?'fortsetzen':'starten')+' →</button>'}
+        <button type="button" class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>
+        <button type="button" class="sf-ghost" data-action="close-overview">Übersicht schließen</button>
+      </dialog>`:''}
       ${namingDialog()}`;
   }
   function participantView(){
@@ -408,9 +435,17 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       <details data-sf-details="rules" ${rulesOpen?'open':''}><summary>Spielregeln &amp; Spielplan</summary><p class="sf-note">Erster Checkout beendet 301/Gotcha für alle sechs Teams. Endstände direkt übernehmen. Negative Gesamtpunkte sind erlaubt. Ein Joker je Runde ab Runde 2; bei Gleichstand auf dem letzten Platz entscheidet das Los. Zweier- und Dreierteams rotieren intern fortlaufend.</p>${rounds.map((r,i)=>`<p>${i+1}. <strong>${esc(r.name)}</strong> · ${esc(r.detail)} · ${r.sign>0?'addieren':'abziehen'}</p>`).join('')}</details>
       <div class="sf-actions">${state.results.length?`<button class="sf-secondary" data-action="undo">Letzte Wertung zurücknehmen</button>`:''}${state.started?`<button class="sf-secondary" data-action="export">Spielstand exportieren</button>`:''}<button class="sf-danger" data-action="reset">Neues Turnier / zurücksetzen</button></div>`}`;
     preview();
+    const overview=root.querySelector('#sfOverviewDialog');
+    if(overview){
+      overview.addEventListener('cancel',e=>{e.preventDefault();if(!isAdmin())return;state.overviewOpen=false;save();render()});
+      if(typeof overview.showModal==='function'&&!overview.open){try{overview.showModal()}catch{overview.setAttribute('open','')}}
+      else if(!overview.open)overview.setAttribute('open','');
+      root.querySelector('#sfOverviewTitle')?.focus?.({preventScroll:true});
+      overview.scrollTop=0;
+    }
     const dialog=root.querySelector('#sfNameDialog');
     if(dialog){
-      dialog.addEventListener('cancel',e=>{e.preventDefault();if(!isAdmin()||!state.naming)return;state.naming.open=false;save();render()});
+      dialog.addEventListener('cancel',e=>{e.preventDefault();if(!isAdmin()||!state.naming)return;state.naming.open=false;state.overviewOpen=true;save();render()});
       if(typeof dialog.showModal==='function'&&!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}
       else if(!dialog.open)dialog.setAttribute('open','');
       root.querySelector('#sfTeamName')?.focus?.({preventScroll:true});
@@ -469,7 +504,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         case 'selection-mode':
           if(state.started)return;
           if(state.teams.some(t=>t.members.some(Boolean))&&!confirm('Zur Teilnehmerauswahl zurückkehren? Die aktuelle Teameinteilung wird verworfen; Teilnehmerauswahl und Gastnamen bleiben erhalten.'))return;
-          state.teams=newEvent().teams;state.guestNames=[];state.naming=null;state.briefing=null;state.setupMode='selection';if(!state.signup.loaded&&rosterProvider.load){save();void loadRoster();return}break;
+          state.teams=newEvent().teams;state.guestNames=[];state.naming=null;state.briefing=null;state.overviewOpen=false;state.setupMode='selection';if(!state.signup.loaded&&rosterProvider.load){save();void loadRoster();return}break;
         case 'add-guest':
           if(state.started||state.setupMode!=='selection'||!state.signup.loaded)return;
           state.signup.guests.push({id:'manual:'+Date.now()+':'+state.signup.guests.length,name:'',included:true});break;
@@ -477,18 +512,24 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           if(state.started||state.setupMode!=='selection')return;
           const participants=selectedParticipants(state.signup);
           if(!confirm(participants.length+' Teilnehmer bestätigen und sechs feste Teams zufällig auslosen?'))return;
-          state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';state.briefing=null;state.naming=makeNaming(state.teams);state.naming.open=false;
+          state.teams=drawTeams(participants);state.guestNames=participants.filter(p=>p.guest).map(p=>p.name);state.setupMode='drawn';state.briefing=null;state.naming=makeNaming(state.teams);state.naming.open=false;state.overviewOpen=true;
           // Keep the entire draw visible until the administrator starts naming.
           break;
         }
+        case 'open-overview':
+          if(state.started||state.setupMode!=='drawn'||state.naming?.open||state.briefing?.open)return;
+          state.overviewOpen=true;break;
+        case 'close-overview':
+          if(state.started||state.setupMode!=='drawn')return;
+          state.overviewOpen=false;break;
         case 'open-naming':
           if(state.started||state.setupMode!=='drawn')return;
           if(!state.naming)state.naming=makeNaming(state.teams,true);
           if(state.naming.step>=6)state.naming.step=0;
-          if(state.briefing)state.briefing.open=false;state.naming.open=true;break;
+          if(state.briefing)state.briefing.open=false;state.overviewOpen=false;state.naming.open=true;break;
         case 'pause-name':
           if(state.started||!state.naming)return;
-          state.naming.open=false;break;
+          state.naming.open=false;state.overviewOpen=true;break;
         case 'previous-name':
           if(state.started||!state.naming?.open||state.naming.step<1)return;
           state.naming.step--;break;
@@ -498,7 +539,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         case 'open-briefing':
           if(state.started||state.setupMode==='selection')return;
           if(state.setupMode==='drawn'&&(!namesComplete(state)||state.naming.open))throw Error('Bitte zunächst alle sechs Teamnamen bestätigen.');
-          validateTeams(state.teams);state.briefing??=newBriefing();state.briefing.open=true;break;
+          validateTeams(state.teams);state.briefing??=newBriefing();state.overviewOpen=false;state.briefing.open=true;break;
         case 'next-briefing':
           if(state.started||!state.briefing?.open)return;
           state.briefing.page=1;break;
@@ -507,7 +548,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           state.briefing.page=0;break;
         case 'pause-briefing':
           if(state.started||!state.briefing)return;
-          state.briefing.open=false;break;
+          state.briefing.open=false;if(state.setupMode==='drawn')state.overviewOpen=true;break;
         case 'start':
           if(state.started||state.setupMode==='selection')return;
           if(state.setupMode==='drawn'&&(!namesComplete(state)||state.naming.open))throw Error('Bitte zunächst alle sechs Teamnamen bestätigen.');
@@ -515,7 +556,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           validateTeams(state.teams);
           for(const m of ['hs','x01','gotcha','bermuda'])if(deck.filter(c=>state.enabled.includes(c.id)&&!c.unavailable&&c.modes.includes(m)).length<3)throw Error('Mindestens drei verfügbare Joker pro Spielmodus aktivieren.');
           if(!confirm('Turnier mit diesen sechs festen Teams starten?'))return;
-          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.briefing.open=false;state.order=pick(state.order);state.pending=makePending(state);break;
+          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.overviewOpen=false;state.briefing.open=false;state.order=pick(state.order);state.pending=makePending(state);break;
         case 'choose':{
           const id=Number(button.dataset.id);if(!state.pending||state.pending.joker||!state.pending.offers.includes(id))return;
           if(!confirm(byId(id).name+' verbindlich aktivieren?'))return;state.pending.joker=id;break;
@@ -543,6 +584,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   render();
   if(!state.started&&state.setupMode==='selection'&&rosterProvider.load)void loadRoster();
 }
+
 
 
 

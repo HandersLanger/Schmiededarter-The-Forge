@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.31",
+  "version": "1.1.0.32",
   "history": [
+    {
+      "version": "1.1.0.32",
+      "date": "2026-12-21",
+      "title": "Season Final · Großes Auslosungsfenster",
+      "changes": [
+        "Eigenes großes Fenster mit sechs gleichwertigen Teamkacheln und größeren Spielernamen und SVG-Männchen",
+        "Drei Spalten auf großen Bildschirmen, zwei Spalten auf kleinen Bildschirmen",
+        "Auslosungsfenster vor Namensgebung und bei Rückkehr zur Teamübersicht; manuell schließen und erneut öffnen möglich"
+      ]
+    },
     {
       "version": "1.1.0.31",
       "date": "2026-12-21",

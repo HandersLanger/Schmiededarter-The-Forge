@@ -204,6 +204,14 @@ globalThis.setTimeout=originalTimer;
 assert.equal(stored().naming.open,false);
 assert.match(root.innerHTML,/TEAMS AUSGELOST/);
 assert.equal((root.innerHTML.match(/class="sf-team-tile"/g)||[]).length,6);
+assert.match(root.innerHTML,/id="sfOverviewDialog"/);
+assert.equal(stored().overviewOpen,true);
+action('close-overview');
+assert.equal(stored().overviewOpen,false);
+assert.doesNotMatch(root.innerHTML,/id="sfOverviewDialog"/);
+action('open-overview');
+assert.equal(stored().overviewOpen,true);
+assert.match(root.innerHTML,/id="sfOverviewDialog"/);
 for(const member of stored().teams.flatMap(t=>t.members))assert.ok(root.innerHTML.includes(member));
 assert.doesNotMatch(root.innerHTML,/id="sfNameDialog"/);
 root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>source});
@@ -211,7 +219,13 @@ assert.doesNotMatch(root.innerHTML,/id="sfNameDialog"/);
 action('open-naming');
 assert.equal(stored().naming.open,true);
 assert.match(root.innerHTML,/sfNameDialog/);
-console.log('Complete team overview stays visible on reload until naming is started manually');
+assert.equal(stored().overviewOpen,false);
+assert.doesNotMatch(root.innerHTML,/id="sfOverviewDialog"/);
+action('pause-name');
+assert.equal(stored().overviewOpen,true);
+assert.match(root.innerHTML,/id="sfOverviewDialog"/);
+assert.doesNotMatch(root.innerHTML,/id="sfNameDialog"/);
+console.log('Large overview dialog: all six teams, close/reopen, reload, naming and back without simultaneous dialogs');
 
 // Saved named teams from the previous release receive the briefing without redrawing.
 values.clear();root.dataset={};
@@ -229,4 +243,5 @@ assert.deepEqual(stored(),activeBefore);
 assert.match(root.innerHTML,/Gesamtwertung/);
 assert.doesNotMatch(root.innerHTML,/SO WIRD GESPIELT!/);
 console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and existing events safe OK');
+
 
