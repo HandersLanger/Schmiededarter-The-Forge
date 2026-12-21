@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,makeNaming,namingIssue,namesComplete,confirmTeamName,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
+import {rounds,eventRounds,validRoundPlan,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize,makeNaming,namingIssue,namesComplete,confirmTeamName,rosterSelection,selectedParticipants,drawTeams} from './season-final.js';
 const state=newEvent();
 assert.equal(state.enabled.length,25);
 assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
@@ -69,7 +69,8 @@ action('throw-up','3');assert.deepEqual(stored().order,orderDraft);
 assert.doesNotMatch(root.innerHTML,/data-sf-order-drag="/);
 console.log('One-time initial order: pointer drag, cancellation, arrow controls, persistence, confirmation and lock OK');
 
-for(let index=0;index<6;index++){
+const totalRounds=eventRounds(stored()).length;
+for(let index=0;index<totalRounds;index++){
   const p=stored().pending;
   assert.equal(p.index,index);
   assert.deepEqual(stored().order,orderDraft);
@@ -90,11 +91,11 @@ assert.match(root.innerHTML,/Turnier abgeschlossen/);
 action('next-transition');assert.equal(stored().transition,null);
 assert.doesNotMatch(root.innerHTML,/id="sfTransitionDialog"/);
 assert.match(root.innerHTML,/data-action="export"/);
-action('undo');assert.equal(stored().results.length,5);assert.equal(stored().pending.index,5);
-admin=false;action('reset');assert.equal(stored().results.length,5);
+action('undo');assert.equal(stored().results.length,totalRounds-1);assert.equal(stored().pending.index,totalRounds-1);
+admin=false;action('reset');assert.equal(stored().results.length,totalRounds-1);
 admin=true;
 action('reset');assert.equal(stored().results.length,0);assert.equal(stored().started,false);
-console.log('Controller: start, six rounds, Joker selection, persisted results, undo, reset, admin guard: OK');
+console.log('Controller: start, seven rounds, Joker selection, persisted results, undo, reset, admin guard: OK');
 
 
 
@@ -190,7 +191,7 @@ assert.ok(namesComplete(stored()));
 assert.match(root.innerHTML,/SO WIRD GESPIELT!/);
 assert.equal(stored().briefing.page,0);
 assert.equal(stored().briefing.open,true);
-assert.equal((root.innerHTML.match(/class="sf-brief-round"/g)||[]).length,6);
+assert.equal((root.innerHTML.match(/class="sf-brief-round"/g)||[]).length,eventRounds(stored()).length);
 assert.equal((root.innerHTML.match(/class="sf-brief-rule"/g)||[]).length,4);
 for(const label of ['Alle gegen alle','Ein Checkout – alle stoppen','Ein Punktekonto','Wer holt den Titel?','Restpunkte abziehen','Decider'])assert.ok(root.innerHTML.includes(label),label);
 assert.doesNotMatch(root.innerHTML,/data-action="start"/);
@@ -298,7 +299,7 @@ mountSeasonFinal(root,()=>admin);
 assert.deepEqual(stored(),activeBefore);
 assert.match(root.innerHTML,/Gesamtwertung/);
 assert.doesNotMatch(root.innerHTML,/SO WIRD GESPIELT!/);
-console.log('Briefing: hero, six modes, two pages, start guard, pause/reload and existing events safe OK');
+console.log('Briefing: hero, dynamic modes, two pages, start guard, pause/reload and existing events safe OK');
 
 
 
@@ -438,6 +439,7 @@ prior.pending.raw=['100','110','120','130','140','150'];
 prior.results.push(finalize(prior));
 prior.pending=makePending(prior,()=>.4);
 delete prior.transition;
+delete prior.roundPlan;
 const priorPending=JSON.parse(JSON.stringify(prior.pending));
 values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(prior));
 mountSeasonFinal(root,()=>admin);
@@ -471,3 +473,74 @@ assert.equal((root.innerHTML.match(/id="sfThrowOrder"/g)||[]).length,1);
 assert.deepEqual(throwRows(),scoreFields());
 assert.deepEqual(scoreFields(),currentOrder());
 console.log('Compact throw order: active Joker → order → live table → inputs, same input order and no duplicate');
+
+// Configurable round plan at participant selection, independent from roster and results.
+action('reset');
+assert.deepEqual(eventRounds(stored()).map(r=>r.mode),['hs','x01','gotcha','x01','bermuda','x01','hs']);
+assert.equal(eventRounds(stored()).at(-1).max,1080);
+assert.match(root.innerHTML,/data-action="open-plan"/);
+const standardPlan=stored().roundPlan;
+assert.ok(validRoundPlan(standardPlan));
+assert.equal(validRoundPlan([]),false);
+assert.equal(validRoundPlan([{mode:'hs',darts:5}]),false);
+action('open-plan');
+assert.match(root.innerHTML,/id="sfPlanDialog"/);
+action('plan-add','bermuda');
+action('plan-down','0');
+assert.equal(stored().planEditor.draft.length,8);
+assert.deepEqual(stored().roundPlan,standardPlan);
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.match(root.innerHTML,/id="sfPlanDialog"/);
+assert.equal(stored().planEditor.draft.length,8);
+action('close-plan');
+assert.deepEqual(stored().roundPlan,standardPlan);
+assert.doesNotMatch(root.innerHTML,/id="sfPlanDialog"/);
+action('open-plan');action('plan-add','hs');action('plan-default');
+assert.deepEqual(stored().planEditor.draft,standardPlan);
+// Remove the seven-round default down to a custom three-round itinerary.
+for(let i=6;i>=3;i--)action('plan-remove',String(i));
+action('plan-up','2');
+assert.deepEqual(stored().planEditor.draft.map(r=>r.mode),['hs','gotcha','x01']);
+const planDrag=(from,to,cancel=false)=>{
+ const list={children:stored().planEditor.draft.map((_,i)=>({style:{},classList:{add(){},remove(){}},getBoundingClientRect:()=>({top:i*100,height:90})}))};
+ list.children.forEach(el=>el.parentElement=list);
+ const handle={dataset:{planDrag:String(from)},closest:()=>list.children[from],setPointerCapture(){}};
+ listeners.pointerdown({button:0,pointerId:1,clientY:from*100+45,target:{closest:()=>handle},preventDefault(){}});
+ handle.onpointermove({clientY:to*100+45});
+ if(cancel)handle.onpointercancel();else handle.onpointerup({clientY:to*100+45});
+};
+planDrag(0,2,true);
+assert.deepEqual(stored().planEditor.draft.map(r=>r.mode),['hs','gotcha','x01']);
+planDrag(0,2);
+assert.deepEqual(stored().planEditor.draft.map(r=>r.mode),['gotcha','x01','hs']);
+planDrag(2,0);
+listeners.change({target:{matches:q=>q==='[data-plan-darts]',dataset:{planDarts:'0'},value:'9'}});
+assert.equal(stored().planEditor.draft[0].darts,9);
+assert.deepEqual(stored().roundPlan,standardPlan);
+action('save-plan');
+assert.deepEqual(stored().roundPlan,[{mode:'hs',darts:9},{mode:'gotcha'},{mode:'x01'}]);
+assert.equal(stored().planEditor,null);
+assert.match(root.innerHTML,/3 Runden · Modi hinzufügen/);
+action('manual');
+for(let i=0;i<6;i++)for(let j=0;j<2;j++)input('[data-member]',{member:i+':'+j},'Custom '+i+' '+j);
+action('open-briefing');assert.equal((root.innerHTML.match(/class="sf-brief-round"/g)||[]).length,3);assert.match(root.innerHTML,/<b>9 Darts<\/b>/);
+action('next-briefing');action('start');action('confirm-throw-order');assert.equal(stored().started,true);
+assert.doesNotMatch(root.innerHTML,/data-action="open-plan"/);
+action('open-plan');assert.equal(stored().planEditor,null);
+assert.match(root.innerHTML,/max="540"/);
+for(let index=0;index<3;index++){
+ const p=stored().pending,r=eventRounds(stored())[index];
+ assert.equal(p.index,index);
+ if(index){
+   assert.ok(p.offers.every(id=>deck.find(c=>c.id===id).modes.includes(r.mode)));
+   action('next-transition');action('next-transition');action('choose',String(p.offers[0]));
+ }
+ for(let i=0;i<6;i++)input('[data-raw]',{raw:String(i)},String(i*10));
+ if(deck.find(c=>c.id===stored().pending.joker)?.extra)input('[data-extra]',{},'0');
+ action('submit');assert.equal(stored().results.length,index+1);
+}
+assert.equal(stored().pending,null);
+assert.match(root.innerHTML,/Turnier abgeschlossen/);
+action('undo');assert.equal(stored().pending.index,2);
+assert.deepEqual(stored().roundPlan,[{mode:'hs',darts:9},{mode:'gotcha'},{mode:'x01'}]);
+console.log('Custom tournament plan: defaults, add/remove, drag and cancel, editable darts, persistence, dynamic rules, Joker modes, scoring, completion and locked live plan OK');

@@ -1,6 +1,16 @@
 {
-  "version": "1.2.1.0",
+  "version": "1.2.2.0",
   "history": [
+    {
+      "version": "1.2.2.0",
+      "date": "2026-12-21",
+      "title": "THE GRAND SCORE · Individueller Spielplan",
+      "changes": [
+        "Eigenes Spielplan-Fenster bei der Teilnehmerauswahl: Spielmodi hinzufügen, entfernen und per Drag & Drop sortieren",
+        "Highscore-Dartzahl konfigurierbar; Standardplan mit sieben Runden",
+        "Briefing, Punktewertung, Joker und Rundenwechsel folgen dem bestätigten Plan; laufende Turniere bleiben unverändert"
+      ]
+    },
     {
       "version": "1.2.1.0",
       "date": "2026-12-21",
