@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.25",
+  "version": "1.1.0.26",
   "history": [
+    {
+      "version": "1.1.0.26",
+      "date": "2026-12-21",
+      "title": "Season Final · The Grand Score",
+      "changes": [
+        "Eigener Adminbereich für sechs feste Zweier- und Dreierteams",
+        "Sechs Disziplinen mit kumulativer Wertung, manuellen Autodarts-Endständen und Joker-Auslosung für das letzte Team",
+        "Separater lokaler Turnierstand mit Wertungskorrektur und JSON-Export; keine Änderung an Ligadaten oder Firebase-Regeln"
+      ]
+    },
     {
       "version": "1.1.0.25",
       "date": "2026-12-16",

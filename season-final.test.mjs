@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {rounds,deck,newEvent,rankings,makePending,calculate,validateTeams,finalize} from './season-final.js';
+const state=newEvent();
+assert.equal(state.enabled.length,25);
+assert.equal(deck.find(c=>c.id===5).name,'Last Strike');
+assert.deepEqual(calculate(rounds[5],[420,380,460,350,410,390],5,5,100),[320,280,360,250,310,390]);
+assert.deepEqual(calculate(rounds[1],[1,0,301,100,16,15],2,1),[-1,0,-150,-100,-16,-15]);
+assert.deepEqual(calculate(rounds[1],[0,20,99,101,300,301],3,3),[0,-20,-99,-1,-300,-301]);
+assert.deepEqual(calculate(rounds[2],[301,0,10,10,10,10],1,2),[301,75,10,10,10,10]);
+assert.deepEqual(calculate(rounds[2],[301,0,10,10,10,10],1,6),[301,100,10,10,10,10]);
+assert.deepEqual(calculate(rounds[4],[100,101,0,10,10,10],0,18),[100,86,0,9,9,9]);
+assert.deepEqual(calculate(rounds[0],[300,250,100,99,20,0],5,22),[250,200,50,49,-30,0]);
+assert.throws(()=>validateTeams(state.teams));
+state.teams.forEach((t,i)=>{t.members=[i+'-a',i+'-b','']});
+validateTeams(state.teams);state.teams[0].members[2]='X';state.teams[1].members[2]='Y';validateTeams(state.teams);
+state.started=true;state.pending=makePending(state);assert.equal(state.pending.owner,null);
+assert.throws(()=>finalize(state));
+state.pending.raw=['100','100','150','200','250','300'];state.results.push(finalize(state));state.pending=makePending(state,()=>.4);
+assert.ok([0,1].includes(state.pending.owner));assert.equal(state.pending.offers.length,3);assert.equal(new Set(state.pending.offers).size,3);
+assert.throws(()=>finalize(state));state.pending.joker=state.pending.offers[0];state.pending.raw=['0','0','0','0','0','0'];state.pending.extra='0';state.results.push(finalize(state));
+assert.equal(rankings(state).length,6);
+console.log('Scoring, limits, team validation, draw and Last Strike: OK');
+
+// Exercise the event controller with a minimal DOM surface and real local persistence.
+const {mountSeasonFinal}=await import('./season-final.js');
+const values=new Map();
+globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+globalThis.confirm=()=>true;
+const listeners={};
+const root={dataset:{},innerHTML:'',querySelector:()=>null,addEventListener:(name,fn)=>listeners[name]=fn};
+let admin=true;
+mountSeasonFinal(root,()=>admin);
+const stored=()=>JSON.parse([...values.values()][0]);
+const input=(attr,dataset,value)=>listeners.input({target:{matches:q=>q===attr,dataset,value}});
+const action=(action,id)=>listeners.click({target:{closest:()=>({dataset:{action,id}})}});
+for(let i=0;i<6;i++)for(let j=0;j<2;j++)input('[data-member]',{member:i+':'+j},'Name '+i+' '+j);
+action('start');assert.equal(stored().started,true);
+for(let index=0;index<6;index++){
+  const p=stored().pending;
+  assert.equal(p.index,index);
+  if(index)action('choose',String(p.offers[0]));
+  for(let i=0;i<6;i++)input('[data-raw]',{raw:String(i)},String(i*20));
+  if(deck.find(c=>c.id===stored().pending.joker)?.extra)input('[data-extra]',{},'0');
+  action('submit');
+  assert.equal(stored().results.length,index+1);
+}
+assert.equal(stored().pending,null);
+action('undo');assert.equal(stored().results.length,5);assert.equal(stored().pending.index,5);
+admin=false;action('reset');assert.equal(stored().results.length,5);
+admin=true;
+action('reset');assert.equal(stored().results.length,0);assert.equal(stored().started,false);
+console.log('Controller: start, six rounds, Joker selection, persisted results, undo, reset, admin guard: OK');
