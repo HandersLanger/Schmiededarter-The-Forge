@@ -36,9 +36,43 @@ const action=(action,id)=>listeners.click({target:{closest:()=>({dataset:{action
 action('manual');
 for(let i=0;i<6;i++)for(let j=0;j<2;j++)input('[data-member]',{member:i+':'+j},'Name '+i+' '+j);
 action('open-briefing');assert.equal(stored().briefing.page,0);action('next-briefing');assert.equal(stored().briefing.page,1);action('start');assert.equal(stored().started,true);
+assert.equal(stored().transition,'throw-order');
+assert.match(root.innerHTML,/data-transition-stage="throw-order"/);
+assert.equal((root.innerHTML.match(/data-sf-order-drag="/g)||[]).length,6);
+assert.doesNotMatch(root.innerHTML,/data-raw="/);
+assert.deepEqual(stored().order,[0,1,2,3,4,5]);
+action('throw-down','0');assert.deepEqual(stored().order,[1,0,2,3,4,5]);
+action('throw-up','5');assert.deepEqual(stored().order,[1,0,2,3,5,4]);
+// Simulate the same pointer-capture drag used for both desktop and touch.
+function dragSetup(from,to,cancel=false){
+ const list={children:[]};
+ for(let i=0;i<6;i++)list.children.push({parentElement:list,style:{},classList:{add(){},remove(){}},getBoundingClientRect:()=>({top:i*64,height:54})});
+ const handle={dataset:{sfOrderDrag:String(from)},closest:()=>list.children[from],setPointerCapture(){}};
+ listeners.pointerdown({button:0,pointerId:1,clientY:from*64+25,target:{closest:()=>handle},preventDefault(){}});
+ handle.onpointermove({clientY:to*64+25});
+ if(cancel)handle.onpointercancel();else handle.onpointerup({clientY:to*64+25});
+}
+dragSetup(4,1);
+assert.deepEqual(stored().order,[1,5,0,2,3,4]);
+dragSetup(0,5,true);
+assert.deepEqual(stored().order,[1,5,0,2,3,4]);
+const orderDraft=stored().order;
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.equal(stored().transition,'throw-order');
+assert.deepEqual(stored().order,orderDraft);
+assert.doesNotMatch(root.innerHTML,/data-raw="/);
+action('confirm-throw-order');assert.equal(stored().transition,null);
+assert.deepEqual(stored().order,orderDraft);
+assert.equal((root.innerHTML.match(/data-raw="/g)||[]).length,6);
+assert.deepEqual([...root.innerHTML.matchAll(/data-raw="(\d+)"/g)].map(m=>Number(m[1])),orderDraft);
+action('throw-up','3');assert.deepEqual(stored().order,orderDraft);
+assert.doesNotMatch(root.innerHTML,/data-sf-order-drag="/);
+console.log('One-time initial order: pointer drag, cancellation, arrow controls, persistence, confirmation and lock OK');
+
 for(let index=0;index<6;index++){
   const p=stored().pending;
   assert.equal(p.index,index);
+  assert.deepEqual(stored().order,orderDraft);
   if(index){
     assert.equal(stored().transition,'result');
     action('next-transition');assert.equal(stored().transition,'mode');
@@ -183,7 +217,7 @@ root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>source});
 action('open-briefing');assert.equal(stored().briefing.page,0);
 action('next-briefing');
 assert.equal(stored().briefing.page,1);
-action('start');assert.equal(stored().started,true);
+action('start');assert.equal(stored().started,true);assert.equal(stored().transition,'throw-order');action('confirm-throw-order');
 assert.equal(stored().briefing.open,false);
 assert.deepEqual(stored().teams.map(t=>t.members),assignments);
 console.log('Controller: SVG selection, random draw, team overview, sequential naming, duplicate guard, pause/reload/back, complete and start OK');
@@ -258,7 +292,7 @@ localStorage.setItem('forge-grand-score-2026-v1',JSON.stringify(preBrief));
 mountSeasonFinal(root,()=>admin);
 assert.match(root.innerHTML,/SO WIRD GESPIELT!/);
 action('next-briefing');assert.deepEqual(stored().teams,completeOld);
-action('start');assert.equal(stored().started,true);
+action('start');assert.equal(stored().started,true);assert.equal(stored().transition,'throw-order');action('confirm-throw-order');
 const activeBefore=stored();root.dataset={};
 mountSeasonFinal(root,()=>admin);
 assert.deepEqual(stored(),activeBefore);
@@ -425,3 +459,15 @@ assert.equal(scoreFields().length,6);
 assert.match(root.innerHTML,/data-action="undo"/);
 assert.match(root.innerHTML,/data-action="export"/);
 console.log('Round intermission: result → mode → Joker → live, persistent stages/offers, final result, legacy migration and SVG-only itinerary OK');
+
+// Compact order appears once, between the activated Joker and the live table.
+// The six score fields still follow precisely the same team ID sequence.
+const compactOrderStart=root.innerHTML.indexOf('<section class="sf-throw-order sf-compact-order"');
+const activeJokerStart=root.innerHTML.indexOf('<section class="sf-joker-section sf-active-joker-section"');
+const liveTableStart=root.innerHTML.indexOf('<section class="sf-scoreboard"');
+assert.ok(activeJokerStart>=0&&activeJokerStart<compactOrderStart&&compactOrderStart<liveTableStart);
+assert.ok(liveTableStart<root.innerHTML.indexOf('<section class="sf-round-panel"'));
+assert.equal((root.innerHTML.match(/id="sfThrowOrder"/g)||[]).length,1);
+assert.deepEqual(throwRows(),scoreFields());
+assert.deepEqual(scoreFields(),currentOrder());
+console.log('Compact throw order: active Joker → order → live table → inputs, same input order and no duplicate');

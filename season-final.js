@@ -451,6 +451,34 @@ body.forge-admin.signed main:has(#seasonFinalPanel:not([hidden])){max-width:1280
 #seasonFinalPanel .sf-active-joker-section button[data-action=used]{margin:8px 0 0;max-width:none;min-height:40px}
 @container (max-width:660px){#seasonFinalPanel .sf-active-joker-section .sf-live-joker{grid-template-columns:1fr;gap:5px}#seasonFinalPanel .sf-active-joker-section details.sf-joker-rule{border-top:1px solid var(--joker-edge)}#seasonFinalPanel .sf-active-joker-section .sf-joker-activated{justify-self:start}}
 @media(max-width:420px){#seasonFinalPanel .sf-round-strip .sf-chip{gap:2px;padding:4px 1px}#seasonFinalPanel .sf-round-strip .sf-chip svg{width:18px;height:18px}#seasonFinalPanel .sf-round-strip .sf-chip .sf-strip-sign{font-size:19px}}
+/* Compact throw order between the active Joker and the standings. */
+#seasonFinalPanel .sf-throw-order.sf-compact-order{container-type:inline-size;margin:8px 0 12px;padding:8px 10px 10px;border-color:#805b42;border-radius:7px;box-shadow:inset 0 1px 0 #e7b87922;background:linear-gradient(145deg,#2c2d2c,#202426)}
+#seasonFinalPanel .sf-compact-order .sf-order-title{font-size:clamp(13px,1.8vw,17px);letter-spacing:.7px;margin:0 0 7px;line-height:1.2}
+#seasonFinalPanel .sf-compact-order .sf-order-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#seasonFinalPanel .sf-compact-order .sf-order-grid li{min-height:36px;padding:5px 6px;gap:6px;border-radius:5px}
+#seasonFinalPanel .sf-compact-order .sf-order-number{width:24px;height:24px;font-size:15px;border-radius:4px}
+#seasonFinalPanel .sf-compact-order .sf-order-name{font-size:clamp(12px,1.5vw,16px);line-height:1.18}
+#seasonFinalPanel .sf-compact-order + .sf-scoreboard{margin-top:12px}
+@container (max-width:760px){#seasonFinalPanel .sf-compact-order .sf-order-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:300px){#seasonFinalPanel .sf-compact-order .sf-order-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* One-time bull-off setup, matching the pointer-based matchday reorder workflow. */
+#seasonFinalPanel .sf-throw-setup{max-width:680px;margin:0 auto}
+#seasonFinalPanel .sf-throw-setup .sf-transition-heading{padding:0 6px 6px}
+#seasonFinalPanel .sf-throw-setup .sf-transition-heading svg{display:block;width:46px;height:46px;color:#edc18b;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 8px}
+#seasonFinalPanel .sf-throw-setup-list{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;margin:16px 0}
+#seasonFinalPanel .sf-throw-setup-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:60px;padding:8px 10px;margin:0;border:1px solid #8e6549;border-radius:7px;background:linear-gradient(145deg,#383330,#222628);box-shadow:inset 0 1px 0 #ffffff17;transition:transform .12s}
+#seasonFinalPanel .sf-throw-setup-row.dragging{position:relative;z-index:2;border-color:#efbc82;background:linear-gradient(145deg,#704b2f,#332c29);box-shadow:0 6px 18px #000b;transition:none}
+#seasonFinalPanel .sf-throw-setup-row:first-child .sf-order-number{background:linear-gradient(145deg,#e1b478,#9f6838);border-color:#edc592;color:#231811}
+#seasonFinalPanel .sf-throw-setup-row .sf-order-number{width:37px;height:37px;font-size:23px}
+#seasonFinalPanel .sf-throw-setup-row .sf-order-name{flex:1;font-size:clamp(16px,2.4vw,23px)}
+#seasonFinalPanel .sf-throw-setup-tools{display:flex;align-items:center;gap:5px;flex-shrink:0}
+#seasonFinalPanel .sf-throw-setup-tools button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:40px;min-width:36px;padding:0;margin:0;border:1px solid #795b44;border-radius:5px;background:#23272a;color:#e5c4a4;box-shadow:none;font-size:19px;font-weight:800;line-height:1}
+#seasonFinalPanel .sf-throw-setup-tools .sf-order-drag-handle{cursor:grab;touch-action:none;width:44px;min-width:44px;color:#f0c797;background:linear-gradient(145deg,#514034,#282a2b);user-select:none;-webkit-user-select:none}
+#seasonFinalPanel .sf-throw-setup-tools .sf-order-drag-handle:active{cursor:grabbing}
+#seasonFinalPanel .sf-throw-setup-tools button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#seasonFinalPanel .sf-throw-setup-tools button:focus-visible{outline:2px solid #edc18b;outline-offset:2px}
+@media(max-width:420px){#seasonFinalPanel .sf-throw-setup-row{padding:7px 6px;gap:7px}#seasonFinalPanel .sf-throw-setup-row .sf-order-number{width:28px;height:32px;font-size:18px}#seasonFinalPanel .sf-throw-setup-tools{gap:3px}#seasonFinalPanel .sf-throw-setup-tools button{width:30px;min-width:30px}#seasonFinalPanel .sf-throw-setup-tools .sf-order-drag-handle{width:38px;min-width:38px}}
+@media(prefers-reduced-motion:reduce){#seasonFinalPanel .sf-throw-setup-row{transition:none}}
 #seasonFinalPanel input:disabled,#seasonFinalPanel button:disabled{opacity:.55;cursor:not-allowed}
 `;
 const modeNames={hs:'Highscore',x01:'301 MO',gotcha:'Gotcha DO',bermuda:'Bermuda'};
@@ -484,7 +512,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   // window; an active/finished game stays live. New intermissions survive reload.
   if(!state.started)state.transition=null;
   else if(state.transition!=='result'&&(!state.pending||state.pending.joker))state.transition=null;
-  else if(!['result','mode','joker'].includes(state.transition))state.transition=state.pending?.index>0&&!state.pending.joker?'joker':null;
+  else if(!['result','mode','joker','throw-order'].includes(state.transition))state.transition=state.pending?.index>0&&!state.pending.joker?'joker':null;
+  if(state.transition==='throw-order'&&state.results.length)state.transition=null;
   if(state.transition==='result'&&!state.results.length)state.transition=null;
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
   const teamName=i=>esc(state.teams[i].name);
@@ -598,7 +627,26 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       return `<span role="listitem" class="sf-chip${current?' current':''}${completed?' sf-completed':''}" ${current?'aria-current="step"':''} aria-label="${label}" title="${label}">${icons[roundSymbol(r,i)]}<span aria-hidden="true" class="sf-strip-sign ${r.sign>0?'sf-positive':'sf-negative'}">${r.sign>0?'+':'−'}</span></span>`;
     }).join('')}</div>`;
   }
+  function throwSetupView(){
+    const dragIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="4"/></svg>';
+    return `<dialog id="sfTransitionDialog" class="sf-transition-dialog" data-transition-stage="throw-order" aria-labelledby="sfTransitionTitle"><section class="sf-throw-setup">
+      <header class="sf-transition-heading">${icons.target}<h3 id="sfTransitionTitle" tabindex="-1">AUSBULLEN</h3><p>Zieht die Teams einmalig in die Anwurfreihenfolge. Die folgenden Runden rotieren automatisch.</p></header>
+      <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
+      <ol class="sf-throw-setup-list" role="list" aria-label="Erste Anwurfreihenfolge">${state.order.map((id,pos)=>`<li class="sf-throw-setup-row" data-setup-team="${id}">
+        <span class="sf-order-number">${pos+1}</span><span class="sf-order-name">${teamName(id)}</span><div class="sf-throw-setup-tools">
+        <button type="button" data-action="throw-up" data-id="${pos}" aria-label="${teamName(id)} nach oben" ${pos===0?'disabled':''}>↑</button>
+        <button type="button" data-action="throw-down" data-id="${pos}" aria-label="${teamName(id)} nach unten" ${pos===state.order.length-1?'disabled':''}>↓</button>
+        <button type="button" class="sf-order-drag-handle" data-sf-order-drag="${pos}" aria-label="${teamName(id)} ziehen">${dragIcon}</button></div>
+      </li>`).join('')}</ol>
+      <div class="sf-transition-controls"><button type="button" class="sf-transition-primary" data-action="confirm-throw-order">Anwurfreihenfolge bestätigen →</button><button type="button" class="sf-danger sf-transition-reset" data-action="reset">Turnier zurücksetzen</button></div>
+    </section></dialog>`;
+  }
+  function moveInitialOrder(from,to){
+    if(!isAdmin()||!state.started||state.transition!=='throw-order'||state.results.length||!Number.isInteger(from)||!Number.isInteger(to)||from===to||from<0||to<0||from>=state.order.length||to>=state.order.length)return false;
+    state.order.splice(to,0,state.order.splice(from,1)[0]);return true;
+  }
   function transitionView(index,standings,done,leaders,pending,round){
+    if(state.transition==='throw-order')return throwSetupView();
     const stage=state.transition,stages=['result','mode','joker'],current=stages.indexOf(stage);
     const titleId=stage==='joker'?'sfJokerTeam':'sfTransitionTitle';
     const progress=done?'':`<div class="sf-transition-steps" aria-label="Rundenwechsel">${['Gesamtwertung','Spielmodus','Jokerwahl'].map((name,i)=>`<span ${i===current?'aria-current="step"':''}>${name}</span>`).join('')}</div>`;
@@ -717,7 +765,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     const leaders=standings.filter(t=>t.total===standings[0].total);
     const jokerCard=(c,selectable=false)=>`<article class="sf-card sf-${c.type}${selected?.id===c.id?' sf-active':''}"><small>#${String(c.id).padStart(2,'0')} · ${c.type==='power'?'POWER-UP':'DEBUFF'}${c.candidate?' · Vorschlag':''}</small><div class="sf-title">${esc(c.name)}</div><p>${esc(c.rule)}</p><small>${c.modes.map(m=>modeNames[m]).join(' · ')}</small>${selectable?`<button data-action="choose" data-id="${c.id}" ${pending.joker?'disabled':''}>${pending.joker===c.id?'✓ Aktiviert':'Joker wählen'}</button>`:`<label><input type="checkbox" data-enable="${c.id}" ${state.enabled.includes(c.id)?'checked':''} ${c.unavailable||state.started?'disabled':''}>${c.unavailable?'Nicht freigegeben':'Im Los-Pool'}</label>`}</article>`;
     const transitioning=state.started&&!!state.transition;
-    const liveRound=active?`<section class="sf-round-panel" aria-labelledby="sfLiveRound"><header class="sf-section-heading"><div><span class="sf-round-label">Runde ${index+1} von ${rounds.length}</span><h3 id="sfLiveRound">${esc(round.name)}${round.mode==='gotcha'?' DO':''}</h3></div><span class="sf-stage-count ${round.sign===-1?'sf-negative':'sf-positive'}">${round.sign===-1?'− Restpunkte':'+ Endpunkte'}</span></header><p class="sf-round-info">${esc(round.detail)} · ${esc(round.end)}. ${round.sign===-1?'Restpunkte werden abgezogen.':'Endpunkte werden addiert.'}</p><section class="sf-throw-order" aria-labelledby="sfThrowOrder"><h3 id="sfThrowOrder" class="sf-order-title">Anwurfreihenfolge</h3><ol class="sf-order-grid" role="list">${throwOrder.map((i,position)=>`<li data-throw-team="${i}"${position===0?' class="sf-order-first"':''}><span class="sf-order-number">${position+1}</span><span class="sf-order-name">${teamName(i)}</span></li>`).join('')}</ol></section>
+    const compactOrder=active?`<section class="sf-throw-order sf-compact-order" aria-labelledby="sfThrowOrder"><h3 id="sfThrowOrder" class="sf-order-title">Anwurfreihenfolge</h3><ol class="sf-order-grid" role="list">${throwOrder.map((i,position)=>`<li data-throw-team="${i}"${position===0?' class="sf-order-first"':''}><span class="sf-order-number">${position+1}</span><span class="sf-order-name">${teamName(i)}</span></li>`).join('')}</ol></section>`:'';
+    const liveRound=active?`<section class="sf-round-panel" aria-labelledby="sfLiveRound"><header class="sf-section-heading"><div><span class="sf-round-label">Runde ${index+1} von ${rounds.length}</span><h3 id="sfLiveRound">${esc(round.name)}${round.mode==='gotcha'?' DO':''}</h3></div><span class="sf-stage-count ${round.sign===-1?'sf-negative':'sf-positive'}">${round.sign===-1?'− Restpunkte':'+ Endpunkte'}</span></header><p class="sf-round-info">${esc(round.detail)} · ${esc(round.end)}. ${round.sign===-1?'Restpunkte werden abgezogen.':'Endpunkte werden addiert.'}</p>
       
       ${!index||selected?`<h3 class="sf-live-subheading">Endstände aus Autodarts</h3><div class="sf-score-entry-grid">${throwOrder.map((i,position)=>`<article class="sf-score-entry"><label><span class="sf-entry-heading"><span class="sf-entry-position" aria-hidden="true">${position+1}</span><span class="sf-entry-team">${teamName(i)}</span></span><span class="sf-entry-kind">${round.sign===-1?'Restpunkte':'Endpunkte'}</span><input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<div class="sf-score-entry sf-score-extra"><label><span class="sf-entry-team">${esc(selected.extra)}</span><span class="sf-entry-kind">Jokerwert</span><input type="number" min="0" max="${selected.max}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0" inputmode="numeric"></label></div>`:''}<div id="sfPreview" class="sf-score-preview" role="status"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}</section>`:'';
     root.innerHTML=`<style>${styles}</style>${!state.started&&state.briefing?.open?'':!state.started&&state.setupMode==='selection'?tournamentHero():`<div class="sf-header"><div class="sf-header-top"><div><div class="sf-eyebrow">Season Final · Teamturnier 2026</div><h2>THE GRAND SCORE</h2></div>${state.started&&!transitioning?`<button type="button" class="sf-danger sf-reset-top" data-action="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg>Turnier zurücksetzen</button>`:''}</div><p>6 feste Teams · 6 Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p></div>`}
@@ -725,7 +774,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
        ${state.started?roundStrip(index,active):''}
        ${!state.started?(state.briefing?.open?briefingView():state.setupMode==='selection'?participantView():state.setupMode==='drawn'?drawnView():`<h3>Feste Teams <small id="sfPlayerCount"> · ${names}/12–14 Spieler</small></h3><div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="open-briefing">Zum Turnierbriefing</button><button class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>`):
 
-      (transitioning?transitionView(index,standings,done,leaders,pending,round):`${active&&selected?liveJokerView(pending,index,selected):''}${scoreBoardView(index,standings,done,leaders)}${liveRound}`)}
+      (transitioning?transitionView(index,standings,done,leaders,pending,round):`${active&&selected?liveJokerView(pending,index,selected):''}${compactOrder}${scoreBoardView(index,standings,done,leaders)}${liveRound}`)}
 
       ${state.started||state.briefing?.open?'':`<details data-sf-details="deck" ${deckOpen?'open':''}><summary>Jokerpool · ${enabled} im Los</summary><p class="sf-note">Debuffs gelten für alle gegnerischen Teams. Trefferregeln werden in Autodarts als Miss kontrolliert. Nicht freigegebene Karten sind nur Entwürfe. Änderungen am Pool sind vor Turnierstart möglich.</p><div class="sf-grid">${deck.map(c=>jokerCard(c)).join('')}</div></details>
       <details data-sf-details="rules" ${rulesOpen?'open':''}><summary>Spielregeln &amp; Spielplan</summary><p class="sf-note">Erster Checkout beendet 301/Gotcha für alle sechs Teams. Endstände direkt übernehmen. Negative Gesamtpunkte sind erlaubt. Ein Joker je Runde ab Runde 2; bei Gleichstand auf dem letzten Platz entscheidet das Los. Zweier- und Dreierteams rotieren intern fortlaufend.</p>${rounds.map((r,i)=>`<p>${i+1}. <strong>${esc(r.name)}</strong> · ${esc(r.detail)} · ${r.sign>0?'addieren':'abziehen'}</p>`).join('')}</details>`}
@@ -780,6 +829,31 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     else if(el.matches('[data-extra]')&&state.pending&&!state.transition)state.pending.extra=el.value;
     else return;
     save();preview();const count=root.querySelector('#sfPlayerCount');if(count)count.textContent=' · '+state.teams.flatMap(t=>t.members).filter(s=>s.trim()).length+'/12–14 Spieler';
+  });
+  // The actual matchday uses pointer capture for drag & drop on mouse and touch.
+  // Limit this separate handler to this tournament's one-time order screen.
+  root.addEventListener('pointerdown',e=>{
+    if(!isAdmin()||state.transition!=='throw-order'||e.button!==0)return;
+    const handle=e.target.closest?.('[data-sf-order-drag]');if(!handle)return;
+    const row=handle.closest('.sf-throw-setup-row'),list=row?.parentElement,from=Number(handle.dataset.sfOrderDrag);
+    if(!list||!Number.isInteger(from))return;
+    const rows=[...list.children],rects=rows.map(el=>el.getBoundingClientRect()),origin=rects[from];
+    if(!origin)return;
+    e.preventDefault();handle.setPointerCapture?.(e.pointerId);
+    let target=from;const startY=e.clientY;row.classList.add('dragging');
+    const track=ev=>{
+      const dy=ev.clientY-startY,center=origin.top+origin.height/2+dy;target=from;
+      for(let k=0;k<rows.length;k++){
+        if(k>from&&center>=rects[k].top+rects[k].height/2)target=k;
+        if(k<from&&center<=rects[k].top+rects[k].height/2){target=k;break}
+      }
+      row.style.transform='translateY('+dy+'px)';
+      rows.forEach((el,k)=>{if(k===from)return;const shift=target>from&&k>from&&k<=target?rects[k-1].top-rects[k].top:target<from&&k>=target&&k<from?rects[k+1].top-rects[k].top:0;el.style.transform='translateY('+shift+'px)'});
+    };
+    const cleanup=()=>{handle.onpointermove=null;handle.onpointerup=null;handle.onpointercancel=null;handle.onlostpointercapture=null;row.classList.remove('dragging');rows.forEach(el=>{el.style.transform=''})};
+    handle.onpointermove=track;
+    handle.onpointerup=ev=>{track(ev);cleanup();if(moveInitialOrder(from,target)){save();render()}};
+    handle.onpointercancel=cleanup;handle.onlostpointercapture=cleanup;
   });
   root.addEventListener('keydown',e=>{
     if(isAdmin()&&e.key==='Enter'&&e.target.matches('[data-name-draft]')){e.preventDefault();const button=root.querySelector('[data-action="confirm-name"]');if(button&&!button.disabled)button.click()}
@@ -860,7 +934,17 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           validateTeams(state.teams);
           for(const m of ['hs','x01','gotcha','bermuda'])if(deck.filter(c=>state.enabled.includes(c.id)&&!c.unavailable&&c.modes.includes(m)).length<3)throw Error('Mindestens drei verfügbare Joker pro Spielmodus aktivieren.');
           if(!confirm('Turnier mit diesen sechs festen Teams starten?'))return;
-          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.overviewOpen=false;state.briefing.open=false;state.order=pick(state.order);state.pending=makePending(state);state.transition=null;break;
+          state.teams=state.teams.map(t=>({name:t.name.trim(),members:t.members.map(s=>s.trim())}));state.started=true;state.overviewOpen=false;state.briefing.open=false;state.order=state.teams.map((_,i)=>i);state.pending=makePending(state);state.transition='throw-order';break;
+        case 'throw-up':
+        case 'throw-down':{
+          const from=Number(button.dataset.id),to=from+(button.dataset.action==='throw-up'?-1:1);
+          if(!moveInitialOrder(from,to))return;
+          save();render();root.querySelector('[data-sf-order-drag="'+to+'"]')?.focus?.({preventScroll:true});return;
+        }
+        case 'confirm-throw-order':
+          if(!state.started||state.transition!=='throw-order'||state.results.length||state.pending?.index!==0)return;
+          if(state.order.length!==state.teams.length||new Set(state.order).size!==state.teams.length||state.order.some(i=>!Number.isInteger(i)||i<0||i>=state.teams.length))throw Error('Bitte eine gültige Anwurfreihenfolge festlegen.');
+          state.transition=null;break;
         case 'next-transition':
           if(!state.started)return;
           if(state.transition==='result')state.transition=state.pending?'mode':null;
@@ -894,7 +978,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       }
       save();render();
       if(!state.started&&state.briefing?.open&&['confirm-name','open-briefing','next-briefing','previous-briefing'].includes(button.dataset.action))root.querySelector('.sf-briefing')?.scrollIntoView?.({block:'start'});
-      if((button.dataset.action==='choose'||button.dataset.action==='next-transition'&&!state.transition)&&state.started)root.scrollIntoView?.({block:'start'});
+      if((button.dataset.action==='choose'||button.dataset.action==='confirm-throw-order'||button.dataset.action==='next-transition'&&!state.transition)&&state.started)root.scrollIntoView?.({block:'start'});
       if(button.dataset.action==='toggle-player')root.querySelector('[data-action="toggle-player"][data-id="'+Number(button.dataset.id)+'"]')?.focus?.({preventScroll:true});
     }catch(err){status=err.message;render();}
   });

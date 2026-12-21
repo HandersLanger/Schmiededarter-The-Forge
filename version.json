@@ -1,6 +1,16 @@
 {
-  "version": "1.2.0.0",
+  "version": "1.2.1.0",
   "history": [
+    {
+      "version": "1.2.1.0",
+      "date": "2026-12-21",
+      "title": "THE GRAND SCORE · Ausbullen & kompakte Anwurfreihenfolge",
+      "changes": [
+        "Einmaliges Ausbullen-Fenster vor Runde 1 mit Drag & Drop und Bestätigung; Pfeiltasten stehen zusätzlich zur Verfügung",
+        "Kompakte nummerierte Anwurfreihenfolge zwischen aktivem Joker und Gesamtwertung",
+        "Punkteeingabe folgt der festgelegten Reihenfolge; weitere Runden rotieren automatisch, bestehende Turnierstände bleiben erhalten"
+      ]
+    },
     {
       "version": "1.2.0.0",
       "date": "2026-12-21",
