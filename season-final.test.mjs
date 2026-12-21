@@ -306,3 +306,47 @@ assert.match(root.innerHTML,/<details class="sf-joker-rule"[^>]*\bopen\s*>/);
 assert.equal((root.innerHTML.match(/data-raw="/g)||[]).length,6);
 assert.doesNotMatch(root.innerHTML,/data-sf-details="(?:deck|rules)"/);
 console.log('Live Joker: owner prompt, three graphic cards, collapsed rules, chosen card and retained expanded detail OK');
+
+// Throw-order and entry-order use the same rotated team IDs, not rank or fixed team
+// order. Inputs still update raw scores by team ID, including reload and undo.
+const currentOrder=()=>stored().order.map((_,i)=>stored().order[(stored().results.length+i)%stored().order.length]);
+const throwRows=()=>[...root.innerHTML.matchAll(/data-throw-team="(\d+)"/g)].map(m=>Number(m[1]));
+const scoreFields=()=>[...root.innerHTML.matchAll(/data-raw="(\d+)"/g)].map(m=>Number(m[1]));
+assert.match(root.innerHTML,/id="sfThrowOrder" class="sf-order-title">Anwurfreihenfolge/);
+assert.match(root.innerHTML,/class="sf-danger sf-reset-top" data-action="reset"/);
+assert.equal((root.innerHTML.match(/data-action="reset"/g)||[]).length,1);
+const sameOrder=currentOrder();
+assert.deepEqual(throwRows(),sameOrder);
+assert.deepEqual(scoreFields(),sameOrder);
+const expectedRaw=Array(6),previewBox={textContent:''};
+root.querySelector=q=>q==='#sfPreview'?previewBox:null;
+sameOrder.forEach((id,pos)=>{expectedRaw[id]=200+pos;input('[data-raw]',{raw:String(id)},String(200+pos));});
+if(deck.find(c=>c.id===stored().pending.joker)?.extra)input('[data-extra]',{},'0');
+assert.deepEqual(stored().pending.raw.map(Number),expectedRaw);
+assert.match(previewBox.textContent,/Wertungsvorschau:/);
+let prev=-1;
+for(const id of sameOrder){const found=previewBox.textContent.indexOf(stored().teams[id].name);assert.ok(found>prev);prev=found}
+root.querySelector=()=>null;
+action('submit');
+assert.deepEqual(stored().results.at(-1).raw,expectedRaw);
+assert.deepEqual(throwRows(),[...sameOrder.slice(1),sameOrder[0]]);
+assert.equal(scoreFields().length,0); // next round waits for Joker selection
+action('undo');
+assert.deepEqual(throwRows(),sameOrder);
+assert.deepEqual(scoreFields(),sameOrder);
+assert.deepEqual(stored().pending.raw.map(Number),expectedRaw);
+root.dataset={};mountSeasonFinal(root,()=>admin);
+assert.deepEqual(scoreFields(),sameOrder);
+const beforeReset=stored();
+let resetPrompt='';
+globalThis.confirm=msg=>{resetPrompt=msg;return false};
+action('reset');
+assert.deepEqual(stored(),beforeReset);
+assert.match(resetPrompt,/Alle lokalen Teams, Teamnamen, Joker und Ergebnisse werden gelöscht/);
+globalThis.confirm=()=>true;
+action('reset');
+assert.equal(stored().started,false);
+assert.equal(stored().results.length,0);
+assert.equal(stored().setupMode,'selection');
+assert.doesNotMatch(root.innerHTML,/sf-reset-top" data-action="reset"/);
+console.log('Live order: numbered teams, matching entry order, correct team IDs, rotation, preview, undo, reload and confirmed reset OK');

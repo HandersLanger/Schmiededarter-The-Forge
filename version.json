@@ -1,6 +1,16 @@
 {
-  "version": "1.1.0.35",
+  "version": "1.1.0.36",
   "history": [
+    {
+      "version": "1.1.0.36",
+      "date": "2026-12-21",
+      "title": "THE GRAND SCORE · Anwurfreihenfolge & Turnier-Reset",
+      "changes": [
+        "Große nummerierte Teamkacheln für die jeweilige Anwurfreihenfolge",
+        "Punkteeingabe und Wertungsvorschau folgen exakt der Anwurfreihenfolge; Punkte bleiben den richtigen Teams zugeordnet",
+        "Gut sichtbarer Zurücksetzen-Button mit Sicherheitsabfrage im laufenden Turnier; keine Änderungen an Ligadaten"
+      ]
+    },
     {
       "version": "1.1.0.35",
       "date": "2026-12-21",
