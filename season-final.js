@@ -64,7 +64,19 @@ export function rosterSelection(source,previous=emptySignup()){
   for(const name of source.roster||[])if(canonical(name)&&!roster.has(canonical(name)))roster.set(canonical(name),String(name).trim());
   const players=[...roster].map(([key,name])=>({key,name,selected:old.get(key)?.selected===true})).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const guests=(previous.guests||[]).filter(g=>g.included!==false&&(!String(g.id).startsWith('invite:')||String(g.name||'').trim())).map((g,i)=>({id:String(g.id).startsWith('invite:')?'manual:migrated:'+i:g.id,name:g.name||'',included:g.included!==false}));
-  const knownGuests=[...new Set((source.knownGuests||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const known=new Map();
+  for(const name of [...(source.knownGuests||[]),...(previous.knownGuests||[])]){
+    const key=canonical(name);if(key&&!roster.has(key)&&!known.has(key))known.set(key,String(name).trim());
+  }
+  // Existing named manual selections become selectable guest tiles as well.
+  // Keep ambiguous or incomplete entries editable rather than silently dropping them.
+  for(const guest of guests){
+    const key=canonical(guest.name);
+    if(!key||roster.has(key)||guests.filter(g=>canonical(g.name)===key).length!==1){if(String(guest.id).startsWith('known:'))guest.id='manual:repair:'+guests.indexOf(guest);continue;}
+    if(!known.has(key))known.set(key,guest.name.trim());
+    guest.name=known.get(key);guest.id='known:'+key;
+  }
+  const knownGuests=[...known.values()].sort((a,b)=>a.localeCompare(b,'de'));
   return {loaded:true,players,guests,knownGuests};
 }
 export function selectedParticipants(signup){
@@ -586,7 +598,9 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   const teamName=i=>esc(state.teams[i].name);
   const isGuest=n=>state.guestNames.some(g=>canonical(g)===canonical(n));
   const memberLabel=n=>esc(n)+(isGuest(n)?' <span class="sf-guest">Gast</span>':'');
-  const countSignup=()=>state.signup.players.filter(p=>p.selected).length+state.signup.guests.filter(g=>g.included).length;
+  const selectedGuestCount=()=>state.signup.guests.filter(g=>g.included&&canonical(g.name)).length;
+  const countSignup=()=>state.signup.players.filter(p=>p.selected).length+selectedGuestCount();
+  const guestSelected=name=>state.signup.guests.some(g=>g.included&&canonical(g.name)===canonical(name));
   const personSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a7 7 0 0 1 16 0v2"/></svg>';
   function namingDialog(){
     const n=state.naming;if(!n?.open||n.step<0||n.step>=6)return '';
@@ -845,15 +859,16 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   }
   function participantView(){
     const a=state.signup,loaded=a.loaded;
-    const playerCount=a.players.filter(p=>p.selected).length,guestCount=a.guests.filter(g=>g.included).length;
+    const playerCount=a.players.filter(p=>p.selected).length,guestCount=selectedGuestCount();
     return `<h3>1 · Teilnehmer auswählen</h3>${planLaunch()}
-      <div class="sf-counter"><span>${countSignup()} Teilnehmer</span><small>${playerCount} Spieler · ${guestCount} Gäste</small></div>
+      <div class="sf-counter"><span id="sfSignupTotal">${countSignup()} Teilnehmer</span><small id="sfSignupBreakdown">${playerCount} Spieler · ${guestCount} Gäste</small></div>
       ${loading?'<p class="sf-note" role="status">Lade Spielerliste …</p>':''}
       ${loaded?`<div class="sf-player-grid">${a.players.map((t,i)=>`<button type="button" class="sf-person" data-action="toggle-player" data-id="${i}" aria-pressed="${t.selected}" ${loading?'disabled':''}>${personSvg}<span>${esc(t.name)}</span><span class="sf-checkmark">${t.selected?'✓':''}</span></button>`).join('')}</div>
         ${!a.players.length?'<p class="sf-note">In der Spielerverwaltung sind keine aktiven Spieler vorhanden.</p>':''}
         <h3>Gäste</h3>
         <datalist id="sfKnownGuests">${a.knownGuests.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
-        <div class="sf-grid">${a.guests.map((g,i)=>`<article class="sf-card"><div class="sf-guest-head">${personSvg}Gast ${i+1}</div><label>Gastname<input data-guest-name="${i}" list="sfKnownGuests" maxlength="80" placeholder="Gast auswählen oder eintragen" value="${esc(g.name)}" ${loading?'disabled':''}></label><button class="sf-secondary" type="button" data-action="remove-guest" data-id="${i}" ${loading?'disabled':''}>Gast entfernen</button></article>`).join('')}</div>
+        <div class="sf-player-grid">${a.knownGuests.map((name,i)=>`<button type="button" class="sf-person" data-action="toggle-known-guest" data-id="${i}" aria-pressed="${guestSelected(name)}" ${loading?'disabled':''}>${personSvg}<span>${esc(name)}</span><small class="sf-guest">Gast</small><span class="sf-checkmark">${guestSelected(name)?'✓':''}</span></button>`).join('')}</div>
+        <div class="sf-grid">${a.guests.map((g,i)=>String(g.id).startsWith('known:')?'':`<article class="sf-card"><div class="sf-guest-head">${personSvg}Neuer Gast</div><label>Gastname<input data-guest-name="${i}" list="sfKnownGuests" maxlength="80" placeholder="Gast auswählen oder eintragen" value="${esc(g.name)}" ${loading?'disabled':''}></label><button type="button" data-action="confirm-guest" data-id="${i}" ${loading?'disabled':''}>Gast übernehmen</button><button class="sf-secondary" type="button" data-action="remove-guest" data-id="${i}" ${loading?'disabled':''}>Gast entfernen</button></article>`).join('')}</div>
         <button class="sf-secondary" type="button" data-action="add-guest" ${loading?'disabled':''}>＋ Gast hinzufügen</button>
         <button type="button" data-action="draw-teams" ${loading||countSignup()<12||countSignup()>14?'disabled':''}>Teilnehmer bestätigen &amp; Teams auslosen</button>
         <p class="sf-note">12 = 6 Zweierteams · 13 = 5 Zweierteams + 1 Dreierteam · 14 = 4 Zweierteams + 2 Dreierteams.</p>`:'<p class="sf-note">Die Auswahl erfolgt direkt aus der Spielerverwaltung. Es ist keine Anmeldung notwendig.</p>'}
@@ -957,7 +972,13 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       if(el.value.trim()!==state.teams[i].name)state.naming.confirmed[i]=false;
       save();updateNameValidation();return;
     }
-    else if(el.matches('[data-guest-name]')&&!state.started&&!loading){state.signup.guests[Number(el.dataset.guestName)].name=el.value;}
+    else if(el.matches('[data-guest-name]')&&!state.started&&!loading){
+      const guest=state.signup.guests[Number(el.dataset.guestName)];if(!guest)return;guest.name=el.value;
+      const total=root.querySelector('#sfSignupTotal'),breakdown=root.querySelector('#sfSignupBreakdown'),draw=root.querySelector('[data-action="draw-teams"]');
+      if(total)total.textContent=countSignup()+' Teilnehmer';
+      if(breakdown)breakdown.textContent=state.signup.players.filter(p=>p.selected).length+' Spieler · '+selectedGuestCount()+' Gäste';
+      if(draw)draw.disabled=countSignup()<12||countSignup()>14;
+    }
     else if(el.matches('[data-team]'))state.teams[Number(el.dataset.team)].name=el.value;
     else if(el.matches('[data-member]')){const [i,j]=el.dataset.member.split(':').map(Number);state.teams[i].members[j]=el.value;}
     else if(el.matches('[data-raw]')&&state.pending&&!state.transition)state.pending.raw[Number(el.dataset.raw)]=el.value;
@@ -1062,6 +1083,24 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
         case 'toggle-player':{
           if(state.started||state.setupMode!=='selection'||!state.signup.loaded)return;
           const player=state.signup.players[Number(button.dataset.id)];if(!player)return;player.selected=!player.selected;break;
+        }
+        case 'toggle-known-guest':{
+          if(state.started||state.setupMode!=='selection'||!state.signup.loaded)return;
+          const name=state.signup.knownGuests[Number(button.dataset.id)],key=canonical(name);if(!key)return;
+          if(guestSelected(name))state.signup.guests=state.signup.guests.filter(g=>canonical(g.name)!==key);
+          else state.signup.guests.push({id:'known:'+key,name,included:true});
+          break;
+        }
+        case 'confirm-guest':{
+          if(state.started||state.setupMode!=='selection'||!state.signup.loaded)return;
+          const guest=state.signup.guests[Number(button.dataset.id)],name=String(guest?.name||'').trim(),key=canonical(name);
+          if(!guest||!key)throw Error('Bitte einen Gastnamen eingeben.');
+          if(state.signup.players.some(p=>canonical(p.name)===key))throw Error('Ein Ligaspieler steht als Gast in der Liste. Bitte über die Teilnehmerauswahl hinzufügen.');
+          if(state.signup.guests.some(g=>g!==guest&&g.included&&canonical(g.name)===key))throw Error('Dieser Gast ist bereits ausgewählt.');
+          const existing=state.signup.knownGuests.find(n=>canonical(n)===key);
+          if(!existing)state.signup.knownGuests=[...state.signup.knownGuests,name].sort((a,b)=>a.localeCompare(b,'de'));
+          guest.name=existing||name;guest.id='known:'+key;guest.included=true;
+          break;
         }
         case 'remove-guest':
           if(state.started||state.setupMode!=='selection')return;
@@ -1168,7 +1207,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       save();render();
       if(!state.started&&state.briefing?.open&&['confirm-name','open-briefing','next-briefing','previous-briefing'].includes(button.dataset.action))root.querySelector('.sf-briefing')?.scrollIntoView?.({block:'start'});
       if((button.dataset.action==='choose'||button.dataset.action==='confirm-throw-order'||button.dataset.action==='next-transition'&&!state.transition)&&state.started)root.scrollIntoView?.({block:'start'});
-      if(button.dataset.action==='toggle-player')root.querySelector('[data-action="toggle-player"][data-id="'+Number(button.dataset.id)+'"]')?.focus?.({preventScroll:true});
+      if(['toggle-player','toggle-known-guest'].includes(button.dataset.action))root.querySelector('[data-action="'+button.dataset.action+'"][data-id="'+Number(button.dataset.id)+'"]')?.focus?.({preventScroll:true});
     }catch(err){status=err.message;render();}
   });
   render();

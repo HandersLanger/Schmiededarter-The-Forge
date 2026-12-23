@@ -669,3 +669,72 @@ values.clear();root.dataset={};localStorage.setItem('forge-grand-score-2026-v1',
 assert.match(root.innerHTML,/Reload als verbraucht markieren/);action('used');assert.equal(stored().pending.used,true);assert.match(root.innerHTML,/Reload verbraucht/);
 assert.match(root.innerHTML,/data-action="correct-joker" hidden/);
 console.log('Opt-in cards: 29 selectable; Straight Out manual, Lucky Seven validated and scored, Reload usage persisted');
+
+// Known guests are real selectable cards, not just autocomplete suggestions.
+// Historical names don't count until selected; manual names become registered cards.
+values.clear();root.dataset={};
+const guestSource={roster:[...roster,'Sheriff'],knownGuests:['Bekannter Gast',' bekannter gast ','Toni','Noch ein Gast']};
+mountSeasonFinal(root,()=>admin,{load:async()=>guestSource});
+await new Promise(r=>setImmediate(r));
+assert.deepEqual(stored().signup.knownGuests,['Bekannter Gast','Noch ein Gast']);
+assert.equal(stored().signup.guests.length,0);
+assert.match(root.innerHTML,/data-action="toggle-known-guest" data-id="0" aria-pressed="false"/);
+assert.match(root.innerHTML,/Bekannter Gast<\/span><small class="sf-guest">Gast/);
+for(let i=0;i<11;i++)action('toggle-player',String(i));
+action('toggle-known-guest','0');
+assert.equal(selectedParticipants(stored().signup).length,12);
+assert.match(root.innerHTML,/data-action="toggle-known-guest" data-id="0" aria-pressed="true"/);
+action('toggle-known-guest','0');
+assert.equal(stored().signup.guests.length,0);
+action('toggle-known-guest','1');
+action('add-guest');
+input('[data-guest-name]',{guestName:'1'},'  Neuer Gast  ');
+action('confirm-guest','1');
+assert.ok(stored().signup.knownGuests.includes('Neuer Gast'));
+assert.equal(stored().signup.guests.find(g=>g.name==='Neuer Gast').id,'known:neuer gast');
+assert.equal(selectedParticipants(stored().signup).length,13);
+action('add-guest');input('[data-guest-name]',{guestName:'2'},'neuer gast');action('confirm-guest','2');
+assert.match(root.innerHTML,/bereits ausgewählt/);
+action('remove-guest','2');
+action('add-guest');input('[data-guest-name]',{guestName:'2'},'Toni');action('confirm-guest','2');
+assert.match(root.innerHTML,/Ligaspieler/);
+action('remove-guest','2');
+root.dataset={};mountSeasonFinal(root,()=>admin,{load:async()=>guestSource});await new Promise(r=>setImmediate(r));
+assert.equal(stored().signup.players.filter(p=>p.selected).length,11);
+assert.equal(stored().signup.guests.length,2);
+assert.ok(stored().signup.knownGuests.includes('Neuer Gast'));
+const newGuestIndex=stored().signup.knownGuests.indexOf('Neuer Gast');
+action('toggle-known-guest',String(newGuestIndex));
+assert.equal(selectedParticipants(stored().signup).length,12);
+action('toggle-known-guest',String(newGuestIndex));
+action('draw-teams');
+assert.equal(stored().setupMode,'drawn');
+assert.equal(stored().teams.flatMap(t=>t.members).length,13);
+assert.deepEqual(stored().guestNames.sort(),['Neuer Gast','Noch ein Gast']);
+assert.ok(stored().teams.flatMap(t=>t.members).includes('Neuer Gast'));
+console.log('Guest tiles: historical guests, no automatic attendance, new names, duplicates/aliases, persistence, counters and draw OK');
+
+// Matchday's guest catalog and actual card-click path use the historical player flags,
+// keep known guests unselected initially, and add selected guests to both arrays.
+const {readFileSync}=await import('node:fs');
+const {runInNewContext}=await import('node:vm');
+const indexHtml=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const canonicalSource=indexHtml.slice(indexHtml.indexOf('function forgeCanonical('),indexHtml.indexOf('function forgeStatYears('));
+const helpers=indexHtml.slice(indexHtml.indexOf('function forgeGuestChoices('),indexHtml.indexOf('function forgeGuestRegistration('));
+const sectionStart=indexHtml.indexOf("const grid=node('div','',p,'real-player-grid');");
+const sectionEnd=indexHtml.indexOf("btn('Gruppen einteilen'",sectionStart);
+const selectionSource=indexHtml.slice(sectionStart,sectionEnd);
+const match={names:['Sheriff'],guests:[]};
+const cards=[];
+const node=(tag,text,parent,cls)=>{const x={tag,text,children:[],setAttribute(key,value){this[key]=value}};parent?.children?.push(x);return x};
+const matchCtx={m:match,p:{children:[]},leagueBase:[{name:'Sheriff'}],bcHistory:[{groups:[{players:[{name:'Archivgast',guest:true},{name:'Toni',guest:true},{name:'Kein Gast',guest:false}]}]}],realMCDates:[{groups:[{players:[{name:' archivgast ',guest:true},{name:'Neuer Archivgast',guest:true}]}]}],node,btn:(label,fn,parent)=>{const x=node('button',label,parent);x.click=fn;cards.push(x);return x},realMCLoading:false,alert:()=>{}};
+runInNewContext(canonicalSource+helpers+selectionSource,matchCtx);
+assert.equal(cards.filter(c=>c.children.some(x=>x.text==='Archivgast')).length,1);
+assert.ok(cards.some(c=>c.children.some(x=>x.text==='Neuer Archivgast')));
+assert.equal(cards.filter(c=>c.children.some(x=>x.text==='Toni')).length,0);
+const archiveGuest=cards.find(c=>c.children.some(x=>x.text==='Archivgast'));
+assert.equal(archiveGuest['aria-pressed'],'false');
+archiveGuest.click();
+assert.deepEqual([...match.names],['Sheriff','Archivgast']);
+assert.deepEqual([...match.guests],['Archivgast']);
+console.log('Matchday: known historical guests shown once, alias excluded, selecting a guest includes the name and guest flag');
