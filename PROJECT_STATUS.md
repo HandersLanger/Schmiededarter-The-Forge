@@ -1,7 +1,7 @@
 # THE FORGE – Projektstatus
 Stand: 2026-12-23
 
-PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.3 (Saisonabschluss Vorschau-Fix), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
+PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.4 (Saisonabschluss Speicherfix), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
 
 ## Offen
 - Neues rundes App-Icon mit Metallblech und schwarzem Hintergrund auf installiertem Gerät prüfen; zuletzt wurde noch das alte Icon angezeigt.
@@ -27,3 +27,6 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 
 ## 1.3.0.3 – Recap-Freigabe
 - Falschen Konflikt bei unveränderten Daten beseitigt; bei tatsächlichen Ergebnisänderungen wird die Vorschau neu geladen und Bestätigung zurückgesetzt. Konkurrierende automatische Recap-Veröffentlichung behandelt. Lokale Tests erfolgreich; Live-Firestore nicht getestet.
+
+## 1.3.0.4 – Saisonabschluss Speicherfix
+- Tatsächlich gemeldeten Firestore-Fehler „Nested arrays are not supported“ im Recap-Award-Datenformat beseitigt. Automatische/manuelle Veröffentlichung und Monatsanzeige mit kompatibler Datenstruktur lokal geprüft; produktive Verbuchung noch nicht verifiziert.

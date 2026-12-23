@@ -23,3 +23,6 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 
 ## 1.3.0.3 – Recap-Freigabe
 - Vorschau liest Ligatabelle und Historie innerhalb derselben Lesetransaktion. Kanonischer Vergleich der sportlich relevanten Inhalte und der Monatsmarkierung erkennt tatsächliche Änderungen unabhängig von der Objektfeldreihenfolge. Parallele automatische Veröffentlichung erlaubt das Speichern des bestätigten Saisonstartdatums, ohne Ergebnisse zu überschreiben.
+
+## 1.3.0.4 – Firestore-Datenformat
+- `encodeRecapAward` speichert die Monatsauswertung mit `days: [{date, winners}]` anstelle nicht unterstützter verschachtelter Arrays. `decodeRecapAward` stellt das bestehende UI-Format wieder her. Beide Publikationspfade nutzen den Encoder. Tests simulieren Firestore-Array- und Undefined-Validierung.

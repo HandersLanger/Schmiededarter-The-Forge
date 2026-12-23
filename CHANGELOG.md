@@ -1,5 +1,9 @@
 # THE FORGE – Changelog
 
+## 2026-12-23 – 1.3.0.4 Firebase Saisonabschluss Speicherfix
+- Firestore-kompatibles Monatsauswertungsformat für beide Recap-Publikationspfade, vollständige Rückwandlung für das Pop-up.
+- Syntaxprüfung und Regressionstests inklusive simulierter Firebase-Speicherrestriktion bestanden.
+
 ## 2026-12-23 – 1.3.0.3 Saisonabschluss Vorschau-Fix
 - Sportdaten werden inhaltlich verglichen; Feldreihenfolge, JSON-Formatierung und sachfremde Änderungen blockieren die Freigabe nicht mehr.
 - Echte Änderungen erfordern erneute Prüfung; parallele Recap-Veröffentlichung kann bestätigten Saisonstart übernehmen.

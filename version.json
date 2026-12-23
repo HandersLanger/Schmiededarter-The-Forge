@@ -1,6 +1,16 @@
 {
-  "version": "1.3.0.3",
+  "version": "1.3.0.4",
   "history": [
+    {
+      "version": "1.3.0.4",
+      "date": "2026-12-23",
+      "title": "THE FORGE · Firebase Saisonabschluss Speicherfix",
+      "changes": [
+        "Monatsauswertung im Recap wird als Firestore-kompatible Liste von Spieltag-Objekten gespeichert statt als verschachtelte Arrays.",
+        "Automatischer und manueller Saisonabschluss nutzen dasselbe Speicherformat; die Monatsauswertung liest beide Formate.",
+        "Regressionstests prüfen die Firebase-Datenform, die Nachholung und einmalige Bonusvergabe."
+      ]
+    },
     {
       "version": "1.3.0.3",
       "date": "2026-12-23",

@@ -23,6 +23,19 @@ export function recapReviewFingerprint(rows,payload){
  const history=(payload?.history||[]).map(e=>({date:e.date,status:e.date==='2026-12-29'&&e.status==='scheduled'?'seasonClosing':e.status,mode:e.mode,groups:e.groups,manualMonthWinner:e.manualMonthWinner})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return JSON.stringify(recapCanonical({rows:recapRows(rows),history,confirmedGuestNames:[...new Set(payload?.confirmedGuestNames||[])].sort(),decemberWinner:payload?.decemberClosure?.winner||null}));
 }
+// A Firestore array may contain maps, but not another array directly.
+// Keep the award's UI tuple format separate from its persisted representation.
+export function encodeRecapAward(award){
+ const decoded=decodeRecapAward(award);
+ if(!decoded)return null;
+ return {label:decoded.label,winners:decoded.winners,wins:decoded.wins,rate:decoded.rate,points:decoded.points,decider:decoded.decider,days:decoded.days.map(([date,winners])=>({date,winners}))};
+}
+export function decodeRecapAward(award){
+ if(!award||typeof award!=='object')return null;
+ const names=values=>Array.isArray(values)?values.filter(n=>typeof n==='string'):[];
+ const days=Array.isArray(award.days)?award.days.map(day=>Array.isArray(day)?[day[0],names(day[1])]:[day?.date,names(day?.winners)]).filter(([date])=>typeof date==='string'):[];
+ return {label:typeof award.label==='string'?award.label:'Dezember 2026',winners:names(award.winners),wins:typeof award.wins==='number'&&Number.isFinite(award.wins)?award.wins:typeof award.wins==='string'?award.wins:'—',rate:typeof award.rate==='string'?award.rate:'—',points:typeof award.points==='string'?award.points:'—',decider:names(award.decider),days};
+}
 export function recapModel(rows,ownName){
  const ranked=recapRows(rows),champions=ranked.filter(r=>r.originalRank===1);
  const leaders=key=>{const sorted=ranked.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]||a.name.localeCompare(b.name,'de'));return sorted.map((r,i)=>({...r,rank:1+sorted.filter(x=>x[key]>r[key]).length,value:r[key]})).filter(r=>r.rank<=3)};

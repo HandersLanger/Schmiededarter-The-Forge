@@ -1,5 +1,5 @@
 /* Season 2026: closing tournament is not a league matchday. */
-import {berlinDay,recapRows,recapCloseIssue,recapSame} from './season-recap.js?v=1.3.0.3';
+import {berlinDay,recapRows,recapCloseIssue,recapSame,encodeRecapAward} from './season-recap.js?v=1.3.0.4';
 
 export const DECEMBER='2026-12', FINAL_DAY='2026-12-22', TOURNAMENT='2026-12-29';
 export const isPlayed=e=>['played','completed'].includes(e?.status);
@@ -75,5 +75,5 @@ export function planSeasonRecap(data,payload,award,today=berlinDay(),now=new Dat
  const nextDate=recap?.nextMatchDate||null;
  const issue=recapCloseIssue({...data,seasonRecap:null},normalizeLeagueHistory(payload.history),nextDate,today,{allowUnknownNextDate:true});
  if(issue)return {issue};
- return {recap:{...recap,closed:true,closedAt:recap?.closedAt||now,nextMatchDate:nextDate,rows:recapRows(data.rows),decemberAward:award},issue:''};
+ return {recap:{...recap,closed:true,closedAt:recap?.closedAt||now,nextMatchDate:nextDate,rows:recapRows(data.rows),decemberAward:encodeRecapAward(award)},issue:''};
 }
