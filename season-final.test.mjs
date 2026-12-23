@@ -738,3 +738,71 @@ archiveGuest.click();
 assert.deepEqual([...match.names],['Sheriff','Archivgast']);
 assert.deepEqual([...match.guests],['Archivgast']);
 console.log('Matchday: known historical guests shown once, alias excluded, selecting a guest includes the name and guest flag');
+
+// The final supports every feasible size for six pairs/triples, including guests.
+const expanded=Array.from({length:19},(_,i)=>({name:'Teilnehmer '+(i+1),guest:i>=15}));
+for(let n=12;n<=18;n++){
+ const participants=expanded.slice(0,n);
+ const selected=rosterSelection({roster:participants.filter(p=>!p.guest).map(p=>p.name)});
+ selected.players.forEach(p=>p.selected=true);
+ selected.guests=participants.filter(p=>p.guest).map(p=>({id:'manual:'+p.name,name:p.name,included:true}));
+ assert.equal(selectedParticipants(selected).length,n);
+ for(let i=0;i<100;i++){
+  const teams=drawTeams(selectedParticipants(selected));
+  assert.equal(teams.length,6);validateTeams(teams);
+  assert.equal(teams.filter(t=>t.members.length===3).length,n-12);
+  assert.equal(teams.filter(t=>t.members.length===2).length,18-n);
+  assert.deepEqual(teams.flatMap(t=>t.members).sort(),participants.map(p=>p.name).sort());
+ }
+}
+for(const n of [11,19]){
+ const participants=expanded.slice(0,n);
+ const selected=rosterSelection({roster:participants.map(p=>p.name)});
+ selected.players.forEach(p=>p.selected=true);
+ assert.throws(()=>selectedParticipants(selected),/12–18/);
+ assert.throws(()=>drawTeams(participants),/12–18/);
+}
+const invalidTeamSizes=drawTeams(expanded.slice(0,16));
+const donor=invalidTeamSizes.find(t=>t.members.length===3);
+const receiver=invalidTeamSizes.find(t=>t!==donor&&t.members.length===3);
+receiver.members.push(donor.members.pop());
+assert.throws(()=>validateTeams(invalidTeamSizes),/2–3 Personen/);
+assert.throws(()=>validateTeams(drawTeams(expanded.slice(0,18)).slice(0,5)),/Sechs feste Teams/);
+
+// Controller: 15 league players + 3 guests can proceed, 19 is blocked.
+// Verify the dynamic distribution text and the full 18-player draw and start.
+values.clear();root.dataset={};
+const capacitySource={roster:expanded.slice(0,15).map(p=>p.name),knownGuests:expanded.slice(15).map(p=>p.name)};
+mountSeasonFinal(root,()=>admin,{load:async()=>capacitySource});
+await new Promise(r=>setImmediate(r));
+for(let i=0;i<11;i++)action('toggle-player',String(i));
+assert.match(root.innerHTML,/data-action="draw-teams" disabled/);
+for(let i=11;i<15;i++)action('toggle-player',String(i));
+assert.match(root.innerHTML,/3 Zweierteams \+ 3 Dreierteams/);
+for(let i=0;i<3;i++)action('toggle-known-guest',String(i));
+assert.match(root.innerHTML,/6 Dreierteams/);
+assert.doesNotMatch(root.innerHTML,/data-action="draw-teams" disabled/);
+action('toggle-known-guest','3');
+assert.match(root.innerHTML,/data-action="draw-teams" disabled/);
+action('draw-teams');
+assert.equal(stored().setupMode,'selection');
+action('toggle-known-guest','3');
+action('draw-teams');
+assert.equal(stored().setupMode,'drawn');
+assert.equal(stored().guestNames.length,3);
+assert.ok(stored().teams.every(t=>t.members.length===3));
+action('open-naming');
+for(let i=0;i<6;i++){input('[data-name-draft]',{},'Team Name '+(i+1));action('confirm-name')}
+action('next-briefing');action('start');
+assert.equal(stored().started,true);
+assert.equal(stored().teams.flatMap(t=>t.members).length,18);
+
+// Also exercise the manual team form and the exact start validation at 18.
+values.clear();root.dataset={};mountSeasonFinal(root,()=>admin);
+action('manual');
+for(let i=0;i<6;i++)for(let j=0;j<3;j++)input('[data-member]',{member:i+':'+j},'M '+i+' '+j);
+assert.match(root.innerHTML,/12–18 Spieler/);
+action('open-briefing');action('next-briefing');action('start');
+assert.equal(stored().started,true);
+assert.equal(stored().teams.flatMap(t=>t.members).length,18);
+console.log('Capacity: 700 randomized draws for 12–18; boundary checks, 2–3 per team, mixed roster + guests, 19 blocked, 18-player draw and manual start OK');

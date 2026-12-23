@@ -1,6 +1,16 @@
 {
-  "version": "1.3.0.5",
+  "version": "1.3.0.6",
   "history": [
+    {
+      "version": "1.3.0.6",
+      "date": "2026-12-23",
+      "title": "THE FORGE · Bis zu 18 Turnierteilnehmer",
+      "changes": [
+        "Das Abschlussturnier erlaubt jetzt 12 bis 18 Teilnehmer einschließlich Gästen.",
+        "Sechs ausgewogene Zweier- und Dreierteams; die Teilnehmerauswahl zeigt die passende Aufteilung dynamisch an.",
+        "Auch manuelle Teams und Turnierstart unterstützen 18 Spieler. Spielregeln, bestehende Turnierstände und Ligadaten unverändert."
+      ]
+    },
     {
       "version": "1.3.0.5",
       "date": "2026-12-23",
