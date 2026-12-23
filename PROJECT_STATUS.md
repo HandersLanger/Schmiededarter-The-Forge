@@ -1,7 +1,7 @@
 # THE FORGE – Projektstatus
 Stand: 2026-12-23
 
-PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.1 (Monats- & Saisonabschluss), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
+PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.2 (Eigenständiger Monatsabschluss), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
 
 ## Offen
 - Neues rundes App-Icon mit Metallblech und schwarzem Hintergrund auf installiertem Gerät prüfen; zuletzt wurde noch das alte Icon angezeigt.
@@ -20,3 +20,7 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 - Der reguläre Ligabetrieb endet am 22.12.; der 29.12. ist ausschließlich Turnier. Admin-Anmeldung prüft die bereits gespeicherten Ligaergebnisse und vergibt den Dezemberbonus höchstens einmal. Bei offener Entscheidung oder inkonsistenten Bestandsdaten bleibt der Abschluss offen und meldet den Grund.
 - Nach erfolgreicher Prüfung wird der Recap automatisch veröffentlicht, sofern er nicht bewusst zurückgenommen wurde. Der Folgetermin kann später gesetzt werden.
 - Syntaxprüfung und lokale Modul-/Integrationssimulationen erfolgreich. Keine Produktions-Firestore-Schreibvorgänge im Test, Geräteprüfung offen.
+
+## 1.3.0.2 – Eigenständiger Monatsabschluss
+- Monatsbonus auch ohne Saisonfreigabe. Automatische Ehrung im echten Dashboard, einmal nach Bestätigung pro Spieler und Gerät.
+- Importzählung bis 08.12. geprüft (9 frühere Monatssiege) und als sichere Referenz berücksichtigt. Monatsstatus in Champion Control. Lokale Tests inklusive verweigerter Recap-Transaktion erfolgreich; Produktionsverbuchung noch offen.

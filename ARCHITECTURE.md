@@ -16,3 +16,7 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 ## Ergänzung 2026-12-23
 - `league-close.js`: isolierte Abschlussprüfung für Dezember 2026; transaktionale Nachholung auf Admin-Anmeldung, bei offiziellem Spieltagsabschluss und im Saisonabschluss-Menü. Marker `decemberClosure` im vorhandenen Historien-Payload; keine zusätzliche Sammlung. Historische Monatszählung wird vor der Bonusvergabe geprüft, bei Abweichung keine automatische Buchung. Die automatische Veröffentlichung respektiert eine explizite Rücknahme.
 - `league-close.test.mjs`: Regressionstests für Kalendergrenze, 29.12., Nachholung, doppelte Bonusvergabe, Decider, widersprüchliche Bestandsdaten und Wiederöffnung. Bei fehlendem Folgetermin zeigt der Recap „Termin folgt“.
+
+## 1.3.0.2 – Unabhängige Monatswertung
+- Monatsabschluss und Saison-Recap laufen in separaten Transaktionen; Historienmarker und +5 werden atomar und zuerst gesichert. Ein Fehler im Recap kann den Monatsabschluss nicht mehr zurückrollen.
+- Popup wird vom gespeicherten Historienmarker unabhängig vom Recap angesteuert, mit Wiederholung beim Dashboard-Wechsel und nach dem Intro, solange nicht bestätigt.

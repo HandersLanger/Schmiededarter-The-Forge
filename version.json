@@ -1,6 +1,17 @@
 {
-  "version": "1.3.0.1",
+  "version": "1.3.0.2",
   "history": [
+    {
+      "version": "1.3.0.2",
+      "date": "2026-12-23",
+      "title": "THE FORGE · Eigenständiger Monatsabschluss",
+      "changes": [
+        "Monatsbonus und offizieller Historienmarker werden unabhängig vom Saisonabschluss in einer eigenen Transaktion gespeichert.",
+        "Monatssieger-Popup öffnet sich automatisch im normalen Spieler-Dashboard und im Recap, einmal pro Spieler/Gerät nach Bestätigung.",
+        "Verifizierte Import-Monatszählung als sichere Alternative zu historischen Berechnungen.",
+        "Monatsabschluss-Status und erneute Prüfung im Champion Control der Ligaverwaltung."
+      ]
+    },
     {
       "version": "1.3.0.1",
       "date": "2026-12-23",

@@ -1,5 +1,10 @@
 # THE FORGE – Changelog
 
+## 2026-12-23 – 1.3.0.2 Eigenständiger Monatsabschluss
+- Dezemberbonus und Monatsmarker unabhängig vom Saisonabschluss; getrennte Transaktionen.
+- Automatisches Monatsfenster im Spieler-Dashboard, Bestätigung pro Profil/Gerät, erneutes Aufrufen über Monatskachel.
+- Status und Retry im Champion Control. Tests mit blockierter Recap-Veröffentlichung bestanden.
+
 ## 2026-12-23 – 1.3.0.1 Monats- & Saisonabschluss
 - Dezemberabschluss nach dem 22.12., Nachholung beim Admin-Start, Abgleich und transaktionaler Schutz vor doppelter Bonusvergabe; Abschlussturnier ohne Ligawertung.
 - Automatischer Recap nach erfolgreicher Monatswertung, Folgetermin nachtragbar. Monatsanzeige und Ehrung aktualisiert, Design beibehalten.
