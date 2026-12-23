@@ -49,13 +49,14 @@ const start=html.indexOf('// SEASON RECAP: league season 2026'),end=html.indexOf
 const section=html.slice(start,end);
 const ids=new Map(),el=id=>{if(!ids.has(id))ids.set(id,fakeDoc.createElement('div'));return ids.get(id)};
 el('seasonRecapAdmin').hidden=true;
-const dataMap=new Map([['seasons/2026',{rows:structuredClone(rows)}],['seasons/2026/history/import-2026-12-08',{payloadJson:JSON.stringify({history})}]]);
+const verifiedPayload={history,decemberClosure:{winner:'Sheriff',closedAt:'2026-12-22T19:00:00Z'}};
+const dataMap=new Map([['seasons/2026',{rows:structuredClone(rows)}],['seasons/2026/history/import-2026-12-08',{payloadJson:JSON.stringify(verifiedPayload)}]]);
 const snapshots=key=>({exists:()=>dataMap.has(key),data:()=>structuredClone(dataMap.get(key))});
 let updates=0,confirmAnswer=false,archiveAction='';
 const ctx={auth:{currentUser:{uid:'admin'}},adminUid:'admin',recapYear,recapRows,recapCloseIssue:(data,h,date)=>recapCloseIssue(data,h,date,'2026-12-22'),recapVisible:opts=>recapVisible({...opts,today:'2026-12-22'}),renderSeasonRecap,recapDoc:null,recapCurrentData:{},recapCurrentYear:'',recapWatch:null,recapAdminData:null,recapAdminHistory:null,recapAdminPayload:null,recapAdminRequest:0,recapAdminBusy:false,season:'2026',activeSeason:()=> '2026',el,document:fakeDoc,console,db:{},doc:(_, ...parts)=>parts.join('/'),
  getDocFromServer:async key=>snapshots(key),runTransaction:async(_,fn)=>{const writes=[];await fn({get:async key=>snapshots(key),update:(key,data)=>writes.push([key,data])});for(const [key,data] of writes){dataMap.set(key,{...dataMap.get(key),...structuredClone(data)});updates++}},
  onAuthStateChanged:()=>{},onSnapshot:()=>()=>{},setInterval:()=>{},realPlayerDashboard:()=>{},accountName:()=> 'Hansi',forgeCanonical:n=>String(n).toLowerCase(),forgeLeagueLabel:(node,name)=>node.textContent=name,
- forgeAdminSection:id=>{el(id).hidden=false},dashboardMonthAward:()=>({winners:['Sheriff'],decider:[]}),confirm:()=>confirmAnswer,archiveYear:()=>{archiveAction='table'},showArchiveDays:()=>{archiveAction='days'}};
+ normalizeLeagueHistory:h=>h,decemberSyncIssue:'',berlinDay:()=> '2026-12-22',syncDecemberClosure:async()=>{},showDecemberAward:()=>{},forgeAdminSection:id=>{el(id).hidden=false},dashboardMonthAward:()=>({winners:['Sheriff'],decider:[]}),confirm:()=>confirmAnswer,archiveYear:()=>{archiveAction='table'},showArchiveDays:()=>{archiveAction='days'}};
 el('navArchive').click=()=>{};
 const api=new Function('ctx','with(ctx){'+section+'\nreturn {recapPaint,srAdminLoad,srAdminPaint};}')(ctx);
 el('seasonRecapAdmin').hidden=false;
@@ -67,7 +68,7 @@ await el('srPublish').onclick();assert.equal(updates,0);
 confirmAnswer=true;
 await el('srPublish').onclick();
 assert.equal(updates,1);const published=dataMap.get('seasons/2026');assert.equal(published.seasonRecap.closed,true);assert.deepEqual(published.rows,originalRows);assert.deepEqual(published.seasonRecap.rows,recapRows(rows));
-assert.equal(dataMap.get('seasons/2026/history/import-2026-12-08').payloadJson,JSON.stringify({history}));
+assert.equal(dataMap.get('seasons/2026/history/import-2026-12-08').payloadJson,JSON.stringify(verifiedPayload));
 ctx.auth.currentUser={uid:'player'};ctx.recapCurrentYear='2026';ctx.recapCurrentData=published;assert.equal(api.recapPaint(),true);assert.equal(el('seasonRecap').hidden,false);assert.equal(el('dashboardView').classList.contains('forge-recap-active'),true);
 ctx.auth.currentUser={uid:'admin'};await el('srReopen').onclick();assert.equal(updates,2);assert.equal(dataMap.get('seasons/2026').seasonRecap.closed,false);assert.deepEqual(dataMap.get('seasons/2026').rows,originalRows);
 ctx.auth.currentUser={uid:'player'};ctx.recapCurrentData=dataMap.get('seasons/2026');assert.equal(api.recapPaint(),false);assert.equal(el('seasonRecap').hidden,true);

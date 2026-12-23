@@ -1,7 +1,7 @@
 # THE FORGE – Projektstatus
-Stand: 2026-12-22
+Stand: 2026-12-23
 
-PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.0 (Season Recap & Joker-Freigabe), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
+PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.1 (Monats- & Saisonabschluss), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
 
 ## Offen
 - Neues rundes App-Icon mit Metallblech und schwarzem Hintergrund auf installiertem Gerät prüfen; zuletzt wurde noch das alte Icon angezeigt.
@@ -15,3 +15,8 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 - Neue Admin-Kachel Saisonabschluss Liga; erst nach Ergebnisprüfung und Eingabe des ersten Spieltags 2027 wird die Recap-Ansicht aktiviert. Kein Saisonabschluss durch Deployment.
 - Der Abschluss schreibt nur das Feld seasonRecap im bestehenden Saisondokument, nicht die eigentliche Ligatabelle oder Historie. Veröffentlichung kann zurückgenommen werden.
 - Isolierte Funktionstests für Freigabe, Rücknahme, Anzeige, Countdown und alle Joker erfolgreich. Produktions-Firestore-Berechtigungen für den neuen Abschluss-Schreibvorgang und Handy-Darstellung noch nicht live verifiziert.
+
+## Automatischer Abschluss 2026 (1.3.0.1)
+- Der reguläre Ligabetrieb endet am 22.12.; der 29.12. ist ausschließlich Turnier. Admin-Anmeldung prüft die bereits gespeicherten Ligaergebnisse und vergibt den Dezemberbonus höchstens einmal. Bei offener Entscheidung oder inkonsistenten Bestandsdaten bleibt der Abschluss offen und meldet den Grund.
+- Nach erfolgreicher Prüfung wird der Recap automatisch veröffentlicht, sofern er nicht bewusst zurückgenommen wurde. Der Folgetermin kann später gesetzt werden.
+- Syntaxprüfung und lokale Modul-/Integrationssimulationen erfolgreich. Keine Produktions-Firestore-Schreibvorgänge im Test, Geräteprüfung offen.

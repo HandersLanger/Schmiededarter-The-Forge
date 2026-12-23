@@ -12,3 +12,7 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 - `season-recap.js`: isolierte Datenvalidierung, Saisonabschluss-Modell, Countdown und DOM-Ausgabe. `index.html` integriert die Liga-Admin-Vorschau und den offiziellen Abschluss als Transaktion auf `seasons/2026.seasonRecap` mit finalem Tabellen-Snapshot; keine neue Sammlung, keine automatische Veröffentlichung.
 - `season-recap.test.mjs`: Modell-/DOM-Tests sowie simulierte Admin- und Spieler-Integration ohne echte Firestore-Schreibvorgänge.
 - `season-final.js` und `season-final.test.mjs`: separater Turnierbereich The Grand Score, inklusive frei wählbarem Jokerpool.
+
+## Ergänzung 2026-12-23
+- `league-close.js`: isolierte Abschlussprüfung für Dezember 2026; transaktionale Nachholung auf Admin-Anmeldung, bei offiziellem Spieltagsabschluss und im Saisonabschluss-Menü. Marker `decemberClosure` im vorhandenen Historien-Payload; keine zusätzliche Sammlung. Historische Monatszählung wird vor der Bonusvergabe geprüft, bei Abweichung keine automatische Buchung. Die automatische Veröffentlichung respektiert eine explizite Rücknahme.
+- `league-close.test.mjs`: Regressionstests für Kalendergrenze, 29.12., Nachholung, doppelte Bonusvergabe, Decider, widersprüchliche Bestandsdaten und Wiederöffnung. Bei fehlendem Folgetermin zeigt der Recap „Termin folgt“.

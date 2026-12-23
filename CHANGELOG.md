@@ -1,5 +1,10 @@
 # THE FORGE – Changelog
 
+## 2026-12-23 – 1.3.0.1 Monats- & Saisonabschluss
+- Dezemberabschluss nach dem 22.12., Nachholung beim Admin-Start, Abgleich und transaktionaler Schutz vor doppelter Bonusvergabe; Abschlussturnier ohne Ligawertung.
+- Automatischer Recap nach erfolgreicher Monatswertung, Folgetermin nachtragbar. Monatsanzeige und Ehrung aktualisiert, Design beibehalten.
+- Lokale Syntax- und Regressionstests erfolgreich; Live-Firestore und installiertes Gerät noch nicht verifiziert.
+
 ## 2026-12-22 – 1.3.0.0 Season Recap & Joker-Freigabe
 - Separates Liga-Saisonabschluss-Dashboard, Admin-Vorschau und explizite, widerrufbare Veröffentlichung eines Abschlusstabellen-Snapshots.
 - Drei weitere Joker optional freigegeben; alle 29 Karten sind einzeln aktivierbar, 26 standardmäßig aktiv.

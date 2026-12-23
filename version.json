@@ -1,6 +1,17 @@
 {
-  "version": "1.3.0.0",
+  "version": "1.3.0.1",
   "history": [
+    {
+      "version": "1.3.0.1",
+      "date": "2026-12-23",
+      "title": "THE FORGE · Monats- & Saisonabschluss 2026",
+      "changes": [
+        "22.12. ist letzter regulärer Ligaspieltag; 29.12. ausschließlich Abschlussturnier.",
+        "Dezember-Monatssieg wird beim offiziellen Abschluss oder beim nächsten Admin-Start transaktional geprüft und einmalig verbucht; offene Decider oder widersprüchliche historische Titel verhindern ungesicherte Vergabe.",
+        "Season Recap aktiviert sich nach erfolgreicher Monatswertung automatisch. Der erste Spieltag 2027 kann nachgetragen werden.",
+        "Monatssieger-Ehrung beim ersten Spielerstart, Monatsarchiv und Road to Monatssieg berücksichtigen sportlichen Monatsabschluss."
+      ]
+    },
     {
       "version": "1.3.0.0",
       "date": "2026-12-22",

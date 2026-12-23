@@ -16,7 +16,7 @@ export function recapModel(rows,ownName){
  const leaders=key=>{const sorted=ranked.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]||a.name.localeCompare(b.name,'de'));return sorted.map((r,i)=>({...r,rank:1+sorted.filter(x=>x[key]>r[key]).length,value:r[key]})).filter(r=>r.rank<=3)};
  return {ranked,champions,podium:ranked.filter(r=>r.originalRank<=3),own:ranked.find(r=>canon(r.name)===canon(ownName)),daily:leaders('dayWins'),monthly:leaders('monthWins')};
 }
-export function recapCloseIssue(data,history,nextDate,today=berlinDay()){
+export function recapCloseIssue(data,history,nextDate,today=berlinDay(),{allowUnknownNextDate=false}={}){
  if(!data||data.liveMatch?.status==='live')return 'Zuerst den laufenden Spieltag abschließen.';
  if(data.seasonRecap?.closed)return 'Diese Saison ist bereits veröffentlicht.';
  const rows=recapRows(data.rows);
@@ -25,7 +25,7 @@ export function recapCloseIssue(data,history,nextDate,today=berlinDay()){
  const scheduled=history.filter(e=>e.status==='scheduled');
  if(scheduled.length)return 'Noch nicht abgeschlossene Spieltage: '+scheduled.map(e=>e.date).join(', ');
  if(history.some(e=>['played','completed'].includes(e.status)&&(!Array.isArray(e.groups)||!e.groups.length||e.groups.some(g=>!g.winner))))return 'Mindestens ein Tagessieger ist noch offen.';
- if(!validDate(nextDate)||!nextDate.startsWith('2027-')||nextDate<=today)return 'Bitte den ersten Spieltag 2027 (zukünftiges Datum) festlegen.';
+ if(!(allowUnknownNextDate&&!nextDate)&&(!validDate(nextDate)||!nextDate.startsWith('2027-')||nextDate<=today))return 'Bitte den ersten Spieltag 2027 (zukünftiges Datum) festlegen.';
  return '';
 }
 export function recapVisible({recap,selectedYear,activeYear,currentData,today=berlinDay()}){
@@ -86,6 +86,7 @@ export function renderSeasonRecap(root,{rows,ownName,nextMatchDate,closedAt,prev
   if(!players.length)node('p','sr-muted','Noch keine Sieger erfasst.',box);
  }
  const next=node('section','sr-panel sr-next');next.id=preview?'srPreviewMatch':'srNextMatch';heading(next,'calendar','SAISON 2027');
+ if(today<='2026-12-29')node('p','sr-muted','29.12.2026 · Abschlussturnier (keine Ligawertung)',next);
  const days=daysUntil(nextMatchDate,today);node('b','sr-countdown',days===null?'Termin folgt':days===0?'HEUTE':String(days),next);
  if(days!==null&&days>0)node('small','',days===1?'Tag bis zum Saisonstart':'Tage bis zum Saisonstart',next);
  node('p','',days===null?'Erster Spieltag noch nicht festgelegt':'Erster Spieltag: '+formatDate(nextMatchDate),next);
