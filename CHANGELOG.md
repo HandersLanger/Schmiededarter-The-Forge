@@ -1,5 +1,10 @@
 # THE FORGE – Changelog
 
+## 2026-12-23 – 1.3.0.3 Saisonabschluss Vorschau-Fix
+- Sportdaten werden inhaltlich verglichen; Feldreihenfolge, JSON-Formatierung und sachfremde Änderungen blockieren die Freigabe nicht mehr.
+- Echte Änderungen erfordern erneute Prüfung; parallele Recap-Veröffentlichung kann bestätigten Saisonstart übernehmen.
+- Lokale Syntax- und Regressionstests bestanden.
+
 ## 2026-12-23 – 1.3.0.2 Eigenständiger Monatsabschluss
 - Dezemberbonus und Monatsmarker unabhängig vom Saisonabschluss; getrennte Transaktionen.
 - Automatisches Monatsfenster im Spieler-Dashboard, Bestätigung pro Profil/Gerät, erneutes Aufrufen über Monatskachel.

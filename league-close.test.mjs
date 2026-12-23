@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {recapSame} from './season-recap.js';
 import {leagueMonthClosed,planDecemberClosure,planSeasonRecap,normalizeLeagueHistory,isLeagueDay} from './league-close.js';
 const html=readFileSync('index.html','utf8');
 const award=new Function('isLeagueDay',html.slice(html.indexOf('function dashboardMonthAward('),html.indexOf('function dashboardLatestAward('))+';return dashboardMonthAward')(isLeagueDay);
@@ -48,7 +49,7 @@ const source=html.slice(html.indexOf('let decemberSync=null'),html.indexOf('onAu
 const ref='seasons/2026',href='seasons/2026/history/import-2026-12-08';
 const docs=new Map([[ref,{rows:structuredClone(rows)}],[href,{payloadJson:JSON.stringify(payload)}]]);
 let attempts=0,commits=0;
-const ctx={auth:{currentUser:{uid:'admin'}},adminUid:'admin',berlinDay:()=> '2026-12-23',FINAL_DAY:'2026-12-22',DECEMBER:'2026-12',db:{},doc:(_, ...parts)=>parts.join('/'),dashboardMonthAward:award,forgeRankRows:rank,planDecemberClosure:(d,p,a,r)=>planDecemberClosure(d,p,a,r,'2026-12-23',now),planSeasonRecap:(d,p,a)=>planSeasonRecap(d,p,a,'2026-12-23',now),isLeagueDay,console:{warn(){}},runTransaction:async(_,fn)=>{attempts++;const writes=[];const result=await fn({get:async k=>({exists:()=>docs.has(k),data:()=>structuredClone(docs.get(k))}),update:(k,v)=>writes.push([k,v])});if(writes.some(([,v])=>v.seasonRecap))throw Error('recap denied');for(const [k,v] of writes){docs.set(k,{...docs.get(k),...v});commits++;}return result}};
+const ctx={auth:{currentUser:{uid:'admin'}},adminUid:'admin',berlinDay:()=> '2026-12-23',FINAL_DAY:'2026-12-22',DECEMBER:'2026-12',db:{},doc:(_, ...parts)=>parts.join('/'),dashboardMonthAward:award,forgeRankRows:rank,planDecemberClosure:(d,p,a,r)=>planDecemberClosure(d,p,a,r,'2026-12-23',now),planSeasonRecap:(d,p,a)=>planSeasonRecap(d,p,a,'2026-12-23',now),isLeagueDay,recapSame,console:{warn(){}},runTransaction:async(_,fn)=>{attempts++;const writes=[];const result=await fn({get:async k=>({exists:()=>docs.has(k),data:()=>structuredClone(docs.get(k))}),update:(k,v)=>writes.push([k,v])});if(writes.some(([,v])=>v.seasonRecap))throw Error('recap denied');for(const [k,v] of writes){docs.set(k,{...docs.get(k),...v});commits++;}return result}};
 const sync=new Function('ctx','with(ctx){'+source+';return syncDecemberClosure}')(ctx);
 assert.equal((await sync()).status,'closed');assert.equal(commits,2);assert.equal(attempts,2);assert.equal(docs.get(ref).rows.find(r=>r.name==='B').originalPoints,19);assert.equal(JSON.parse(docs.get(href).payloadJson).decemberClosure.winner,'B');assert.equal(docs.get(ref).seasonRecap,undefined);
 assert.equal((await sync()).awarded,false);assert.equal(commits,2);

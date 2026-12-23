@@ -20,3 +20,6 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 ## 1.3.0.2 – Unabhängige Monatswertung
 - Monatsabschluss und Saison-Recap laufen in separaten Transaktionen; Historienmarker und +5 werden atomar und zuerst gesichert. Ein Fehler im Recap kann den Monatsabschluss nicht mehr zurückrollen.
 - Popup wird vom gespeicherten Historienmarker unabhängig vom Recap angesteuert, mit Wiederholung beim Dashboard-Wechsel und nach dem Intro, solange nicht bestätigt.
+
+## 1.3.0.3 – Recap-Freigabe
+- Vorschau liest Ligatabelle und Historie innerhalb derselben Lesetransaktion. Kanonischer Vergleich der sportlich relevanten Inhalte und der Monatsmarkierung erkennt tatsächliche Änderungen unabhängig von der Objektfeldreihenfolge. Parallele automatische Veröffentlichung erlaubt das Speichern des bestätigten Saisonstartdatums, ohne Ergebnisse zu überschreiben.

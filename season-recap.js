@@ -11,6 +11,18 @@ export function recapRows(rows){
   .filter(r=>r.name&&Number.isInteger(r.originalRank)&&r.originalRank>0&&['games','wins','dayWins','monthWins','originalPoints'].every(k=>Number.isFinite(r[k])&&r[k]>=0)&&r.wins<=r.games)
   .sort((a,b)=>a.originalRank-b.originalRank||a.name.localeCompare(b.name,'de'));
 }
+// Firestore maps have no guaranteed property enumeration order. Compare
+// normalized reviewed league data, not the serialization of raw documents.
+export function recapCanonical(value){
+ if(Array.isArray(value))return value.map(recapCanonical);
+ if(value!==null&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,recapCanonical(value[key])]));
+ return value;
+}
+export function recapSame(a,b){return JSON.stringify(recapCanonical(a))===JSON.stringify(recapCanonical(b));}
+export function recapReviewFingerprint(rows,payload){
+ const history=(payload?.history||[]).map(e=>({date:e.date,status:e.date==='2026-12-29'&&e.status==='scheduled'?'seasonClosing':e.status,mode:e.mode,groups:e.groups,manualMonthWinner:e.manualMonthWinner})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ return JSON.stringify(recapCanonical({rows:recapRows(rows),history,confirmedGuestNames:[...new Set(payload?.confirmedGuestNames||[])].sort(),decemberWinner:payload?.decemberClosure?.winner||null}));
+}
 export function recapModel(rows,ownName){
  const ranked=recapRows(rows),champions=ranked.filter(r=>r.originalRank===1);
  const leaders=key=>{const sorted=ranked.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]||a.name.localeCompare(b.name,'de'));return sorted.map((r,i)=>({...r,rank:1+sorted.filter(x=>x[key]>r[key]).length,value:r[key]})).filter(r=>r.rank<=3)};
