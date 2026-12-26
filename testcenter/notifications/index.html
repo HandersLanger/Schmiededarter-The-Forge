@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#161413"><title>THE FORGE | Benachrichtigungen</title>
+<link rel="icon" href="../../forge-app-icon.png"><link rel="stylesheet" href="./notifications.css"></head>
+<body><main>
+<header class="top"><a href="../../testcenter.html">← Testcenter</a><span id="unreadBadge" class="count" aria-label="Ungelesene Nachrichten">0</span></header>
+<div class="hero"><span>SCHMIEDEDARTER · MEIN BEREICH</span><h1>Benachrichtigungen</h1><p>Vorschau der persönlichen Benachrichtigungszentrale</p></div>
+<div class="testnotice"><strong>Testbetrieb</strong> · Keine echten Pushs, keine Änderungen an der Liga. Einstellungen und Beispielnachrichten bleiben lokal auf diesem Gerät.</div>
+<p id="accountStatus" role="status" class="muted">Anmeldung wird geprüft …</p>
+<section class="panel inbox" aria-labelledby="inboxTitle">
+<div class="row"><h2 id="inboxTitle">Dein Postfach</h2><button class="link-button" id="readAll" type="button">Alle gelesen</button></div>
+<div class="tabs" role="group" aria-label="Nachrichten filtern"><button id="all" type="button" aria-pressed="true">Alle</button><button id="unread" type="button" aria-pressed="false">Ungelesen</button></div>
+<div id="messages" aria-live="polite"></div>
+</section>
+<section class="panel" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Deine Einstellungen</h2>
+<div class="setting"><div><strong>Push-Benachrichtigungen</strong><small>Hinweise auch bei geschlossener App erhalten.</small></div><label class="switch"><input id="master" type="checkbox" aria-label="Push-Benachrichtigungen aktiv"><span></span></label></div>
+<div id="categorySettings"></div><button id="disableAll" type="button" class="secondary">Ich will keine Push-Benachrichtigungen</button>
+<p class="muted small">Dein Postfach und wichtige Hinweise in der App bleiben verfügbar.</p>
+</section>
+<section class="panel" aria-labelledby="testTitle"><h2 id="testTitle">Testszenarien</h2><label for="scenario">Situation auswählen</label><select id="scenario"></select><p id="scenarioDetail" class="muted small"></p><button class="primary" id="simulate" type="button">Testbenachrichtigung auslösen</button>
+<div id="pushPreview" class="preview" aria-live="polite"><strong>Push-Vorschau</strong><p>Noch kein Test ausgelöst.</p></div><p id="delivery" class="muted small" role="status"></p><button class="link-button" id="reset" type="button">Testdaten und Einstellungen zurücksetzen</button></section>
+</main>
+<dialog id="popup" aria-labelledby="popupTitle"><div class="popup-content"><span class="overline">THE FORGE</span><h2 id="popupTitle"></h2><p id="popupBody"></p><ul id="popupDetails"></ul><button id="confirmPopup" class="primary" type="button">Verstanden</button></div></dialog>
+<script type="module" src="./notifications-ui.mjs"></script>
+</body></html>
