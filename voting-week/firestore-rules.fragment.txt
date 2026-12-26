@@ -1,8 +1,34 @@
-// Merge into the existing match /databases/{database}/documents block.
-// The Firebase Admin SDK is the only writer and reader of ballots.
-// Verify no broader wildcard allow overrides these denies (Firestore allow rules OR together).
-match /votingWeekCycles/{cycle} {
-  allow read, write: if false;
+// Merge into existing match /databases/{database}/documents.
+// Replace <TECHNICAL_ACCOUNT_UID> ONLY with UID of the dedicated Firebase
+// Authentication user. This is not a password. Never use a player or admin UID.
+function isVotingWorker() {
+  return request.auth != null &&
+    request.auth.uid == "<TECHNICAL_ACCOUNT_UID>";
 }
-// Keep the existing authenticated read policy for modeDecisions; CLIENT writes
-// for voting-week-* documents must be denied. Do not copy over existing rules.
+
+// Replace section 06. The robot alone can read and write ballots.
+// Existing admin/member access to old mode decisions is preserved.
+match /modeDecisions/{document} {
+  allow read: if isMember() || isAdmin();
+  allow write: if isAdmin() && !document.matches('^voting-week-.*$');
+  allow create: if isVotingWorker() &&
+    document.matches('^voting-week-20[0-9]{2}-(01|03|05|09|11)$') &&
+    request.resource.data.official == true &&
+    request.resource.data.status == 'final' &&
+    request.resource.data.source == 'voting-week' &&
+    document == 'voting-week-' + request.resource.data.cycle &&
+    getAfter(/databases/$(database)/documents/votingWeekCycles/$(request.resource.data.cycle)).data.phase == 'final';
+}
+
+match /votingWeekCycles/{cycle} {
+  allow read, create, update: if isVotingWorker();
+  allow delete: if false;
+}
+
+// Section 13 must retain the explicit exclusions, otherwise a broader allow
+// overrides the restrictions (Firestore combines matching allows with OR).
+match /{rootCollection}/{document=**} {
+  allow read, write: if isAdmin() &&
+    rootCollection != 'votingWeekCycles' &&
+    rootCollection != 'modeDecisions';
+}

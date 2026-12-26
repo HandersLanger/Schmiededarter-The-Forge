@@ -1,9 +1,8 @@
 import {app} from '../firebase-config.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
+import {votingWorkerUrl} from './worker-config.js';
 const $=id=>document.getElementById(id);
 const auth=getAuth(app);
-const invoke=httpsCallable(getFunctions(app,'europe-west1'),'forgeVotingWeek');
 const cycle=new URLSearchParams(location.search).get('cycle')||'2027-01';
 const [catalog,identities]=await Promise.all(['catalog','forge-identities'].map(async name=>{
   const r=await fetch('./functions/'+name+'.json',{cache:'no-store'});if(!r.ok)throw Error('Abstimmungskatalog fehlt.');return r.json();
@@ -87,11 +86,16 @@ function render(){
   tick();
 }
 async function request(action,data={}){
-  const result=await invoke({cycle,action,...data});return result.data;
+  if(!votingWorkerUrl)throw Error('Voting Worker ist noch nicht veröffentlicht.');
+  const token=await auth.currentUser.getIdToken();
+  const r=await fetch(votingWorkerUrl.replace(/\/$/,'')+'/voting',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({cycle,action,...data})});
+  const result=await r.json();
+  if(!r.ok||result.error){const e=new Error(result.error?.message||'Voting Worker nicht erreichbar.');e.code='functions/'+(result.error?.code||'unknown');throw e;}
+  return result.data;
 }
 function apply(next){if(!state)draft=null;state=next;loaded=true;offset=next.serverNow-Date.now();render();}
 async function refresh(){
-  if(!auth.currentUser||polling||busy)return;
+  if(!auth.currentUser||polling||busy||document.hidden)return;
   polling=true;lastPoll=Date.now();const e=epoch;
   try{const next=await request('state');if(e!==epoch||busy)return;apply(next);notify('Synchronisiert.');}
   catch(err){if(e!==epoch)return;if(err.code==='functions/not-found'&&admin){state=null;loaded=true;render();notify('Noch nicht freigegeben. Du kannst diese Voting Week vorbereiten.');}else notify(err.message||'Keine Verbindung.',true);}
@@ -111,5 +115,5 @@ $('login').onsubmit=async e=>{e.preventDefault();notify('Anmeldung läuft …');
 $('logout').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{epoch++;state=null;draft=null;loaded=false;admin=u?.uid===identities.adminUid;busy=false;render();if(u){notify('Lade Abstimmung …');void refresh();}else notify('Bitte mit deinem Spielerprofil anmelden.');});
 setInterval(()=>{if(state?.deadline&&Date.now()+offset>=state.deadline&&Date.now()-lastPoll>5000)void refresh();tick();},1000);
-setInterval(refresh,20000);
+setInterval(refresh,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});

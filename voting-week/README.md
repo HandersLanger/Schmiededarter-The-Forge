@@ -1,6 +1,6 @@
-# THE FORGE – Voting Week (Entwicklungszweig)
+# THE FORGE – Voting Week (Cloudflare / Spark)
 
-Eigenständige Seite unter `/voting-week/`; kein Eingriff in Root-`index.html`, Service Worker, Saison- oder Turnierdaten. Der unveränderte Katalog (8 Kategorien, 23 Varianten) stammt aus Version 1.3.0.6. Die erste Abstimmung ist für Januar/Februar 2027 vorgesehen.
+Eigenständige Seite `/voting-week/`; Root-Dashboard, Service Worker, Saison- und Turnierdaten unverändert. Unveränderter Katalog (8 Kategorien, 23 Varianten) aus Version 1.3.0.6. Erste Abstimmung: Januar/Februar 2027.
 
 ## Zeitplan Europe/Berlin
 
@@ -14,19 +14,21 @@ Eigenständige Seite unter `/voting-week/`; kein Eingriff in Root-`index.html`, 
 | 04.01.2027 18:00 | spätestes Ende Varianten-Stichwahl |
 | 05.01.2027 19:30 | vorgesehener erster regulärer Spieltag |
 
-Alle Deadlines serverseitig. Scheduler prüft alle fünf Minuten; beim Öffnen, Abstimmen und Admin-Zugriff werden Veränderungen sofort geprüft. Die Wahl ist unabhängig vom Saisondokument. Falls nur eine Option freigegeben ist, wird sie automatisch übernommen. Bei Gleichstand 24h Stichwahl; bei erneutem Gleichstand einmalige zufällige Auswahl. Bei null Stimmen muss Admin entscheiden; kein erfundenes Ergebnis. Änderungen an der freigegebenen Auswahl sind nach Start gesperrt.
+Alle Deadlines serverseitig. Cron prüft alle fünf Minuten. Beim Öffnen, Abstimmen und Admin-Zugriff werden Veränderungen sofort geprüft. Wählerliste und Katalog werden eingefroren. Nur eine Option: automatische Übernahme; Gleichstand: 24h Stichwahl, erneut Gleichstand: Losentscheid; null Stimmen: Admin-Entscheidung. Die Wahl ist unabhängig vom Saisondokument.
 
-## Vor Live-Freigabe
-1. Firebase-Projekt und vorhandene Firestore-Regeln prüfen. Das Modul braucht eine getrennte Functions-Codebase, Blaze/Cloud Scheduler und Firebase CLI-Zugang. Keine Produktionsdaten wurden im lokalen Test geschrieben.
-2. Bestehende Regeln **nicht ersetzen**. Das Fragment `firestore-rules.fragment.txt` zeigt den benötigten Schutz für `votingWeekCycles` (keine Client-Lese- oder Schreibrechte; auch keine überlappende großzügige Wildcard). `modeDecisions/voting-week-*` darf ebenfalls nicht von Clients geändert werden. Andere Collections unverändert lassen. Login-Verknüpfungen und Wählerliste vor Freigabe mit Admin abgleichen.
-3. Im Repository-Root `firebase deploy --config firebase.voting-week.json --only functions:forge-voting-week --project <bestätigtes-projekt>` ausführen (vorausgesetzt aktuelle CLI und Berechtigung). Die Functions nutzen bestehende Firebase Auth. Keine Admin-Service-Account-Schlüssel im Repository.
-4. Isoliert mit Test-/Staging-Projekt und mindestens einem registrierten Spieler, einem Admin und einem nicht berechtigten Konto prüfen. Bei fehlender Funktion bleibt die Kandidatenseite nicht betriebsfähig; keine lokale Scheinabstimmung.
-5. Admin öffnet die Seite `/voting-week/?cycle=2027-01`, stellt Katalog und Datum ein, klickt Freigeben. Die Wählerliste aus aktiven, verknüpften Spieler-/Mitgliedsdokumenten (plus bestehendes Hansi-Profil) wird eingefroren. Admin-Konto stimmt nicht ab. Keine realen Stimmen vor 28.12. 00:00. Anschließend Link teilen.
-6. Bei endgültigem Ergebnis schreibt Backend genau einmal einen offiziellen `modeDecisions/voting-week-2027-01`-Datensatz. Kein Schreiben an Liga, Archiv, Bierdienst oder Turnier. Bestehende Dashboard-Integration und Push-Versand folgen in separaten Updates.
+## Bereitstellung – Spark + Cloudflare Worker
 
-Weitere Zyklen legt der Admin über `?cycle=2027-03` usw. mit bestätigtem ersten Dienstag an. Vorhandene Zyklen können nicht überschrieben werden. Die automatische Anlage weiterer Zyklen und optionale geräteübergreifende Push-/Inbox-Anbindung sind noch nicht umgesetzt.
+1. Firebase Authentication: eigenes technisches E-Mail/Passwort-Konto anlegen (z. B. forge-worker@the-forge.invalid), nicht als Spieler verknüpfen, nicht als Admin berechtigen. Kontopasswort nur als Cloudflare Secret hinterlegen. UID kopieren, in `firestore-rules.fragment.txt` den Platzhalter ersetzen und die beiden bestehenden Abschnitte 06 und 13 gezielt aktualisieren. Nicht die gesamten produktiven Regeln ersetzen. Kein Service-Account-Generalschlüssel nötig.
+2. Eigenen Cloudflare Worker `the-forge-worker` erstellen. GitHub-Quelle: dieser Feature-Zweig. Konfiguration aus `voting-week/worker/wrangler.toml`, Deploy-Befehl aus Repo-Root: `npx wrangler deploy --config voting-week/worker/wrangler.toml`. Alternativ mit Wrangler CLI in autorisiertem Cloudflare-Konto deployen. Keine Änderungen an Backstage.
+3. Worker-Variablen setzen: `FIREBASE_WEB_API_KEY` (öffentlicher Wert aus bestehender firebase-config.js), `FORGE_WORKER_UID` (UID aus Schritt 1), `FORGE_WORKER_EMAIL` (technisches Konto). `FORGE_WORKER_PASSWORD` unbedingt als verschlüsseltes Secret. Keine Werte ins Repository schreiben. Cron Trigger alle fünf Minuten laut wrangler.toml.
+4. Überprüfen, dass der Worker bereitgestellt ist, mit der korrekten Worker-URL `voting-week/worker-config.js` konfigurieren. Die eigentliche GitHub Pages Veröffentlichung erst nach isolierter Prüfung; derzeit ist die URL absichtlich leer. Test-/Staging-Projekt und/oder separater Testzyklus vor Produktionsfreigabe, ohne Liga zu verändern.
+5. Admin öffnet `/voting-week/?cycle=2027-01`, stellt Katalog und Datum ein, klickt Freigeben. Wählerliste aus aktiven, verknüpften Spieler-/Mitgliedsdokumenten (plus bestehendes Hansi-Profil) wird eingefroren. Nur Adminkonto lädt die Wählerliste, technisch begrenztes Konto liest keine Spieler-/Mitgliedsdaten. Admin-Konto stimmt nicht ab. Keine realen Stimmen vor 28.12. 00:00. Anschließend Link teilen.
+6. Bei endgültigem Ergebnis werden der finale Zustand und genau ein offizieller `modeDecisions/voting-week-2027-01`-Datensatz atomar geschrieben. Keine Writes an Liga, Archiv, Bierdienst oder Turnier. Dashboard-Integration und Push-Versand folgen separat.
 
-## Tests
-`node --test voting-week/tests/*.test.cjs` im Root. Node.js Syntaxcheck für Engine, Backend und Frontend. Keine Emulator- oder echten Geräte-/Firebase-Integrationstests in diesem Prüfstand. Dienstplan, Katalog, Änderbarkeit, Fristen, Wählerschutz, keine Teststimmen, Stichwahl, Losentscheid, fehlende Stimmen und wiederholter Abschluss abgedeckt.
+Weitere Zyklen legt der Admin über `?cycle=2027-03` usw. mit bestätigtem ersten Dienstag an. Vorhandene Zyklen können nicht überschrieben werden. Automatische Anlage weiterer Zyklen und Push-/Inbox-Anbindung sind noch offen.
 
-Keine produktive Veröffentlichung ohne Prüfung der tatsächlichen Firestore-Regeln und Funktionsbereitstellung.
+Der ursprüngliche Entwurf mit Firebase Cloud Functions (firebase.voting-week.json und functions/index.cjs) bleibt als historische Alternative erhalten, wird **nicht bereitgestellt**. Kein Wechsel auf Blaze. Die Abstimmungsengine ist gemeinsam nutzbar.
+
+## Verifikation und Sicherheit
+
+`node --test voting-week/tests/*.test.*` prüft die Engine und die Worker-Schnittstelle mit simuliertem Firebase REST, einschließlich ungültiger/fehlender Anmeldung, fehlender Berechtigung, Fälschungsschutz, Frist, Wiederholung, Konflikt, atomarem Abschluss. Abhängigkeit von echter Firebase- und Cloudflare-Anbindung bleibt offen. Browser fragt nur sichtbar einmal pro Minute (bei Ablauf schneller); Cron alle fünf Minuten. Tatsächliche kostenlose Kontingente und CPU-Limits müssen in Cloudflare bei Testausführung geprüft werden.
