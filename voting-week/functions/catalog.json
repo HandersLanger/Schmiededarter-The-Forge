@@ -1,0 +1,81 @@
+[
+  {
+    "name": "X01",
+    "description": "Der gute alte Klassiker.",
+    "icon": "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M12 10v4 M10 12h4",
+    "variants": [
+      "170 Double Out",
+      "170 Master Out",
+      "301 Double Out",
+      "301 Master Out",
+      "301 Double In / Double Out",
+      "301 Master In / Master Out",
+      "501 Double Out",
+      "501 Master Out",
+      "501 Double In / Double Out",
+      "501 Master In / Master Out"
+    ]
+  },
+  {
+    "name": "Cricket / Tactics",
+    "description": "Mach den Laden dicht.",
+    "icon": "M12 2v5 M12 17v5 M2 12h5 M17 12h5 M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14",
+    "variants": [
+      "Standard",
+      "Cut Throat"
+    ]
+  },
+  {
+    "name": "Bermuda",
+    "description": "Halbe Punkte, doppelter Frust.",
+    "icon": "M12 3 22 21H2Z M12 9v5 M12 17h.01",
+    "variants": [
+      "Standard"
+    ]
+  },
+  {
+    "name": "Shanghai",
+    "description": "Alle guten Dinge sind drei.",
+    "icon": "M12 3 22 8 12 13 2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5",
+    "variants": [
+      "Standard"
+    ]
+  },
+  {
+    "name": "Gotcha",
+    "description": "Zurück auf Anfang, Kollege!",
+    "icon": "M3 11a9 9 0 1 1 3 8 M3 4v7h7",
+    "variants": [
+      "301 Double Out",
+      "301 Master Out",
+      "501 Double Out",
+      "501 Master Out"
+    ]
+  },
+  {
+    "name": "Around the Clock",
+    "description": "Wer hat an der Uhr gedreht?",
+    "icon": "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M12 6v6l4 2",
+    "variants": [
+      "Single",
+      "Double",
+      "Triple"
+    ]
+  },
+  {
+    "name": "Round the World",
+    "description": "Weltreise ohne Reisekosten.",
+    "icon": "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2q-10 10 0 20q10-10 0-20",
+    "variants": [
+      "Standard"
+    ]
+  },
+  {
+    "name": "Count Up",
+    "description": "Viel hilft viel.",
+    "icon": "M4 20V14h4v6 M10 20V9h4v11 M16 20V4h4v16 M2 21h20",
+    "variants": [
+      "Standard"
+    ]
+  }
+]

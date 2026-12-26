@@ -1,0 +1,5 @@
+{
+  "functions": [
+    {"source":"voting-week/functions","codebase":"forge-voting-week","ignore":["node_modules",".git","firebase-debug.log"]}
+  ]
+}

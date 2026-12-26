@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181c"><title>THE FORGE · Voting Week</title>
+<link rel="icon" href="../forge-app-icon.png"><link rel="stylesheet" href="./voting.css">
+</head>
+<body>
+<main>
+<header><a href="../" aria-label="Zurück zu The Forge">← THE FORGE</a><button type="button" id="logout" hidden>Abmelden</button></header>
+<h1>VOTING WEEK</h1><p id="cycleLabel" class="muted"></p>
+<section id="loginPanel" class="panel" hidden><h2>Mit deinem Forge-Konto anmelden</h2><form id="login"><label>Benutzername<input id="name" autocomplete="username" required></label><label>Passwort<input id="password" type="password" autocomplete="current-password" required></label><button class="primary">Anmelden</button></form></section>
+<p id="status" role="status" aria-live="polite">Verbindung wird aufgebaut …</p>
+<section id="votePanel" class="panel" hidden>
+<div class="phase"><strong id="phase"></strong><span id="remaining"></span></div>
+<h2 id="heading"></h2><p id="info"></p><div id="options" class="tiles"></div>
+<button id="withdraw" hidden>Stimme zurückziehen</button>
+<div id="results"></div>
+</section>
+<section id="finalPanel" class="panel" hidden><h2>DIE SCHMIEDE HAT GEWÄHLT!</h2><div id="winner"></div><p id="method"></p><div id="history"></div></section>
+<section id="admin" class="panel" hidden><h2>VOTING CONTROL</h2>
+<p class="muted">Nur Administration. Der Katalog wird nach Start gesperrt.</p>
+<label>Erster Spieltag<input type="date" id="firstMatch" value="2027-01-05"></label>
+<div id="config"></div><button id="prepare" class="primary">Voting Week freigeben</button><button id="saveConfig" class="primary" hidden>Auswahl speichern</button>
+<div id="decision"></div></section>
+<footer>STEEL. DARTS. GLORY.</footer>
+</main><script type="module" src="./voting.js"></script>
+</body></html>

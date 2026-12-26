@@ -1,0 +1,8 @@
+// Merge into the existing match /databases/{database}/documents block.
+// The Firebase Admin SDK is the only writer and reader of ballots.
+// Verify no broader wildcard allow overrides these denies (Firestore allow rules OR together).
+match /votingWeekCycles/{cycle} {
+  allow read, write: if false;
+}
+// Keep the existing authenticated read policy for modeDecisions; CLIENT writes
+// for voting-week-* documents must be denied. Do not copy over existing rules.
