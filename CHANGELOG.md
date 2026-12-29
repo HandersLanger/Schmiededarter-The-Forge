@@ -1,5 +1,9 @@
 # THE FORGE – Changelog
 
+## 1.3.0.7 – 29.12.2026
+- The Grand Score im Spieler-Dashboard: Live-Wertung, Teams, Rundenergebnisse, Joker, Anwurfreihenfolge und Siegerpodest.
+- Transaktionale Veröffentlichung bestätigter Turnierdaten aus der Admin-App; keine Änderung an Ligadaten oder Wertungsregeln.
+
 ## 2026-12-23 – 1.3.0.4 Firebase Saisonabschluss Speicherfix
 - Firestore-kompatibles Monatsauswertungsformat für beide Recap-Publikationspfade, vollständige Rückwandlung für das Pop-up.
 - Syntaxprüfung und Regressionstests inklusive simulierter Firebase-Speicherrestriktion bestanden.
@@ -35,3 +39,4 @@
 
 ## Vorlage für weitere Updates
 Datum / verifizierte Version / Commit / Änderungen / Tests / offene Punkte.
+

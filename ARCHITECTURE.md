@@ -26,3 +26,10 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 
 ## 1.3.0.4 – Firestore-Datenformat
 - `encodeRecapAward` speichert die Monatsauswertung mit `days: [{date, winners}]` anstelle nicht unterstützter verschachtelter Arrays. `decodeRecapAward` stellt das bestehende UI-Format wieder her. Beide Publikationspfade nutzen den Encoder. Tests simulieren Firestore-Array- und Undefined-Validierung.
+
+## 1.3.0.7 – The Grand Score: Spieleransicht
+- `grand-score-live.js` und `grand-score-live.css`: ausschließlich lesende Turnieransicht (Dashboard, Live-Wertung, eigene Teammarkierung, Teams, Rundenergebnisse, Podium); nutzt die vorhandene Saison-2026-Lesebeobachtung.
+- `season-final.js` bleibt die alleinige lokale Wertungsquelle. Nur die bestätigte öffentliche Projektion wird mit `eventId` und `revision` als JSON-String im Feld `seasons/2026.grandScoreLiveJson` transaktional veröffentlicht. Lokaler Rohscore, Teilnehmerauswahl und nicht gewählte Joker bleiben lokal. Keine zusätzliche Sammlung oder Ligaänderung.
+- Neuanlage, erneutes Öffnen, Rundenabschluss, Rücknahme, Jokerwahl und bestätigtes Zurücksetzen synchronisieren; Konfliktprüfung verhindert das Überschreiben eines neueren bzw. fremden Events. Bei Netzwerkfehlern bleibt das Turnier lokal spielbar, die Synchronisierung wird wiederholt. Ein leerer Entwurf löscht niemals veröffentlichte Daten.
+- `grand-score-live.test.mjs`: Projektion, Synchronisierungsgrenzen, Konflikte, Reset, Wiedergabe, Rundenergebnisse, Navigation und Integration; reale Firebase-Verbindung muss auf dem Admin-Gerät geprüft werden.
+

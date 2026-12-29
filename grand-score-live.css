@@ -1,0 +1,79 @@
+/* The Grand Score player view – isolated from all existing dashboard panels. */
+#grandScoreDashboard[hidden],#grandScorePlayer[hidden]{display:none!important}
+#dashboardView.forge-grand-score-active>:not(#grandScorePlayer):not(dialog){display:none!important}
+#grandScoreDashboard,#grandScorePlayer{min-width:0;color:#f1ece2;margin:0 0 12px;font-size:13px;line-height:1.35}
+#grandScoreDashboard *,#grandScorePlayer *{box-sizing:border-box;min-width:0}
+#grandScoreDashboard button,#grandScorePlayer button{font:inherit;margin:0;text-transform:none;letter-spacing:normal;color:inherit;width:auto;border-radius:6px;min-height:44px}
+#grandScoreDashboard .gs-dashboard-card{display:block;width:100%;padding:14px;text-align:left;background:repeating-linear-gradient(135deg,transparent 0 8px,#00000013 8px 10px),radial-gradient(ellipse at 90% 0%,#bd6e342e,transparent 68%),linear-gradient(155deg,#453021,#222628 75%);border:1px solid #b47542;border-radius:8px;box-shadow:inset 0 0 12px #cd793111;color:#f1ece2;overflow:hidden}
+.gs-live-label{display:inline-flex;align-items:center;gap:6px;color:#ffba76;font-size:11px;font-weight:700;letter-spacing:.7px;line-height:1.3}
+.gs-live-dot{height:7px;width:7px;border-radius:50%;background:#ffa44f;box-shadow:0 0 7px #ff9a4f80;display:inline-block;flex:none}
+#grandScoreDashboard .gs-hero-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+#grandScoreDashboard .gs-hero-row svg{width:38px;height:38px;color:#cc965b;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#grandScoreDashboard .gs-hero-row strong{display:block;font-size:clamp(23px,6.8vw,32px);font-weight:800;line-height:1.04;letter-spacing:-.7px;color:#ffe1b9}
+#grandScoreDashboard .gs-hero-row small{display:block;font-size:11px;color:#c6b5a4;margin-top:5px}
+#grandScoreDashboard .gs-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #79502e;border-bottom:1px solid #79502e;color:#eadfd0;flex-wrap:wrap}
+#grandScoreDashboard .gs-summary b{color:#ffcb91}
+#grandScoreDashboard .gs-own-overview{display:block;font-size:11px;color:#deb998;margin-top:10px;overflow-wrap:anywhere}
+#grandScoreDashboard .gs-cta{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#ffbb75;font-weight:700}
+#grandScoreDashboard .gs-cta span{font-size:20px;line-height:1}
+#grandScorePlayer{display:grid;gap:10px}
+#grandScorePlayer h2,#grandScorePlayer h3,#grandScorePlayer p{margin:0}
+#grandScorePlayer .gs-panel{background:linear-gradient(150deg,#262a2b,#1a1e20);border:1px solid #62452f;border-radius:7px;box-shadow:inset 0 1px #ffffff08}
+#grandScorePlayer .gs-back{background:transparent;border:0;text-align:left;padding:4px 0;color:#c7b9aa;font-size:12px;justify-self:start;min-height:36px}
+#grandScorePlayer .gs-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#grandScorePlayer .gs-heading h2{font-size:clamp(21px,6vw,27px);letter-spacing:-.5px;margin:0;color:#ffe0b9;line-height:1.12}
+#grandScorePlayer .gs-round{padding:11px}
+#grandScorePlayer .gs-round-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#grandScorePlayer .gs-round-top small{font-size:10px;color:#b9afa4;display:block;margin-bottom:3px}
+#grandScorePlayer .gs-round-title{font-size:19px;font-weight:800;line-height:1.15;color:#ffcb96}
+#grandScorePlayer .gs-sign{color:#b4d69e;font-weight:700;font-size:11px;flex:none}
+#grandScorePlayer .gs-sign.negative{color:#f1b591}
+#grandScorePlayer .gs-round-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:4px;margin-top:12px}
+#grandScorePlayer .gs-step{background:#171a1c;border:1px solid #48433c;border-radius:4px;text-align:center;padding:5px 0;color:#ada9a0;font-size:9px;white-space:nowrap;line-height:1.15}
+#grandScorePlayer .gs-step b{display:block;font-size:11px;margin-bottom:3px;color:#c3b9ab}
+#grandScorePlayer .gs-step.done{border-color:#516047;color:#a6c58e}#grandScorePlayer .gs-step.done b{color:#a6c58e}
+#grandScorePlayer .gs-step.now{border-color:#dd9651;background:#5a3620;color:#ffe3bf}#grandScorePlayer .gs-step.now b{color:#ffc07c}
+#grandScorePlayer .gs-joker{background:linear-gradient(115deg,#493522,#262727 70%);border-color:#986d42;padding:10px 11px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}
+#grandScorePlayer .gs-joker.gs-debuff{background:linear-gradient(115deg,#49302a,#262727 70%);border-color:#a4584c}
+#grandScorePlayer .gs-joker-icon{border:1px solid #a87b45;border-radius:4px;display:grid;place-items:center;height:39px;background:#573e24;color:#ffca80;transform:rotate(-5deg)}
+#grandScorePlayer .gs-joker-icon svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none}
+#grandScorePlayer .gs-joker small{display:block;color:#d4a47b;font-size:10px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-joker strong{color:#ffce94;font-weight:700;font-size:14px;display:block;overflow-wrap:anywhere}
+#grandScorePlayer .gs-joker p{font-size:12px;color:#e1d3c4;margin-top:3px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-order{padding:10px}
+#grandScorePlayer .gs-section-label{font-size:11px;font-weight:700;letter-spacing:.7px;color:#d9aa7d;margin:0 0 8px}
+#grandScorePlayer .gs-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:5px}
+#grandScorePlayer .gs-order-grid div{display:flex;align-items:center;gap:5px;font-size:11px;color:#dad2c7;overflow-wrap:anywhere}
+#grandScorePlayer .gs-order-grid b{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border-radius:3px;background:#3e3025;color:#e1b688;font-size:10px}
+#grandScorePlayer .gs-tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #60452f;border-radius:6px;overflow:hidden;background:#1a1e20}
+#grandScorePlayer .gs-tabbar button{font-size:12px;border:0;border-right:1px solid #4d3b2e;background:transparent;padding:10px 4px;color:#b5b0a7;min-height:44px;border-radius:0;width:100%;box-shadow:none}
+#grandScorePlayer .gs-tabbar button:last-child{border-right:0}
+#grandScorePlayer .gs-tabbar button[aria-selected="true"]{background:linear-gradient(#573c27,#3a2a20);color:#ffd7a6;box-shadow:inset 0 -2px #df9958;font-weight:700}
+#grandScorePlayer .gs-rank{padding:0 9px 6px}
+#grandScorePlayer .gs-rank-head,#grandScorePlayer .gs-rank-row{display:grid;grid-template-columns:24px minmax(0,1fr) 64px;gap:7px;padding:9px 6px 6px}
+#grandScorePlayer .gs-rank-head{font-size:10px;color:#c09670;letter-spacing:.5px}#grandScorePlayer .gs-rank-head span:last-child{text-align:right}
+#grandScorePlayer .gs-rank-row{align-items:center;padding:7px 6px;background:#202527;border-top:1px solid #4c4035;min-height:44px}
+#grandScorePlayer .gs-rank-row.leader{background:#392e22}#grandScorePlayer .gs-rank-row.mine{background:#3b2b20;border-left:2px solid #d59b60;padding-left:4px}
+#grandScorePlayer .gs-rank-pos{font-size:14px;color:#dcb181;text-align:center;font-weight:700}
+#grandScorePlayer .gs-rank-row strong{font-size:13px;font-weight:700;color:#f0e4d7;line-height:1.2;overflow-wrap:anywhere}
+#grandScorePlayer .gs-member{display:block;font-size:11px;color:#bbb1a5;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-own{color:#f2bc7e;font-size:9px;font-weight:700}#grandScorePlayer .gs-guest{color:#d2af8b;font-size:10px}
+#grandScorePlayer .gs-points{font-size:16px;text-align:right;font-weight:800;letter-spacing:-.3px;color:#ffca8c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#grandScorePlayer .gs-rank-note{padding:8px 5px 4px;color:#aca39a;font-size:11px}
+#grandScorePlayer .gs-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
+#grandScorePlayer .gs-team-box{border:1px solid #574335;background:#222627;border-radius:5px;padding:10px 8px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-team-box strong{color:#f3c79b;display:block;margin-bottom:5px;font-size:13px}#grandScorePlayer .gs-team-box.mine{border-color:#cb9155;background:#3c2e24}
+#grandScorePlayer .gs-history{padding:8px}#grandScorePlayer .gs-history h3{margin:8px 3px 4px;font-size:13px;color:#edc298}
+#grandScorePlayer .gs-history-scroll{overflow:auto;max-width:100%}#grandScorePlayer .gs-history table{width:100%;border-collapse:collapse;font-size:11px;margin:0}
+#grandScorePlayer .gs-history td,#grandScorePlayer .gs-history th{padding:7px 5px;border-top:1px solid #4a3e34;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#grandScorePlayer .gs-history th{font-size:11px;color:#bdab98;font-weight:400}#grandScorePlayer .gs-history th small{display:block;font-size:9px}
+#grandScorePlayer .gs-history th:first-child{text-align:left;white-space:normal;min-width:100px;position:sticky;left:0;background:#222628;overflow-wrap:anywhere}
+#grandScorePlayer .gs-history .positive{color:#b9d69f}#grandScorePlayer .gs-history .negative{color:#f1b591}
+#grandScorePlayer .gs-podium{padding:12px;text-align:center}#grandScorePlayer .gs-podium h3{font-size:17px;color:#ffcf94;margin:8px 0 12px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-podium-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;align-items:stretch}
+#grandScorePlayer .gs-podium-place{padding:10px 5px;background:#2c2520;border:1px solid #8e6546;border-radius:5px;display:grid;gap:4px;overflow-wrap:anywhere}
+#grandScorePlayer .gs-podium-place b{font-size:26px;color:#de9a65}#grandScorePlayer .gs-podium-place strong{font-size:12px;color:#f5e5ce}#grandScorePlayer .gs-podium-place small{font-size:11px;color:#d2bfaa}
+#grandScorePlayer .gs-place-1{border-color:#d19a48;background:#554025}#grandScorePlayer .gs-place-1 b{color:#ffcf79}#grandScorePlayer .gs-place-2 b{color:#d0d5d8}#grandScorePlayer .gs-place-2{border-color:#9c9b97}
+#seasonFinalPanel .sf-public-sync{padding:8px 11px;margin:0 0 10px;border:1px solid #665240;border-radius:6px;background:#242628;font-size:12px;color:#dfc4a8}
+#seasonFinalPanel .sf-public-sync[data-error="true"]{color:#ffc3b5;border-color:#a4584c}
+@media(max-width:350px){#grandScorePlayer .gs-step{font-size:8px}#grandScorePlayer .gs-round-track{grid-template-columns:repeat(auto-fit,minmax(29px,1fr))}#grandScorePlayer .gs-rank-head,#grandScorePlayer .gs-rank-row{grid-template-columns:20px minmax(0,1fr) 51px;gap:5px}}

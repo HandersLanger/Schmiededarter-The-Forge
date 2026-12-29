@@ -1,4 +1,4 @@
-/* THE FORGE – The Grand Score. Isolated admin-only, manually scored event. */
+/* THE FORGE – The Grand Score. Admin-only scoring; public read-only projection. */
 export const rounds = [
   {name:'Highscore', detail:'12 Darts · 4 Aufnahmen je Team', mode:'hs', max:720, sign:1, end:'Nach vier Aufnahmen je Team'},
   {name:'301 Master Out', detail:'301 MO · Restscore', mode:'x01', max:301, sign:-1, end:'Beim ersten gültigen Checkout (oder gemeinsamem Rundenlimit)'},
@@ -196,6 +196,25 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const signed=n=>n>0?'+'+n:String(n);
 // Keep the existing per-round rotation, shared by every live score display.
 const roundThrowOrder=(state,index=state.results.length)=>state.order.map((_,i)=>state.order[(index+i)%state.order.length]);
+// Only confirmed results and public match information leave the admin device.
+// Local signup, enabled Joker pool, offers, and unfinished score input stay private.
+export function publicGrandScoreRecord(state){
+  if(!state.started)return state.shareReset||null;
+  const plan=eventRounds(state),n=state.results.length,p=state.pending,done=n===plan.length;
+  const phase=done?'finished':(['throw-order','result','mode','joker'].includes(state.transition)?state.transition:'playing');
+  const choice=done?null:byId(p?.joker),owner=done||!Number.isInteger(p?.owner)?null:p.owner;
+  const body={phase,teams:state.teams.map(t=>({name:t.name,members:t.members.filter(m=>m.trim()).map(name=>({name,guest:(state.guestNames||[]).some(g=>canonical(g)===canonical(name))}))})),rounds:plan.map(r=>({name:r.name,detail:r.detail,mode:r.mode,sign:r.sign})),results:state.results.map(r=>({index:r.index,delta:[...r.delta]})),order:done||phase==='throw-order'?[]:roundThrowOrder(state,n),jokerOwner:owner,joker:choice&&owner!==null?{owner,name:choice.name,type:choice.type,rule:choice.rule,used:!!p.used}:null};
+  const signature=JSON.stringify(body);
+  if(!state.liveShare)state.liveShare={eventId:globalThis.crypto?.randomUUID?.()||'grand-score-'+Date.now()+'-'+Math.random().toString(36).slice(2),revision:0,signature:''};
+  const meta=state.liveShare;
+  if(meta.signature!==signature){meta.signature=signature;meta.revision++;}
+  return {schema:1,eventId:meta.eventId,revision:meta.revision,...(state.shareReset?{replaces:{eventId:state.shareReset.eventId,revision:state.shareReset.revision}}:{}),...body};
+}
+export function resetGrandScoreRecord(state){
+  if(!state.started)return state.shareReset||null;
+  const p=publicGrandScoreRecord(state);
+  return {schema:1,eventId:p.eventId,revision:p.revision+1,phase:'reset'};
+}
 const styles=`
 #seasonFinalPanel .sf-header{padding:18px;border:1px solid #875b3e;background:radial-gradient(ellipse at top right,#66351d80,transparent 65%),linear-gradient(135deg,#24292e,#111820);border-radius:8px;margin-bottom:16px}
 #seasonFinalPanel h2{color:#e6b385;margin:4px 0;letter-spacing:1.6px}#seasonFinalPanel h3{margin:12px 0}#seasonFinalPanel .sf-eyebrow{font-size:11px;color:#dc9a66;text-transform:uppercase;letter-spacing:2px;font-weight:700}
@@ -605,7 +624,25 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
   else if(!['result','mode','joker','throw-order'].includes(state.transition))state.transition=state.pending?.index>0&&!state.pending.joker?'joker':null;
   if(state.transition==='throw-order'&&state.results.length)state.transition=null;
   if(state.transition==='result'&&!state.results.length)state.transition=null;
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}};
+  let publicQueued=null,publicSent=null,publicBusy=false,syncTimer=null,publicStatus='',publicError=false;
+  const setPublicStatus=(message,error=false)=>{publicStatus=message;publicError=error;const node=root.querySelector('#sfPublicSync');if(node){node.textContent=message;node.dataset.error=String(error);node.hidden=!message;}};
+  const flushPublic=()=>{
+    if(!rosterProvider.publish||!isAdmin()||publicBusy||!publicQueued||publicQueued===publicSent)return;
+    if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}
+    const raw=publicQueued;publicBusy=true;setPublicStatus('Spieleransicht wird synchronisiert …');
+    Promise.resolve().then(()=>{if(!isAdmin())throw Error('Admin-Sitzung beendet.');return rosterProvider.publish(raw);}).then(()=>{
+      publicSent=raw;if(publicQueued===raw)publicQueued=null;
+      setPublicStatus(JSON.parse(raw).phase==='reset'?'Spieleransicht zurückgesetzt.':'Spieleransicht synchronisiert ✓');
+    }).catch(e=>{setPublicStatus('Spieleransicht nicht synchronisiert · '+(e.message||'Verbindung prüfen. Der lokale Spielstand bleibt erhalten.'),true);if(typeof window!=='undefined'&&isAdmin()&&!syncTimer)syncTimer=setTimeout(()=>{syncTimer=null;flushPublic()},15000);}).finally(()=>{publicBusy=false;if(publicQueued&&publicQueued!==raw)flushPublic();});
+  };
+  const save=()=>{
+    let raw=null;
+    if(rosterProvider.publish)try{const record=publicGrandScoreRecord(state);if(record)raw=JSON.stringify(record);}catch(e){setPublicStatus('Spieleransicht konnte nicht vorbereitet werden: '+e.message,true);}
+    try{localStorage.setItem(key,JSON.stringify(state));storageWarning=''}catch(e){storageWarning='Speichern nicht möglich. Das Turnier bleibt nur bis zum Schließen der Seite im Arbeitsspeicher.'}
+    if(raw&&raw!==publicSent){const changed=raw!==publicQueued;publicQueued=raw;if(changed||!syncTimer)flushPublic();}
+  };
+  if(rosterProvider.publish){root._grandScoreRetry=()=>{if(!isAdmin())return;save();flushPublic();};if(typeof window!=='undefined')window.addEventListener('online',root._grandScoreRetry);}
+
   const teamName=i=>esc(state.teams[i].name);
   const isGuest=n=>state.guestNames.some(g=>canonical(g)===canonical(n));
   const memberLabel=n=>esc(n)+(isGuest(n)?' <span class="sf-guest">Gast</span>':'');
@@ -913,7 +950,8 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
       
       ${!index||selected?`<h3 class="sf-live-subheading">Endstände aus Autodarts</h3><div class="sf-score-entry-grid">${throwOrder.map((i,position)=>`<article class="sf-score-entry"><label><span class="sf-entry-heading"><span class="sf-entry-position" aria-hidden="true">${position+1}</span><span class="sf-entry-team">${teamName(i)}</span></span><span class="sf-entry-kind">${round.sign===-1?'Restpunkte':'Endpunkte'}</span><input type="number" min="0" max="${round.max}" step="1" inputmode="numeric" data-raw="${i}" value="${esc(pending.raw[i])}" placeholder="0"></label></article>`).join('')}</div>${selected?.extra?`<div class="sf-score-entry sf-score-extra"><label><span class="sf-entry-team">${esc(selected.extra)}</span><span class="sf-entry-kind">Jokerwert</span><input type="number" min="0" max="${jokerExtraMax(round,selected)}" step="${selected.step||1}" data-extra value="${esc(pending.extra)}" placeholder="0" inputmode="numeric"></label></div>`:''}<div id="sfPreview" class="sf-score-preview" role="status"></div><button data-action="submit">Runde werten &amp; abschließen</button>`:''}</section>`:'';
     const planScroll=root.querySelector('#sfPlanDialog')?.scrollTop||0,poolScroll=root.querySelector('#sfPoolDialog')?.scrollTop||0;
-    root.innerHTML=`<style>${styles}</style>${!state.started&&state.briefing?.open?'':!state.started&&state.setupMode==='selection'?tournamentHero():`<div class="sf-header${state.started?' sf-live-header':''}"><div class="sf-header-top"><div>${state.started?'':'<div class="sf-eyebrow">Season Final · Teamturnier 2026</div>'}<h2>THE GRAND SCORE</h2></div></div>${state.started?'':`<p>6 feste Teams · ${eventRounds(state).length} Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Spielstand – keine Ligadaten und keine Cloud-Synchronisierung.</p>`}</div>`}
+    root.innerHTML=`<style>${styles}</style>${!state.started&&state.briefing?.open?'':!state.started&&state.setupMode==='selection'?tournamentHero():`<div class="sf-header${state.started?' sf-live-header':''}"><div class="sf-header-top"><div>${state.started?'':'<div class="sf-eyebrow">Season Final · Teamturnier 2026</div>'}<h2>THE GRAND SCORE</h2></div></div>${state.started?'':`<p>6 feste Teams · ${eventRounds(state).length} Disziplinen · kumulative Punkte</p><p class="sf-note">Autodarts spielt die Partien. Hier werden ausschließlich Turnierdaten und Endstände manuell erfasst. Lokaler Admin-Spielstand. Bestätigte Turnierstände werden für die Spieleransicht synchronisiert; keine Änderung der Ligadaten.</p>`}</div>`}
+      ${rosterProvider.publish?`<p id="sfPublicSync" class="sf-public-sync" role="status" data-error="${publicError}" ${publicStatus?'':'hidden'}>${esc(publicStatus)}</p>`:''}
       <p class="sf-error" role="alert" ${status||storageWarning?'':'hidden'}>${esc([status,storageWarning].filter(Boolean).join('\n'))}</p>
        ${state.started?roundStrip(index,active):''}
        ${!state.started?(state.briefing?.open?briefingView():state.setupMode==='selection'?participantView():state.setupMode==='drawn'?drawnView():`<h3>Feste Teams <small id="sfPlayerCount"> · ${names}/${PARTICIPANT_RANGE} Spieler</small></h3>${planLaunch()}<div class="sf-grid">${state.teams.map((t,i)=>`<article class="sf-card"><label>Teamname<input type="text" maxlength="60" data-team="${i}" value="${esc(t.name)}"></label>${t.members.map((m,j)=>`<label>Spieler ${j+1}${j===2?' (optional)':''}<input type="text" maxlength="60" data-member="${i}:${j}" value="${esc(m)}" placeholder="Profilname"></label>`).join('')}</article>`).join('')}</div><button data-action="open-briefing">Zum Turnierbriefing</button><button class="sf-secondary" data-action="selection-mode">Zurück zur Teilnehmerauswahl</button>`):
@@ -1210,7 +1248,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
           if(!state.results.length||!confirm('Letzte Wertung und gegebenenfalls bereits gezogenen Joker der folgenden Runde verwerfen?'))return;
           const previous=state.results.pop();state.pending={index:previous.index,owner:previous.owner,offers:previous.offers,joker:previous.joker,raw:previous.raw.map(String),extra:String(previous.extra),used:previous.used};state.transition=null;break;
         }
-        case 'reset':if(!confirm('Turnier wirklich zurücksetzen? Alle lokalen Teams, Teamnamen, Joker und Ergebnisse werden gelöscht. Die Ligadaten bleiben unverändert.'))return;state=newEvent();save();if(rosterProvider.load){void loadRoster();return}break;
+        case 'reset':{if(!confirm('Turnier wirklich zurücksetzen? Alle lokalen Teams, Teamnamen, Joker und Ergebnisse werden gelöscht. Die Spieleransicht wird zurückgesetzt. Die Ligadaten bleiben unverändert.'))return;const reset=rosterProvider.publish?resetGrandScoreRecord(state):null;state=newEvent();if(reset)state.shareReset=reset;save();if(rosterProvider.load){void loadRoster();return}break;}
         case 'export':{
           const data=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
           const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download='THE-FORGE-Grand-Score-2026.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
@@ -1223,6 +1261,7 @@ export function mountSeasonFinal(root,isAdmin,rosterProvider={}){
     }catch(err){status=err.message;render();}
   });
   render();
+  if(rosterProvider.publish&&(state.started||state.shareReset))save();
   if(!state.started&&state.setupMode==='selection'&&rosterProvider.load)void loadRoster();
 }
 
