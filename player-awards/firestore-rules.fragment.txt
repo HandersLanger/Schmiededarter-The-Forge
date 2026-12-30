@@ -1,0 +1,29 @@
+// Ergänzung für bestehende Firestore-Regeln von THE FORGE.
+// Innerhalb von match /databases/{database}/documents { ... } einfügen.
+// Andere Regeln ausdrücklich stehen lassen.
+function forgeAwardClubMember() {
+  return request.auth != null && (
+    request.auth.uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2' ||
+    request.auth.uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+    exists(/databases/$(database)/documents/members/$(request.auth.uid))
+  );
+}
+function forgeAwardAdmin() {
+  return request.auth != null &&
+    request.auth.uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2';
+}
+match /profilePhotos/{uid} {
+  allow get: if forgeAwardClubMember();
+}
+match /awardDirectory/{nameKey} {
+  allow get: if forgeAwardClubMember();
+  allow write: if forgeAwardAdmin();
+}
+match /playerAwards/{playerId}/seasons/{year}/certificates/{certificateId} {
+  allow read: if forgeAwardClubMember();
+  allow write: if forgeAwardAdmin();
+  match /parts/{partId} {
+    allow read: if forgeAwardClubMember();
+    allow write: if forgeAwardAdmin();
+  }
+}

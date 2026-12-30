@@ -1,6 +1,16 @@
 {
-  "version": "1.4.1.0",
+  "version": "1.5.0.0",
   "history": [
+    {
+      "version": "1.5.0.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Gegner-Tour-Card & Ehrenurkunden",
+      "changes": [
+        "Tour Card anderer Spieler direkt per Namensklick aus der Ligatabelle, inklusive Profilbild, Saisonwahl und Vergleich mit den eigenen Ligastatistiken.",
+        "Persönliches und vereinsinternes Urkundenarchiv mit echter PDF-Vorschau, Original-PDF und Download. Zugriff nur für angemeldete Forge-Mitglieder und den Admin nach Ergänzung der Firebase-Regeln.",
+        "Admin-Import verifiziert die Zuordnung zum Spielerprofil, Prüfsummen und vorhandene Urkunden. PDF-Dateien werden nicht in GitHub veröffentlicht; der private Import erfolgt in Firebase. Hall-of-Fame-Highlights folgen später."
+      ]
+    },
     {
       "version": "1.4.1.0",
       "date": "2026-12-30",
