@@ -1,6 +1,17 @@
 {
-  "version": "1.6.0.0",
+  "version": "1.6.1.0",
   "history": [
+    {
+      "version": "1.6.1.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Matchday Control – Teilnehmerauswahl",
+      "changes": [
+        "Teilnehmerauswahl 2027 im bewährten Matchday-Control-Design 2026 mit SVG-Spielerkacheln, Statusfarben, Zusagen automatisch ausgewählt und manueller An-/Abwahl.",
+        "Aktuelle Zusagen bleiben live synchronisiert; manuelle Auswahl und Gastnamen werden pro Spieltag auf dem Admin-Gerät gespeichert, ohne die Spieleranmeldungen zu verändern.",
+        "Angemeldete +1-Gäste unabhängig von der Teilnahme des Einladers benennen oder abwählen, zusätzliche Gäste erfassen, bekannte Gastnamen als Vorschläge. Teilnehmerzahl folgt der tatsächlichen Auswahl.",
+        "Offizieller Spielstart und Ergebniserfassung bleiben bis zur gesonderten Freigabe gesperrt."
+      ]
+    },
     {
       "version": "1.6.0.0",
       "date": "2026-12-30",
