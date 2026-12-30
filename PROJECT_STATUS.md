@@ -1,7 +1,7 @@
 # THE FORGE – Projektstatus
 Stand: 2026-12-30
 
-PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.4.0.0 (Saison 2027 & Voting Week). Geräteprüfung der letzten UI-Updates offen.
+PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.4.0.1 (dezente Voting-Diagrammbeschriftung). Geräteprüfung der letzten UI-Updates offen.
 
 ## Offen
 - Neues rundes App-Icon mit Metallblech und schwarzem Hintergrund auf installiertem Gerät prüfen; zuletzt wurde noch das alte Icon angezeigt.
@@ -59,3 +59,7 @@ Abstimmungsübersicht auf Admin- und Spieler-Dashboard als horizontales Balkendi
 
 ## 1.4.0.0 – 30.12.2026
 Die Release-Nummer bildet nun den neuen Funktionsumfang ab. Versionssystematik in VERSIONING.md festgelegt; historische Release-Nummern bleiben unverändert. Versionsvergleich und JavaScript-Syntax geprüft. Keine Laufzeitlogik, Abstimmung oder Firebase-Daten geändert.
+
+
+## 1.4.0.1 – 30.12.2026
+Reine Designkorrektur: Dashboard-Stimmenzahl, Prozentwert und Beteiligung auf 13 px mit ruhiger Schriftstärke gesetzt; keine Berechnungs- oder Datenänderungen. JS-Syntax geprüft; Sichttest offen.

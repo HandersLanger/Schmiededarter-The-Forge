@@ -1,6 +1,14 @@
 {
-  "version": "1.4.0.0",
+  "version": "1.4.0.1",
   "history": [
+    {
+      "version": "1.4.0.1",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Dezente Abstimmungszahlen",
+      "changes": [
+        "Stimmenzahlen, Prozentwerte und Wahlbeteiligung im Dashboard in kleinerer, ruhigerer Typografie passend zum restlichen Diagramm."
+      ]
+    },
     {
       "version": "1.4.0.0",
       "date": "2026-12-30",

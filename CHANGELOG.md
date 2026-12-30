@@ -1,5 +1,8 @@
 # THE FORGE – Changelog
 
+## 1.4.0.1 – 30.12.2026
+- Reine Designkorrektur: Dashboard-Stimmenzahl, Prozentwert und Beteiligung auf 13 px mit ruhiger Schriftstärke gesetzt; keine Berechnungs- oder Datenänderungen. JS-Syntax geprüft; Sichttest offen.
+
 ## 1.4.0.0 – 30.12.2026
 - Funktionspaket Saison 2027 & Voting Week: korrekte Einordnung statt reiner Design-Release-Nummer.
 - Verbindliche vierstellige Versionssystematik in VERSIONING.md, bestehende Historie bleibt unverändert.
