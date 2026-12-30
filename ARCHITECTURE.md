@@ -58,3 +58,7 @@ Voting-Phase, Restlaufzeit und Deadline in voller Breite. Die Auswahlkacheln wer
 
 ## 1.3.0.13 – 30.12.2026
 Abstimmungsübersicht auf Admin- und Spieler-Dashboard als horizontales Balkendiagramm (bis zu drei führende Optionen; Prozentanteile bezogen auf alle abgegebenen Stimmen, Teilnahme bezogen auf Wahlberechtigte). Null-Stimmen-Fall und mehr als drei Optionen berücksichtigt. 9 lokale Berechnungschecks und JS-Syntaxprüfung bestanden; Sichtprüfung in installierter App offen. Keine Daten- oder Abstimmungsänderung.
+
+
+## Releaseklassifikation
+Die vierstellige Versionssystematik in `VERSIONING.md` ist vor jedem Update zu beachten. `APP_VERSION` und `version.json` sind gemeinsam zu aktualisieren.

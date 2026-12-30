@@ -1,7 +1,7 @@
 # THE FORGE – Projektstatus
-Stand: 2026-12-23
+Stand: 2026-12-30
 
-PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.3.0.4 (Saisonabschluss Speicherfix), Geräteprüfung offen. Deployment und installiertes Gerät noch nicht verifiziert.
+PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-Funktionen für 2027 vorgesehen, Freigabe erst nach erfolgreicher Integration. Spieler- und Adminbereiche, Liga, Archiv, Statistik und Bierdienst sind Entwicklungsbereiche. Formkurve nur für die laufende Saison. Aktuelle Repository-Version: 1.4.0.0 (Saison 2027 & Voting Week). Geräteprüfung der letzten UI-Updates offen.
 
 ## Offen
 - Neues rundes App-Icon mit Metallblech und schwarzem Hintergrund auf installiertem Gerät prüfen; zuletzt wurde noch das alte Icon angezeigt.
@@ -9,7 +9,7 @@ PWA für die Schmiededarter. Saison 2026 mit historischen Spieltagen; Autodarts-
 - Keine Layoutänderung ohne Auftrag.
 
 ## Arbeitsweise
-Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. Nur betroffene Codebereiche abrufen; große/minifizierte Zeilen vor Ausgabe filtern. Änderungen klein halten, Tests und Commit prüfen, Status und CHANGELOG.md nach jedem Update ergänzen. Ungeprüfte Funktionen und Versionen ausdrücklich kennzeichnen. Keine Zugangsdaten oder Spielerdaten in Dokumentation aufnehmen.
+Zuerst diese Datei, ARCHITECTURE.md und VERSIONING.md lesen; bei UI-Aufgaben DESIGN_GUIDE.md. Die Versionsklassifikation vor jedem Release ist verbindlich. Nur betroffene Codebereiche abrufen; große/minifizierte Zeilen vor Ausgabe filtern. Änderungen klein halten, Tests und Commit prüfen, Status und CHANGELOG.md nach jedem Update ergänzen. Ungeprüfte Funktionen und Versionen ausdrücklich kennzeichnen. Keine Zugangsdaten oder Spielerdaten in Dokumentation aufnehmen.
 
 ## Vorbereiteter Saisonabschluss 2026
 - Neue Admin-Kachel Saisonabschluss Liga; erst nach Ergebnisprüfung und Eingabe des ersten Spieltags 2027 wird die Recap-Ansicht aktiviert. Kein Saisonabschluss durch Deployment.
@@ -56,3 +56,6 @@ Voting-Phase, Restlaufzeit und Deadline in voller Breite. Die Auswahlkacheln wer
 
 ## 1.3.0.13 – 30.12.2026
 Abstimmungsübersicht auf Admin- und Spieler-Dashboard als horizontales Balkendiagramm (bis zu drei führende Optionen; Prozentanteile bezogen auf alle abgegebenen Stimmen, Teilnahme bezogen auf Wahlberechtigte). Null-Stimmen-Fall und mehr als drei Optionen berücksichtigt. 9 lokale Berechnungschecks und JS-Syntaxprüfung bestanden; Sichtprüfung in installierter App offen. Keine Daten- oder Abstimmungsänderung.
+
+## 1.4.0.0 – 30.12.2026
+Die Release-Nummer bildet nun den neuen Funktionsumfang ab. Versionssystematik in VERSIONING.md festgelegt; historische Release-Nummern bleiben unverändert. Versionsvergleich und JavaScript-Syntax geprüft. Keine Laufzeitlogik, Abstimmung oder Firebase-Daten geändert.

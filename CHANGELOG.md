@@ -1,5 +1,11 @@
 # THE FORGE – Changelog
 
+## 1.4.0.0 – 30.12.2026
+- Funktionspaket Saison 2027 & Voting Week: korrekte Einordnung statt reiner Design-Release-Nummer.
+- Verbindliche vierstellige Versionssystematik in VERSIONING.md, bestehende Historie bleibt unverändert.
+- Keine Funktions- oder Datenänderungen durch diesen Metadatenrelease.
+
+
 ## 1.3.0.13 – 30.12.2026
 - Abstimmungsübersicht auf Admin- und Spieler-Dashboard als horizontales Balkendiagramm (bis zu drei führende Optionen; Prozentanteile bezogen auf alle abgegebenen Stimmen, Teilnahme bezogen auf Wahlberechtigte). Null-Stimmen-Fall und mehr als drei Optionen berücksichtigt. 9 lokale Berechnungschecks und JS-Syntaxprüfung bestanden; Sichtprüfung in installierter App offen. Keine Daten- oder Abstimmungsänderung.
 
