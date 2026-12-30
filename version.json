@@ -1,6 +1,17 @@
 {
-  "version": "1.5.0.1",
+  "version": "1.6.0.0",
   "history": [
+    {
+      "version": "1.6.0.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Karriereerfolge und Spieltagsübersicht",
+      "changes": [
+        "Eigene Ehrenurkunden direkt aus der Tour Card erreichbar, unabhängig von der ausgewählten Statistik-Saison. Historische Zuordnung für Hansi berücksichtigt.",
+        "Bestätigte Liga-Podiumsplätze bis einschließlich 2026 auf eigener und gegnerischer Tour Card: Flo 3× Champion, Sheriff 3× Vizemeister, Hansi 2× und Neupi 1× 3. Platz.",
+        "Voting-Kachel sofort sichtbar während der Synchronisierung; echter Abstimmungsstand wird unabhängig von der Firestore-Entscheidung geladen und während der Wahl etwa alle zehn Sekunden aktualisiert.",
+        "Admin: aktueller und weitere bevorstehende Spieltage 2027 einschließlich Live-Teilnahmeübersicht, Absagen, offenen Antworten und Gästen einsehbar. Ergebniserfassung und Spielstart bleiben bis zur gesonderten Freigabe gesperrt."
+      ]
+    },
     {
       "version": "1.5.0.1",
       "date": "2026-12-30",
