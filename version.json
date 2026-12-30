@@ -1,6 +1,15 @@
 {
-  "version": "1.7.0.0",
+  "version": "1.7.0.1",
   "history": [
+    {
+      "version": "1.7.0.1",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Benachrichtigungsschalter korrigiert",
+      "changes": [
+        "Push-Schalter wieder in der bewährten Kupfer-/Stahloptik der Tour-Card-Einstellungen mit AN/AUS-Status.",
+        "Größere, lesbare Kategorien und eine feste rechte Schalterspalte, auch bei mehrzeiligen Bezeichnungen. Gesamte Zeile anklickbar, stabiler Tastaturfokus. Firebase-Einstellungen und Testversand unverändert."
+      ]
+    },
     {
       "version": "1.7.0.0",
       "date": "2026-12-30",
