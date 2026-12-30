@@ -1,4 +1,5 @@
 import engine from '../functions/engine.cjs';
+import {pushConfig,validDeviceId,validFcmToken,deviceId,createPushDelivery,PushError} from './push.mjs';
 import identities from '../functions/forge-identities.json' with {type:'json'};
 const PROJECT='schmiededarter-the-forge';
 const ORIGIN='https://handerslanger.github.io';
@@ -37,8 +38,8 @@ const fields=(x={})=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,decode
 const fieldMap=x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,encode(v)]));
 const docName=(collection,id)=>DB+'/'+collection+'/'+id;
 const docWrite=(collection,id,data,precondition)=>({update:{name:docName(collection,id),fields:fieldMap(data)},currentDocument:precondition});
-export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
- let botCache=null;
+export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelivery}={}){
+ let botCache=null;const delivery=pushDelivery||createPushDelivery({fetcher,now});
  const json=async(url,init={})=>{
    const response=await fetcher(url,init);
    let data;
@@ -124,17 +125,66 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
    }
    err(409,'conflict','Gleichzeitige Änderung. Bitte erneut versuchen.');
  }
- // A real Firestore test item for the authenticated requester only. No FCM or broadcast.
- async function notificationTest(env,uid,token,d){
-   if(d.action!=='test-inbox'||Object.keys(d).some(k=>k!=='action'))err(400,'invalid-argument','Ungültige Testaktion.');
+ // The notification API is member-scoped. No broadcast action exists.
+ async function notificationMember(uid,token){
+
    if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid))err(403,'permission-denied','Ungültiges Konto.');
    if(uid!==identities.adminUid&&uid!==identities.hansiUid){
      try{await json(ROOT+'/members/'+safePart(uid),{headers:headers(token)});}catch(e){if(e.status===403||e.status===404)err(403,'permission-denied','Nur Forge-Mitglieder dürfen das testen.');throw e;}
    }
+ }
+ async function notificationTest(env,uid,token,d){
+   if(Object.keys(d).some(k=>k!=='action'))err(400,'invalid-argument','Ungültige Testaktion.');
    const t=now(),id='test-'+Math.floor(t/60000);
    const item={category:'test',title:'THE FORGE · Testnachricht',body:'Deine Benachrichtigungszentrale ist verbunden. Diese Nachricht wurde nur an dein eigenes Postfach gesendet.',createdAt:t,read:false,details:[]};
    try{await commit(env,[docWrite('forgeNotificationInbox/'+uid+'/items',id,item,{exists:false})]);}catch(e){if(['ALREADY_EXISTS','FAILED_PRECONDITION'].includes(e.code))return {created:false,duplicate:true};throw e;}
    return {created:true,duplicate:false};
+ }
+ async function ownPushPrefs(uid,token){
+   try{const p=await json(ROOT+'/forgeNotificationPrefs/'+safePart(uid),{headers:headers(token)});return fields(p.fields).push===true;}catch(e){if(e.status===404)return false;throw e;}
+ }
+ async function getPushDevice(env,id){
+   try{return await botRequest(env,ROOT+'/forgePushDevices/'+id);}catch(e){if(e.status===404)return null;throw e;}
+ }
+ async function notifications(env,uid,token,d){
+   await notificationMember(uid,token);
+   const actions={'test-inbox':['action'],'push-config':['action'],'register-device':['action','token'],'device-status':['action','deviceId'],'remove-device':['action','deviceId'],'test-push':['action','deviceId']};
+   if(!own(actions,d.action)||Object.keys(d).some(k=>!actions[d.action].includes(k)))err(400,'invalid-argument','Ungültige Benachrichtigungsaktion.');
+   if(d.action==='test-inbox')return notificationTest(env,uid,token,d);
+   const testAccount=uid===identities.hansiUid||uid===identities.adminUid;
+   if(d.action==='push-config')return testAccount?pushConfig(env):{enabled:false,vapidKey:null,pilotRestricted:true};
+   const registering=d.action==='register-device';
+   if(registering&&!validFcmToken(d.token)||!registering&&!validDeviceId(d.deviceId))err(400,'invalid-argument','Ungültige Geräteregistrierung.');
+   const id=registering?await deviceId(d.token):d.deviceId;
+   if(d.action==='device-status'){const old=await getPushDevice(env,id);return {registered:!!old&&fields(old.fields).uid===uid}}
+   if(d.action==='remove-device'){
+     for(let i=0;i<3;i++){const old=await getPushDevice(env,id);if(!old||fields(old.fields).uid!==uid)return {removed:false};try{await commit(env,[{delete:old.name,currentDocument:{updateTime:old.updateTime}}]);return {removed:true}}catch(e){if(!conflict.has(e.code))throw e}}
+     err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte nochmals versuchen.');
+   }
+   if(!testAccount)err(403,'pilot-restricted','Der Push-Test ist zunächst nur für das Testkonto freigegeben.');
+   if(!pushConfig(env).enabled)err(503,'not-configured','Push-Test ist in Cloudflare noch nicht eingerichtet.');
+   if(!await ownPushPrefs(uid,token))err(409,'push-disabled','Bitte zuerst Push-Benachrichtigungen für dein Konto aktivieren.');
+   if(registering){
+     for(let i=0;i<3;i++){const old=await getPushDevice(env,id),prior=old?fields(old.fields):null;
+      // A token has exactly one owner; possession of the opaque FCM token is required to register or rebind it.
+      const value={uid,token:d.token,updatedAt:now(),lastTestAt:Math.max(0,Number(prior?.lastTestAt)||0)};
+      try{await commit(env,[docWrite('forgePushDevices',id,value,old?{updateTime:old.updateTime}:{exists:false})]);return {deviceId:id,registered:true}}catch(e){if(!conflict.has(e.code))throw e}
+     }
+     err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte erneut registrieren.');
+   }
+   // CAS reserves one test per device per minute, before sending. Caller cannot supply text or destination token.
+   const old=await getPushDevice(env,id),device=old?fields(old.fields):null;
+   if(!device||device.uid!==uid||!validFcmToken(device.token))err(404,'device-not-found','Dieses Gerät ist nicht für dein Konto verbunden.');
+   const t=now();if(t-Number(device.lastTestAt||0)<60000)err(429,'rate-limited','Bitte warte eine Minute bis zum nächsten Push-Test.');
+   try{await commit(env,[docWrite('forgePushDevices',id,{...device,lastTestAt:t},{updateTime:old.updateTime})]);}catch(e){if(conflict.has(e.code))err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte erneut versuchen.');throw e}
+   // Check opt-out and ownership again immediately before the external send.
+   const fresh=await getPushDevice(env,id);if(!fresh||fields(fresh.fields).uid!==uid||fields(fresh.fields).lastTestAt!==t||!await ownPushPrefs(uid,token))err(409,'push-disabled','Gerät oder Push-Einstellung wurde geändert.');
+   try{return await delivery.sendTest(env,device.token,'forge-test-'+t);}
+   catch(e){
+     if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}err(410,'device-expired','Gerät nicht mehr erreichbar. Bitte erneut verbinden.')}
+     if(e instanceof PushError&&['credential-invalid','oauth-failed','fcm-permission','not-configured'].includes(e.code))err(503,e.code,'FCM-Berechtigung oder Cloudflare-Konfiguration prüfen.');
+     err(502,'push-failed','FCM konnte den Push-Test nicht annehmen. Bitte später erneut versuchen.');
+   }
  }
  const response=(data,status=200,origin=ORIGIN)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'}});
  async function handle(request,env){
@@ -152,7 +202,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
      const raw=await request.text();if(raw.length>16000)err(413,'invalid-argument','Anfrage zu groß.');
      let d;try{d=JSON.parse(raw);}catch{err(400,'invalid-argument','Ungültige Anfrage.');}
      if(!d||typeof d!=='object'||Array.isArray(d))err(400,'invalid-argument','Ungültige Anfrage.');
-     if(path==='/notifications')return response({data:await notificationTest(env,uid,token,d)});
+     if(path==='/notifications')return response({data:await notifications(env,uid,token,d)});
      const id=d.cycle||'2027-01',action=d.action;
      if(!validId(id)||!['state','cast','configure','decide','prepare','rescheduleLaunch'].includes(action))err(400,'invalid-argument','Ungültige Aktion.');
      if(['prepare','configure','decide','rescheduleLaunch'].includes(action)&&!admin)err(403,'permission-denied','Nur die Administration darf das.');
