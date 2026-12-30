@@ -40,3 +40,7 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 
 ## 1.3.0.9 – 30.12.2026
 Leere 2027-Platzhalter mit Einstellungen werden per Merge übernommen, sofern keinerlei vorhandener Kader, Ergebnis-, Historien- oder Bierdienstdaten erkannt werden. Die Saisonsteuerung läuft im eingebetteten Adminbereich. Sperrgründe und Sicherungsstatus sind sichtbar. Keine produktive Datenänderung durch Deployment; Live-Test ausstehend.
+
+
+## 1.3.0.10 – 30.12.2026
+Die laufende Spieltagshistorie liest das aktive Saisonjahr, zeigt zu Saisonbeginn den Januar mit geplanten Terminen und belässt 2026 im Liga-Archiv. Historische Abschlusstabellen 2025/2026 sind in persönlichen Statistiken aufklappbar, ohne Navigation aus dem Profil. Statistik-Standardjahr folgt dem manuellen Saisonzeiger. Nur lesende UI-Änderungen; Syntax- und Filtertests erfolgreich, Live-Geräteprüfung offen.

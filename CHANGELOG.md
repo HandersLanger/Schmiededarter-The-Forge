@@ -1,5 +1,8 @@
 # THE FORGE – Changelog
 
+## 1.3.0.10 – 30.12.2026
+- Die laufende Spieltagshistorie liest das aktive Saisonjahr, zeigt zu Saisonbeginn den Januar mit geplanten Terminen und belässt 2026 im Liga-Archiv. Historische Abschlusstabellen 2025/2026 sind in persönlichen Statistiken aufklappbar, ohne Navigation aus dem Profil. Statistik-Standardjahr folgt dem manuellen Saisonzeiger. Nur lesende UI-Änderungen; Syntax- und Filtertests erfolgreich, Live-Geräteprüfung offen.
+
 ## 1.3.0.9 – 30.12.2026
 - Leeres vorhandenes 2027-Dokument wird als Platzhalter erkannt und transaktional mit Merge vorbereitet. Vorhandene historische Daten bleiben geschützt.
 - Konkrete Freigabegründe für Vorbereitung/Aktivierung; Sicherungsstatus sichtbar. Saisonverwaltung direkt im Adminbereich, keine unnötigen Navigationsbuttons.
