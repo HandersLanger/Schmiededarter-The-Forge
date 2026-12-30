@@ -44,3 +44,7 @@ Leere 2027-Platzhalter mit Einstellungen werden per Merge übernommen, sofern ke
 
 ## 1.3.0.10 – 30.12.2026
 Die laufende Spieltagshistorie liest das aktive Saisonjahr, zeigt zu Saisonbeginn den Januar mit geplanten Terminen und belässt 2026 im Liga-Archiv. Historische Abschlusstabellen 2025/2026 sind in persönlichen Statistiken aufklappbar, ohne Navigation aus dem Profil. Statistik-Standardjahr folgt dem manuellen Saisonzeiger. Nur lesende UI-Änderungen; Syntax- und Filtertests erfolgreich, Live-Geräteprüfung offen.
+
+
+## 1.3.0.11 – 30.12.2026
+Voting Control und reale, Worker-basierte Voting-Week-Kachel in Admin-/Spieler-App. Sonderfristen ausschließlich 2027-01-05 (02.01. und 05.01. 18 Uhr, sofortiger Losentscheid); reguläre Zyklen unverändert. Worker-Branch `feature/voting-week-2027` aktualisiert, 10 lokale Tests erfolgreich und HTTPS /health bestätigt. Echte Freigabe erfordert Admin-Aktion im Voting Control; Stimmen verbleiben im Worker und Firebase. Ergebnis liest offizielle modeDecisions. Push-Zustellung/Erinnerungen noch nicht angebunden; Zeitpunkte sind für Auftakt hinterlegt.
