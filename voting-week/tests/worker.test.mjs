@@ -13,13 +13,14 @@ function fixture(){
  const docs=new Map(),tokens={admin:identities.adminUid,hansi:identities.hansiUid,friend:'friend',guest:'guest',bot:'bot'};
  const send=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
  const add=(path,data)=>docs.set(docName(path),{name:docName(path),fields:fields(data),updateTime:String(++version)});
- add('members/friend',{playerId:'friend-p',nickname:'Friend'});add('players/friend-p',{uid:'friend',nickname:'Friend',archived:false});add('members/archived',{playerId:'old',nickname:'Old'});add('players/old',{uid:'archived',nickname:'Old',archived:true});
+ add('seasons/2027',{seasonStatus:'active',roster:[{name:'Hansi',playerId:'hansi-p'},{name:'Friend',playerId:'friend-p'}]});add('members/friend',{playerId:'friend-p',nickname:'Friend'});add('players/friend-p',{uid:'friend',nickname:'Friend',archived:false});add('members/outsider',{playerId:'outsider-p',nickname:'Outsider'});add('players/outsider-p',{uid:'guest',nickname:'Outsider',archived:false});add('members/archived',{playerId:'old',nickname:'Old'});add('players/old',{uid:'archived',nickname:'Old',archived:true});
  const request=async(url,init={})=>{
    const u=new URL(url),body=init.body?JSON.parse(init.body):{},bearer=init.headers?.Authorization?.replace('Bearer ','');
    if(u.pathname.endsWith('accounts:lookup')){
      const uid=tokens[body.idToken];return uid?send({users:[{localId:uid}]}):send({error:{message:'INVALID_ID_TOKEN'}},400);
    }
    if(u.pathname.endsWith('accounts:signInWithPassword')){assert.equal(body.password,env.FORGE_WORKER_PASSWORD);return send({localId:'bot',idToken:'bot',expiresIn:'3600'});}
+   if(u.pathname.endsWith('/seasons/2027')){assert.equal(bearer,'admin');return send(docs.get(docName('seasons/2027')));}
    if(u.pathname.endsWith('/members')||u.pathname.endsWith('/players')){
      assert.equal(bearer,'admin');const col=u.pathname.split('/').pop();return send({documents:[...docs.values()].filter(d=>d.name.includes('/documents/'+col+'/'))});
    }

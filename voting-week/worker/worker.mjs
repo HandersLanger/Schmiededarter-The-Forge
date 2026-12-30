@@ -83,19 +83,22 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
    do{const d=await json(ROOT+'/'+collection+'?pageSize=100'+(cursor?'&pageToken='+safePart(cursor):''),{headers:headers(token)});rows.push(...(d.documents||[]));cursor=d.nextPageToken||'';if(rows.length>1000)err(409,'roster-too-large','Wählerliste muss geprüft werden.');}while(cursor);
    return rows;
  }
- async function roster(adminToken){
-   const [members,players]=await Promise.all([list('members',adminToken),list('players',adminToken)]);
+ async function roster(adminToken,year){
+   const [members,players,seasonDoc]=await Promise.all([list('members',adminToken),list('players',adminToken),json(ROOT+'/seasons/'+safePart(year),{headers:headers(adminToken)})]);
+   const season=fields(seasonDoc.fields);if(season.seasonStatus!=='active'||!Array.isArray(season.roster)||!season.roster.length)err(409,'failed-precondition','Bitte zuerst den Saison-Kader aktivieren.');
+   const canon=n=>{const key=String(n||'').trim().normalize('NFKC').toLowerCase();return ({toni:'sheriff',brocki:'brocksen',tobi:'twobeers'}[key]||key)};
+   const ids=new Set(season.roster.map(x=>x.playerId).filter(Boolean)),names=new Set(season.roster.filter(x=>!x.playerId).map(x=>canon(x.name)));
    const id=d=>d.name.split('/').pop();
    const p=new Map(players.map(d=>[id(d),fields(d.fields)]));
-   const eligible=new Set([identities.hansiUid]);
-   for(const d of members){const uid=id(d),m=fields(d.fields),linked=p.get(m.playerId);if(uid!==identities.adminUid&&linked&&linked.uid===uid&&!linked.archived&&linked.nickname===m.nickname)eligible.add(uid);}
+   const eligible=new Set();if(season.roster.some(x=>canon(x.name)==='hansi'))eligible.add(identities.hansiUid);
+   for(const d of members){const uid=id(d),m=fields(d.fields),linked=p.get(m.playerId);if(uid!==identities.adminUid&&linked&&linked.uid===uid&&!linked.archived&&linked.nickname===m.nickname&&(ids.has(m.playerId)||names.has(canon(m.nickname))))eligible.add(uid);}
    return [...eligible];
  }
  async function commit(env,writes){return botRequest(env,ROOT+':commit',{method:'POST',body:JSON.stringify({writes})});}
  async function prepare(env,id,d,adminToken){
    if(await getCycle(env,id))err(409,'already-exists','Die Voting Week wurde bereits angelegt. Stimmen bleiben erhalten.');
    let state;
-   try{state=engine.makeCycle(d.firstMatch||'2027-01-05',await roster(adminToken),d.config||engine.defaultConfig());if(state.id!==id||now()>=state.dates.categoryEnd)throw Error('Termin oder Zeitraum ist ungültig.');}
+   try{state=engine.makeCycle(d.firstMatch||'2027-01-05',await roster(adminToken,id.slice(0,4)),d.config||engine.defaultConfig());if(state.id!==id||now()>=state.dates.categoryEnd)throw Error('Termin oder Zeitraum ist ungültig.');}
    catch(e){if(e instanceof ApiError)throw e;err(409,'failed-precondition',e.message);}
    try{await commit(env,[docWrite('votingWeekCycles',id,state,{exists:false})]);}catch(e){if(conflict.has(e.code))err(409,'already-exists','Die Voting Week wurde bereits angelegt. Stimmen bleiben erhalten.');throw e;}
  }
@@ -104,10 +107,11 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
      const doc=await getCycle(env,id);if(!doc)err(404,'not-found','Diese Voting Week ist noch nicht freigeschaltet.');
      const original=fields(doc.fields);
      if(uid&&!admin&&!original.eligible.includes(uid))err(403,'permission-denied','Du bist für diese Voting Week nicht stimmberechtigt.');
-     const t=now();const advanced=engine.advance(original,t,random);let next=advanced,error=null;
+     const t=now();const advanced=action==='rescheduleLaunch'?original:engine.advance(original,t,random);let next=advanced,error=null;
      try{
        if(action==='cast'){if(admin)throw Error('Bitte mit dem Spielerprofil abstimmen.');next=engine.cast(advanced,uid,d.phase,d.choice,t,random);}
        if(action==='configure')next=engine.configure(advanced,d.config,t);
+       if(action==='rescheduleLaunch')next=engine.rescheduleLaunch(original,t);
        if(action==='decide')next=engine.decide(advanced,d.choice,t,random);
      }catch(e){error=e.message;}
      if(JSON.stringify(original)!==JSON.stringify(next)){
@@ -123,6 +127,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
  const response=(data,status=200,origin=ORIGIN)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'}});
  async function handle(request,env){
    const origin=request.headers.get('Origin');
+   if(new URL(request.url).pathname==='/health'&&request.method==='GET')return new Response(JSON.stringify({ok:true,version:'2027-launch-v2',launch:engine.schedule('2027-01-05')}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN}});
    if(origin!==ORIGIN)return response({error:{code:'permission-denied',message:'Nicht freigegebene Herkunft.'}},403);
    const path=new URL(request.url).pathname;
    if(path!=='/voting')return response({error:{code:'not-found',message:'Unbekannter Endpunkt.'}},404);
@@ -136,8 +141,8 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
      let d;try{d=JSON.parse(raw);}catch{err(400,'invalid-argument','Ungültige Anfrage.');}
      if(!d||typeof d!=='object'||Array.isArray(d))err(400,'invalid-argument','Ungültige Anfrage.');
      const id=d.cycle||'2027-01',action=d.action;
-     if(!validId(id)||!['state','cast','configure','decide','prepare'].includes(action))err(400,'invalid-argument','Ungültige Aktion.');
-     if(['prepare','configure','decide'].includes(action)&&!admin)err(403,'permission-denied','Nur die Administration darf das.');
+     if(!validId(id)||!['state','cast','configure','decide','prepare','rescheduleLaunch'].includes(action))err(400,'invalid-argument','Ungültige Aktion.');
+     if(['prepare','configure','decide','rescheduleLaunch'].includes(action)&&!admin)err(403,'permission-denied','Nur die Administration darf das.');
      if(action==='prepare')await prepare(env,id,d,token);
      return response({data:await mutate(env,id,uid,admin,action,d)});
    }catch(e){const expected=e instanceof ApiError;return response({error:{code:expected?e.code:'internal',message:expected?e.message:'Voting Week konnte nicht verarbeitet werden.'}},expected?e.status:500);}

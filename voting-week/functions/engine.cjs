@@ -28,6 +28,7 @@ function schedule(firstMatch) {
   const t=Date.parse(firstMatch+'T00:00:00Z');
   if(new Date(t).getUTCDay()!==2) fail('Der erste Spieltag muss ein Dienstag sein.');
   const day=(offset)=>new Date(t+offset*DAY).toISOString().slice(0,10);
+  if(firstMatch==='2027-01-05')return {firstMatch,categoryStart:berlinInstant('2026-12-30'),categoryEnd:berlinInstant('2027-01-02',18),categoryTieEnd:berlinInstant('2027-01-02',18),variantStart:berlinInstant('2027-01-02',18),variantEnd:berlinInstant('2027-01-05',18),variantTieEnd:berlinInstant('2027-01-05',18),tieMode:'lot',reminders:[{phase:'category',at:berlinInstant('2027-01-01',18)},{phase:'variant',at:berlinInstant('2027-01-04',18)},{phase:'variant',at:berlinInstant('2027-01-05',12)}]};
   return {firstMatch,categoryStart:berlinInstant(day(-8)),categoryEnd:berlinInstant(day(-6),18),categoryTieEnd:berlinInstant(day(-5),18),variantStart:berlinInstant(day(-4)),variantEnd:berlinInstant(day(-2),18),variantTieEnd:berlinInstant(day(-1),18)};
 }
 function validateConfig(config={}) {
@@ -71,10 +72,10 @@ function closePhase(s,now,random){
   if(!leaders.length){
     s.pendingChoices=options(s);s.phase=phase.startsWith('category')?'categoryAdmin':'variantAdmin';return;
   }
-  if(leaders.length>1&&!phase.endsWith('Tie')){
+  if(leaders.length>1&&!phase.endsWith('Tie')&&s.dates.tieMode!=='lot'){
     s.tieOptions=leaders;s.phase=phase+'Tie';return;
   }
-  // Random only after an actual tied runoff. Writes are transactionally committed.
+  // Regular cycles draw only after a tied runoff; launch cycle draws immediately. Writes are transactionally committed.
   const winner=leaders.length===1?leaders[0]:leaders[random(leaders.length)];
   resolve(s,phase,winner,now,leaders.length>1?'lot':'vote');
 }
@@ -119,6 +120,16 @@ function decide(state,choice,now=Date.now(),random=randomInt){
   resolve(s,s.phase,choice,now,'admin');
   return advance(s,now,random);
 }
+function canRescheduleLaunch(s,now=Date.now()){
+ if(s.id!=='2027-01'||s.dates?.firstMatch!=='2027-01-05'||s.dates.tieMode==='lot'||now>=schedule('2027-01-05').categoryEnd||!['waiting','category','categoryAdmin'].includes(s.phase)||s.category||s.variant||s.result)return false;
+ if(['categoryTie','variant','variantTie'].some(p=>Object.keys(s.ballots[p]||{}).length))return false;
+ return (s.history||[]).every(h=>h.phase==='category'&&Array.isArray(h.tally)&&h.tally.every(r=>r.count===0));
+}
+function rescheduleLaunch(state,now=Date.now()){
+ if(!canRescheduleLaunch(state,now))fail('Vorhandener Wahlverlauf kann nicht automatisch umgeplant werden.');
+ const s=clone(state);s.launchAdjustment={previousDates:s.dates,previousPhase:s.phase,adjustedAt:now};s.dates=schedule('2027-01-05');s.phase='waiting';s.history=[];s.tieOptions=[];delete s.pendingChoices;
+ return advance(s,now);
+}
 function configure(s,config,now=Date.now()){
   if(s.phase!=='waiting'||now>=s.dates.categoryStart)fail('Der Katalog ist seit Abstimmungsbeginn gesperrt.');
   return {...clone(s),config:validateConfig(config)};
@@ -128,7 +139,7 @@ function view(s,uid,admin=false,now=Date.now()){
   return {id:s.id,dates:s.dates,phase:s.phase,category:s.category,variant:s.variant,deadline:deadline(s),serverNow:now,
     options:activeOptions,tally:rows,eligibleCount:s.eligible.length,castCount:rows.reduce((n,r)=>n+r.count,0),ownVote:s.ballots[s.phase]?.[uid]??null,
     canVote:s.eligible.includes(uid)&&deadline(s)!==null,history:s.history,result:s.result,
-    ...(admin?{config:s.config,pendingChoices:s.pendingChoices||[],admin:true}:{}),
+    ...(admin?{config:s.config,pendingChoices:s.pendingChoices||[],canRescheduleLaunch:canRescheduleLaunch(s,now),admin:true}:{}),
   };
 }
-module.exports={catalog,berlinInstant,schedule,defaultConfig,validateConfig,makeCycle,options,deadline,tally,advance,cast,decide,configure,view};
+module.exports={catalog,berlinInstant,schedule,defaultConfig,validateConfig,makeCycle,options,deadline,tally,advance,cast,decide,configure,view,canRescheduleLaunch,rescheduleLaunch};
