@@ -27,14 +27,26 @@ export function schedule2027(){
  const days=[];for(let t=Date.parse(FIRST_MATCH+'T00:00:00Z');t<Date.parse('2028-01-01T00:00:00Z');t+=7*86400000){const d=new Date(t),month=d.getUTCMonth()+1;if(month===7||month===8)continue;days.push({date:d.toISOString().slice(0,10),status:'scheduled',groups:[]});}
  return days;
 }
+// A document without a roster, results or history can be an existing settings-only placeholder.
+export function targetIssue(existing,existingHistory,existingDuties){
+ if(existingHistory||existingDuties)return 'Saison 2027 enthält bereits Historien- oder Bierdienst-Einträge. Kein Überschreiben.';
+ if(existing==null||existing===false)return '';
+ if(typeof existing!=='object'||Array.isArray(existing))return 'Vorhandenes Saisondokument nicht als leer bestätigt.';
+ if(existing.seasonSeedVersion||existing.seasonStatus||existing.liveMatch?.status==='live'||existing.seasonRecap?.closed)return 'Saison 2027 ist bereits vorbereitet, abgeschlossen oder aktiv.';
+ for(const key of ['rows','roster','finalRows','leagueCorrections','history','results','matches','matchdays']){
+  if(existing[key]!=null&&(!Array.isArray(existing[key])||existing[key].length))return 'Vorhandene Saisondaten in '+key+'. Kein Überschreiben.';
+ }
+ if(existing.firstMatchDate&&existing.firstMatchDate!==FIRST_MATCH)return 'Vorhandener erster Spieltag 2027 weicht vom 05.01.2027 ab.';
+ return '';
+}
 export function plan2027({old,payload,profiles,selected,existing,existingHistory,existingDuties,now=new Date().toISOString()}){
  const issue=archiveIssue(old,payload);if(issue)throw Error(issue);
- if(existing||existingHistory||existingDuties)throw Error('Saison 2027 enthält bereits Daten. Kein Überschreiben.');
+ const target=targetIssue(existing,existingHistory,existingDuties);if(target)throw Error(target);
  const options=rosterOptions(old.rows,profiles),keys=[...new Set(selected)];
  const roster=keys.map(k=>options.find(n=>n.key===k));
  if(!roster.length||roster.some(r=>!r||r.archived))throw Error('Bitte gültige aktive Spieler auswählen.');
  const rows=roster.map(r=>({name:r.name,games:0,wins:0,dayWins:0,monthWins:0,originalPoints:0,originalRank:1}));
- return {root:{season:'2027',seasonSeedVersion:1,seasonStatus:'prepared',preparedAt:now,firstMatchDate:FIRST_MATCH,gameMode:'Voting Week läuft',gameModePeriod:'Januar / Februar',next:'05.01.2027',rows,roster:roster.map(r=>({name:r.name,playerId:r.playerId})),autodartsReady:false,beerPlanningReady:false},history:{schema:'forge-season-2027-v1',season:'2027',history:schedule2027(),confirmedGuestNames:[],calendarProvisional:true}};
+ return {root:{season:'2027',seasonSeedVersion:1,seasonStatus:'prepared',preparedAt:now,firstMatchDate:FIRST_MATCH,gameMode:existing?.gameMode||'Voting Week läuft',gameModePeriod:existing?.gameModePeriod||'Januar / Februar',next:'05.01.2027',rows,roster:roster.map(r=>({name:r.name,playerId:r.playerId})),autodartsReady:false,beerPlanningReady:false},history:{schema:'forge-season-2027-v1',season:'2027',history:schedule2027(),confirmedGuestNames:[],calendarProvisional:true}};
 }
 export function activationIssue(control,old,payload,next,hist){
  const issue=archiveIssue(old,payload);if(issue)return issue;if(activeFrom(control)==='2027')return 'Saison 2027 ist bereits aktiv.';

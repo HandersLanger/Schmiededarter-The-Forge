@@ -1,5 +1,10 @@
 # THE FORGE – Changelog
 
+## 1.3.0.9 – 30.12.2026
+- Leeres vorhandenes 2027-Dokument wird als Platzhalter erkannt und transaktional mit Merge vorbereitet. Vorhandene historische Daten bleiben geschützt.
+- Konkrete Freigabegründe für Vorbereitung/Aktivierung; Sicherungsstatus sichtbar. Saisonverwaltung direkt im Adminbereich, keine unnötigen Navigationsbuttons.
+- 15 lokale Modell-/Schutzprüfungen und Syntaxprüfungen erfolgreich; realer Aktivierungstest offen.
+
 ## 1.3.0.8 – 30.12.2026
 - Admin-Saisonsteuerung mit Sicherung, Kader-Auswahl, getrenntem Vorbereiten und Aktivieren sowie späterem Ergänzen.
 - Aktive Saison über `seasons/control` statt Kalenderjahr; 2026-Abschluss bleibt archiviert.

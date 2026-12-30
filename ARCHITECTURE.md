@@ -38,3 +38,7 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 ## Saisonsteuerung 2027 (30.12.2026)
 - `season-control.mjs` enthält explizite, deterministische Prüfungen und Planung. `testcenter/season-rollover/index.html` ist die Admin-Saisonsteuerung, mit lokaler JSON-Sicherung und transaktionalen Firestore-Schreibvorgängen. `seasons/control.activeSeason` ist die manuelle Saisonreferenz (Default 2026). `seasons/2027` enthält den Kader (rows und roster), `seasons/2027/history/calendar-2027` die vorläufige Terminliste. Nur die autorisierte Admin-Sitzung kann über die Oberfläche Änderungen auslösen.
 - Der 2026-Abschluss wird gelesen, nicht kopiert oder zurückgesetzt. Anwendung bleibt für Autodarts/Bierdienst und tatsächliche Spieltagserfassung 2027 in Vorbereitung; die Kader-Mitgliedschaft im Teilnahme-Frontend ersetzt keine Firestore-Sicherheitsregel. End-to-End-Test mit Live-Firebase ausstehend.
+
+
+## 1.3.0.9 – 30.12.2026
+Leere 2027-Platzhalter mit Einstellungen werden per Merge übernommen, sofern keinerlei vorhandener Kader, Ergebnis-, Historien- oder Bierdienstdaten erkannt werden. Die Saisonsteuerung läuft im eingebetteten Adminbereich. Sperrgründe und Sicherungsstatus sind sichtbar. Keine produktive Datenänderung durch Deployment; Live-Test ausstehend.

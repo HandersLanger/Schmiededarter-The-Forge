@@ -36,3 +36,7 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 - Manueller Wechsel über separate, admin-authentifizierte Saisonsteuerung. Firebase-Datenänderung erst bei Admin-Bestätigung. Vorhandene 2027-Daten werden nicht überschrieben.
 - Kader aus 2026 plus weitere Spielerprofile; 2027 startet mit Nullwerten, 2026 bleibt in Archiv und Gesamtstatistik. 43 vorläufige Dienstagstermine ohne Juli/August.
 - Syntax/Planungslogik geprüft, Live-Firebase- und Geräteprüfung offen. 2027-Spieltagsabschluss, Bierdienst, Autodarts, Push- und Voting-Integration bleiben separate Aufgaben.
+
+
+## 1.3.0.9 – 30.12.2026
+Leere 2027-Platzhalter mit Einstellungen werden per Merge übernommen, sofern keinerlei vorhandener Kader, Ergebnis-, Historien- oder Bierdienstdaten erkannt werden. Die Saisonsteuerung läuft im eingebetteten Adminbereich. Sperrgründe und Sicherungsstatus sind sichtbar. Keine produktive Datenänderung durch Deployment; Live-Test ausstehend.
