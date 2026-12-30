@@ -1,6 +1,16 @@
 {
-  "version": "1.4.0.1",
+  "version": "1.4.1.0",
   "history": [
+    {
+      "version": "1.4.1.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Bierdienst 2027",
+      "changes": [
+        "Beer Control: historische Startwerte nach Excel-Logik (Teilnahmen, Soll/Ist/Differenz), prüfbare Vorschau und explizite saisonbezogene Freigabe. 2026 bleibt unverändert.",
+        "Dynamische Rotation nach Erfüllung, stabile Losentscheidung bei Gleichstand, Freistellungen und freiwillige Übernahmen. Aktueller Bierdienst folgt den tatsächlichen Zusagen; erledigte Dienste bleiben unverändert.",
+        "Hinweis-Popup bei einer eigenen Anmeldung, die den Bierdienst auslöst. Push-Versand folgt separat. Neue Spieler ohne Vorgeschichte starten mit null Teilnahmen und Diensten."
+      ]
+    },
     {
       "version": "1.4.0.1",
       "date": "2026-12-30",
