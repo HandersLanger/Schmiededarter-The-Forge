@@ -25,6 +25,23 @@ function makeTile(name,description,selected,action,enabled){
   if(cat){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(ns,'path');path.setAttribute('d',cat.icon);svg.append(path);b.append(svg);}
   b.append(make('strong',name));if(description)b.append(make('small',description));b.onclick=action;return b;
 }
+// Firestore maps do not guarantee property order. Use the approved catalogue as the canonical visual order and retain DOM nodes while the phase is unchanged.
+function orderedVoteOptions(options,phase,category,catalogue){
+ const order=phase.startsWith('category')?catalogue.map(c=>c.name):(catalogue.find(c=>c.name===category)?.variants||[]);
+ const rank=new Map(order.map((name,i)=>[name,i]));
+ return [...new Set(options)].sort((a,b)=>(rank.get(a)??Infinity)-(rank.get(b)??Infinity)||a.localeCompare(b,'de'));
+}
+let renderedOptionKey='';
+function renderVoteOptions(){
+ const root=$('options'),phase=state.phase,options=orderedVoteOptions(state.options,phase,state.category,catalog);
+ const key=JSON.stringify([phase,options]);
+ if(renderedOptionKey!==key){
+  root.replaceChildren();
+  for(const name of options){const c=catalog.find(x=>x.name===name),tile=makeTile(name,c?.description,state.ownVote===name,()=>action('cast',{phase,choice:name}),state.canVote&&!busy);tile.dataset.choice=name;root.append(tile)}
+  renderedOptionKey=key;
+ }
+ for(const tile of root.children){tile.disabled=!state.canVote||busy;tile.setAttribute('aria-pressed',String(state.ownVote===tile.dataset.choice))}
+}
 function renderTally(root,rows,total){
   root.replaceChildren(make('h2','Stimmen · '+total));
   for(const r of rows){
@@ -37,7 +54,12 @@ function tick(){
   if(!state)return;
   const end=state.deadline??(state.phase==='waiting'?state.dates.categoryStart:state.phase==='variantWaiting'?state.dates.variantStart:null);
   const mins=end?Math.max(0,Math.ceil((end-(Date.now()+offset))/60000)):0;
-  $('remaining').textContent=end?'Noch '+Math.floor(mins/1440)+' T. '+Math.floor(mins%1440/60)+' Std. '+mins%60+' Min. · '+fmt.format(end):'';
+  const wait=state.phase==='waiting'||state.phase==='variantWaiting';
+  const countdown=end?'Noch '+Math.floor(mins/1440)+' T. '+Math.floor(mins%1440/60)+' Std. '+mins%60+' Min.':'';
+  const deadline=end?(wait?'Start: ':'Abstimmungsende: ')+fmt.format(end)+' Uhr':'';
+  if($('remaining').textContent!==countdown)$('remaining').textContent=countdown;
+  if($('voteDeadlineFull').textContent!==deadline)$('voteDeadlineFull').textContent=deadline;
+  show('remaining',!!end);show('voteDeadlineFull',!!end);
 }
 function configUI(){
   if(!admin||draft)return;
@@ -82,8 +104,7 @@ function render(){
   $('phase').textContent=phaseNames[state.phase]||state.phase;
   $('heading').textContent=state.phase.includes('Tie')?'IT’S A DECIDER!':state.phase==='category'?'Eure Stimme. Eure Schmiede.':state.phase==='variant'?'Jetzt wird’s konkret!':phaseNames[state.phase];
   $('info').textContent=state.canVote?(state.ownVote?'Deine Stimme: '+state.ownVote+' · Du kannst sie bis zum Ende ändern.':'Du hast noch nicht abgestimmt.'):(state.phase==='waiting'?'Die Wahl startet zum angegebenen Termin.':state.phase==='variantWaiting'?'Gewählte Kategorie: '+state.category+' · Die zweite Phase startet zum angegebenen Termin.':state.phase.endsWith('Admin')?'Keine gültige Stimme. Die Administration muss entscheiden.':'Die Abstimmung ist für dich schreibgeschützt.');
-  const opts=$('options');opts.replaceChildren();
-  for(const n of state.options){const c=catalog.find(x=>x.name===n);opts.append(makeTile(n,c?.description,state.ownVote===n,()=>action('cast',{phase:state.phase,choice:n}),state.canVote&&!busy));}
+  renderVoteOptions();
   show('withdraw',state.canVote&&!!state.ownVote);$('withdraw').disabled=busy;
   if(state.options.length){renderTally($('results'),state.tally,state.castCount);$('results').prepend(make('p',state.castCount+' von '+state.eligibleCount+' Stimmen abgegeben','muted'));}else $('results').replaceChildren();
   tick();
@@ -117,7 +138,7 @@ $('prepare').onclick=()=>{if(launch&&!launchReady){notify('Neuer Worker noch nic
 $('saveConfig').onclick=()=>draft&&action('configure',{config:draft});
 $('login').onsubmit=async e=>{e.preventDefault();notify('Anmeldung läuft …');try{const name=$('name').value.trim().toLowerCase().replace(/@the-forge\.invalid$/,'');await signInWithEmailAndPassword(auth,name+'@the-forge.invalid',$('password').value);$('password').value='';}catch{notify('Anmeldung fehlgeschlagen. Benutzername und Passwort prüfen.',true);}};
 $('logout').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{epoch++;state=null;draft=null;loaded=false;admin=u?.uid===identities.adminUid;busy=false;render();if(u){notify('Lade Abstimmung …');void refresh();}else notify('Bitte mit deinem Spielerprofil anmelden.');});
+onAuthStateChanged(auth,u=>{epoch++;state=null;draft=null;renderedOptionKey='';$('options').replaceChildren();loaded=false;admin=u?.uid===identities.adminUid;busy=false;render();if(u){notify('Lade Abstimmung …');void refresh();}else notify('Bitte mit deinem Spielerprofil anmelden.');});
 setInterval(()=>{if(state?.deadline&&Date.now()+offset>=state.deadline&&Date.now()-lastPoll>5000)void refresh();tick();},1000);
 setInterval(refresh,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});

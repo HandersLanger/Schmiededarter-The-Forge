@@ -50,3 +50,7 @@ Die laufende Spieltagshistorie liest das aktive Saisonjahr, zeigt zu Saisonbegin
 
 ## 1.3.0.11 – 30.12.2026
 Voting Control und reale, Worker-basierte Voting-Week-Kachel in Admin-/Spieler-App. Sonderfristen ausschließlich 2027-01-05 (02.01. und 05.01. 18 Uhr, sofortiger Losentscheid); reguläre Zyklen unverändert. Worker-Branch `feature/voting-week-2027` aktualisiert, 10 lokale Tests erfolgreich und HTTPS /health bestätigt. Echte Freigabe erfordert Admin-Aktion im Voting Control; Stimmen verbleiben im Worker und Firebase. Ergebnis liest offizielle modeDecisions. Push-Zustellung/Erinnerungen noch nicht angebunden; Zeitpunkte sind für Auftakt hinterlegt.
+
+
+## 1.3.0.12 – 30.12.2026
+Voting-Phase, Restlaufzeit und Deadline in voller Breite. Die Auswahlkacheln werden nach Katalog sortiert und bei identischer Phase/Optionen nicht neu aufgebaut. Dashboard zeigt zusammengefasste Teilnahme und bis zu drei führende Optionen für berechtigte Spieler sowie Admin. Sechs lokale Reihenfolge-/DOM-Identitätstests und JS-Syntaxprüfungen erfolgreich; realer Sichttest offen. Keine Änderung der Abstimmungsdaten, Fristen, Firebase-Regeln oder Worker-Logik.
