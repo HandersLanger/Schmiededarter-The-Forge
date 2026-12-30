@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>THE FORGE | Saisonwechsel</title>
 <style>:root{color-scheme:dark;--ink:#f4e9e1;--accent:#efa164;--muted:#c0afa1;--line:#684932;--good:#a1dbab}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 0,#452719,#1c1917 40%,#101010 85%);min-height:100vh;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px 16px 50px}header{border-bottom:2px solid #995731;padding:12px 0 16px;margin-bottom:16px}header small{color:var(--accent);font-weight:800;letter-spacing:.14em}h1{font-size:clamp(2rem,7vw,3rem);margin:2px 0;line-height:1.05}h2{font-size:1.2rem;margin:0 0 12px}p{margin:0 0 12px}a{color:#f9b883}.panel{padding:18px;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:linear-gradient(130deg,#2c2721,#1b1a18)}.muted{color:var(--muted)}.good{color:var(--good)}.warning{color:#ffc18c}.error{color:#ffb1a7}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #493a31;padding:10px 0}.row:last-child{border-bottom:0}.row strong{text-align:right;max-width:60%;overflow-wrap:anywhere}button,.action{font:inherit;font-weight:750;background:#c57945;color:#17100a;border:1px solid #eca770;padding:12px 15px;border-radius:5px;width:100%;margin:7px 0;cursor:pointer;display:block;text-align:center;text-decoration:none}button:disabled{opacity:.45;cursor:default}.secondary{background:none;color:#f0b78c;border-color:#94613f}.badge{display:inline-block;font-size:.8rem;border:1px solid #79593e;padding:3px 8px;border-radius:4px;color:#edb68d;margin-top:8px}button:focus-visible,a:focus-visible{outline:2px solid #ffc38c;outline-offset:3px}[hidden]{display:none!important}</style></head>
-<body><main><a href="../../testcenter.html">← Testcenter</a><header><small>THE FORGE · ADMIN</small><h1>Saisonwechsel 2027</h1><p class="muted">Sichern · Prüfen · Vorbereiten</p><span class="badge">Nur Lesezugriff · keine Datenänderungen</span></header>
+<body><main><a href="../../testcenter.html">← Testcenter</a><header><small>THE FORGE · ADMIN</small><h1>Saisonwechsel 2027</h1><p class="muted">Sichern · Prüfen · Vorbereiten</p><span class="badge">Admin · gesicherter Saisonwechsel</span></header>
 <section class="panel"><h2>Admin-Anmeldung</h2><p id="account" role="status">Anmeldung wird geprüft …</p><button id="refresh" disabled>Aktuellen Datenstand prüfen</button><a id="login" class="action secondary" href="../../?app=admin" hidden>Zum Admin-Login</a><p id="error" role="alert" class="error"></p></section>
 <section class="panel" id="results" hidden><h2>Saison 2026</h2><div id="old"></div><p class="muted" id="warning"></p><button id="download" disabled>JSON-Sicherung 2026 und 2027 herunterladen</button><p class="muted">Die Sicherung enthält die geladenen Saisondokumente, Spieltagshistorien und Bierdienst-Einträge. Sie bleibt auf deinem Gerät. Während der Prüfung keine anderen Änderungen vornehmen.</p><a class="action secondary" href="../../?app=admin">Zum offiziellen Saisonabschluss</a></section>
 <section class="panel" id="next" hidden><h2>Saison 2027</h2><div id="new"></div><p class="warning" id="nextHint"></p></section>
-<section class="panel"><h2>Reihenfolge</h2><ol><li>Daten prüfen und JSON-Sicherung herunterladen.</li><li>In der bestehenden Admin-App „Saisonabschluss Liga“ öffnen; Stand und Monatswertung prüfen, 05.01.2027 eintragen und Abschluss bzw. Termin speichern.</li><li>Diese Seite erneut prüfen. Die Saison 2027 wird erst nach Bestätigung separat vorbereitet.</li></ol></section>
+<section class="panel" id="rosterPanel" hidden><h2>Saisonsteuerung &amp; Kader</h2><p id="activeLabel"></p><p id="rosterHint" class="muted"></p><div id="rosterChoices"></div><a class="action secondary" href="../../?app=admin">Spielerverwaltung öffnen / Stefan anlegen</a><button id="prepare" disabled>Kader 2027 vorbereiten</button><button id="appendRoster" hidden disabled>Ausgewählte Spieler ergänzen</button><button id="activate" disabled>Saison 2027 aktivieren</button><p id="operation" role="status" class="warning"></p></section><section class="panel"><h2>Reihenfolge</h2><ol><li>Daten prüfen und JSON-Sicherung herunterladen.</li><li>In der bestehenden Admin-App „Saisonabschluss Liga“ öffnen; Stand und Monatswertung prüfen, 05.01.2027 eintragen und Abschluss bzw. Termin speichern.</li><li>Diese Seite erneut prüfen. Kader auswählen, vorbereiten und anschließend ausdrücklich aktivieren.</li></ol></section>
 </main><script type="module">
+import * as sc from '../../season-control.mjs';
 const $=id=>document.getElementById(id);
-let db,auth,adminUid,store=null,request=0,api=null;
+let db,auth,adminUid,store=null,request=0,api=null,profiles=[],control=null,backup=false,busy=false;
 function row(root,label,value,cls=''){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=String(value);if(cls)b.className=cls;d.append(a,b);root.append(d)}
 function data(s){return {exists:s.exists(),data:s.exists()?s.data():null}}
 function list(s){return s.docs.map(d=>({id:d.id,data:d.data()}))}
 function authOk(){return !!auth?.currentUser&&auth.currentUser.uid===adminUid}
-function clear(){store=null;$('download').disabled=true;$('results').hidden=true;$('next').hidden=true}
+function clear(){store=null;backup=false;$('rosterPanel').hidden=true;$('download').disabled=true;$('results').hidden=true;$('next').hidden=true}
 async function inspect(){
  if(!authOk())return;
  const uid=auth.currentUser.uid,seq=++request;clear();$('refresh').disabled=true;$('error').textContent='';$('account').textContent='Lese aktuelle Firestore-Daten …';
@@ -23,7 +24,7 @@ async function inspect(){
    const [root,hist,beer]=await Promise.all([getDocFromServer(doc(db,'seasons',y)),getDocsFromServer(collection(db,'seasons',y,'history')),getDocsFromServer(collection(db,'beerSeasons',y,'duties'))]);
    return {year:y,root:data(root),history:list(hist),beerDuties:list(beer)};
   }));
-  const roster=await getDocsFromServer(collection(db,'players'));
+  const [roster,cs]=await Promise.all([getDocsFromServer(collection(db,'players')),getDocFromServer(doc(db,'seasons','control'))]);
   if(seq!==request||!authOk()||auth.currentUser.uid!==uid)return;
   const [old,next]=results,oldData=old.root.data||{},nextData=next.root.data||{};
   const raw=old.history.find(x=>x.id==='import-2026-12-08')?.data?.payloadJson;
@@ -46,13 +47,81 @@ async function inspect(){
   row(newRoot,'Historien-Dokumente',next.history.length);row(newRoot,'Bierdienst-Einträge',next.beerDuties.length);
   row(newRoot,'Aktive Spielerprofile',active);row(newRoot,'Geplanter Start','05.01.2027');
   $('nextHint').textContent=next.root.exists||next.history.length||next.beerDuties.length?'2027 enthält bereits Daten oder Einträge. Nichts überschreiben, bevor diese überprüft sind.':'2027 ist leer. Die Initialisierung erfolgt erst nach Prüfung des 2026-Abschlusses und der Jahreslogik.';
-  store={schema:'forge-season-review-v1',capturedAt:new Date().toISOString(),seasons:results};
+  profiles=roster.docs.map(d=>({id:d.id,nickname:d.data().nickname,archived:!!d.data().archived}));control=cs.data()||null;
+  store={schema:'forge-season-review-v1',capturedAt:new Date().toISOString(),seasons:results,control};
+  renderRoster();
   $('results').hidden=false;$('next').hidden=false;$('download').disabled=false;$('account').textContent='Admin bestätigt · Daten vom Server gelesen.';
  }catch(e){if(seq===request){$('error').textContent='Prüfung nicht vollständig: '+(e.code||e.message||'Unbekannter Fehler');$('account').textContent='Sicherung noch nicht bereit.'}}
  finally{if(seq===request)$('refresh').disabled=!authOk()}
 }
+
+const oldPayload=o=>JSON.parse(o.history.find(x=>x.id===sc.historyId('2026'))?.data?.payloadJson||'null');
+const nextPayload=o=>JSON.parse(o.history.find(x=>x.id===sc.historyId('2027'))?.data?.payloadJson||'null');
+function currentSelection(){return [...$('rosterChoices').querySelectorAll('input:checked:not(:disabled)')].map(e=>e.value)}
+function updateActions(){
+ if(!store)return;
+ const [o,n]=store.seasons,own=n.root.data?.seasonSeedVersion===1;
+ const empty=!n.root.exists&&!n.history.length&&!n.beerDuties.length;
+ const issue=sc.archiveIssue(o.root.data,oldPayload(o));
+ const valid=own&&!sc.activationIssue(control,o.root.data,oldPayload(o),n.root.data,nextPayload(n));
+ $('prepare').disabled=busy||!backup||!empty||!!issue||sc.activeFrom(control)!=='2026'||!currentSelection().length;
+ $('activate').disabled=busy||!backup||!valid;
+ $('appendRoster').hidden=!own;
+ $('appendRoster').disabled=busy||!backup||!own||!currentSelection().length;
+ $('refresh').disabled=busy||!authOk();
+}
+function renderRoster(){
+ const [o,n]=store.seasons,own=n.root.data?.seasonSeedVersion===1;
+ const active=sc.activeFrom(control),existing=new Set((n.root.data?.rows||[]).map(r=>sc.canonical(r.name)));
+ $('rosterPanel').hidden=false;$('activeLabel').textContent='Aktive Saison: '+active;
+ const issue=sc.archiveIssue(o.root.data,oldPayload(o));
+ $('rosterHint').textContent=issue|| (own?'Vorhandene Kaderspieler sind markiert. Neue Profile können ergänzt werden.':n.root.exists||n.history.length||n.beerDuties.length?'2027 enthält fremde oder bisherige Daten. Es wird nichts überschrieben.':'Die Spieler der 2026-Tabelle sind vorausgewählt. Neue und weitere Profile kannst du hinzufügen. Alle starten ohne Ligapunkte. 43 vorläufige Dienstags-Termine, Sommerpause Juli/August.');
+ $('rosterChoices').replaceChildren();
+ for(const opt of sc.rosterOptions(o.root.data?.rows,profiles)){
+  const label=document.createElement('label');label.className='row';
+  const name=document.createElement('span');name.textContent=opt.name+(opt.archived?' · archiviert':opt.former?' · Saison 2026':' · neues/weiteres Profil');
+  const box=document.createElement('input');box.type='checkbox';box.value=opt.key;box.checked=own?existing.has(opt.key):opt.selected;box.disabled=opt.archived||(own&&existing.has(opt.key));box.onchange=updateActions;label.append(name,box);$('rosterChoices').append(label);
+ }
+ updateActions();
+}
+async function mutate(kind){
+ if(!authOk()||!store||!backup||busy)return;
+ const button=$(kind==='prepare'?'prepare':kind==='append'?'appendRoster':'activate');if(button.disabled)return;
+ const keys=currentSelection(),uid=auth.currentUser.uid;
+ if(!confirm(kind==='activate'?'Saison 2027 jetzt verbindlich aktivieren? 2026 bleibt im Archiv.':kind==='prepare'?'Saison 2027 mit '+keys.length+' Spielern und Nullwerten vorbereiten?':'Ausgewählte Spieler zur Saison 2027 hinzufügen?'))return;
+ busy=true;updateActions();$('operation').textContent='Bitte warten …';
+ try{
+  const {doc,collection,getDocsFromServer,runTransaction}=api;
+  const oldRef=doc(db,'seasons','2026'),oldHist=doc(db,'seasons','2026','history',sc.historyId('2026')),nextRef=doc(db,'seasons','2027'),nextHist=doc(db,'seasons','2027','history',sc.historyId('2027')),ctrl=doc(db,'seasons','control');
+  const [rosterSnap,histSnap,beerSnap]=await Promise.all([getDocsFromServer(collection(db,'players')),getDocsFromServer(collection(db,'seasons','2027','history')),getDocsFromServer(collection(db,'beerSeasons','2027','duties'))]);
+  const fresh=rosterSnap.docs.map(p=>({id:p.id,nickname:p.data().nickname,archived:!!p.data().archived}));
+  await runTransaction(db,async tx=>{
+   if(!authOk()||auth.currentUser.uid!==uid)throw Error('Admin-Sitzung geändert.');
+   const [a,b,c,d,e]=await Promise.all([tx.get(oldRef),tx.get(oldHist),tx.get(nextRef),tx.get(nextHist),tx.get(ctrl)]);
+   const old=a.data(),payload=JSON.parse(b.data()?.payloadJson||'null'),next=c.data(),hist=JSON.parse(d.data()?.payloadJson||'null'),pointer=e.data(),now=new Date().toISOString();
+   if(kind==='prepare'){
+    if(sc.activeFrom(pointer)!=='2026')throw Error('Aktive Saison wurde geändert.');
+    const plan=sc.plan2027({old,payload,profiles:fresh,selected:keys,existing:c.exists(),existingHistory:d.exists()||!histSnap.empty,existingDuties:!beerSnap.empty,now});
+    tx.set(nextRef,plan.root);tx.set(nextHist,{payloadJson:JSON.stringify(plan.history),asOf:now});
+   }else if(kind==='activate'){
+    const issue=sc.activationIssue(pointer,old,payload,next,hist);if(issue)throw Error(issue);
+    tx.set(ctrl,{activeSeason:'2027',previousSeason:'2026',switchedAt:now,archivedSeasons:['2025','2026']},{merge:true});tx.update(nextRef,{seasonStatus:'active',activatedAt:now});
+   }else{
+    if(next?.seasonSeedVersion!==1||!['prepared','active'].includes(next.seasonStatus))throw Error('Kein verwalteter 2027-Kader.');
+    const options=sc.rosterOptions(old?.rows,fresh),existing=new Set(next.rows.map(r=>sc.canonical(r.name)));
+    const added=keys.map(k=>options.find(o=>o.key===k));if(!added.length||added.some(o=>!o||o.archived||existing.has(o.key)))throw Error('Kader hat sich geändert. Bitte neu prüfen.');
+    tx.update(nextRef,{rows:[...next.rows,...added.map(o=>({name:o.name,games:0,wins:0,dayWins:0,monthWins:0,originalPoints:0,originalRank:1}))],roster:[...(next.roster||[]),...added.map(o=>({name:o.name,playerId:o.playerId}))]});
+   }
+  });
+  $('operation').textContent=kind==='activate'?'Saison 2027 ist jetzt aktiv.':kind==='prepare'?'Kader erfolgreich vorbereitet. Bitte erneut sichern und dann aktivieren.':'Kader wurde ergänzt.';
+  await inspect();
+ }catch(e){$('operation').textContent='Keine Bestätigung der Änderung: '+(e.message||e.code);}
+ finally{busy=false;updateActions();}
+}
+$('prepare').onclick=()=>mutate('prepare');$('activate').onclick=()=>mutate('activate');$('appendRoster').onclick=()=>mutate('append');
+
 $('refresh').onclick=inspect;
-$('download').onclick=()=>{if(!store||!authOk())return;const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='THE-FORGE-Saisonwechsel-Sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$('download').onclick=()=>{if(!store||!authOk())return;const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='THE-FORGE-Saisonwechsel-Sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();backup=true;updateActions();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 try{
  const {app}=await import('../../firebase-config.js');
  const {getAuth,onAuthStateChanged}=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');

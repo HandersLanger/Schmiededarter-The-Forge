@@ -33,3 +33,8 @@ Die vollständige Dateiliste und weitere Modulzuordnungen sind noch nicht verifi
 - Neuanlage, erneutes Öffnen, Rundenabschluss, Rücknahme, Jokerwahl und bestätigtes Zurücksetzen synchronisieren; Konfliktprüfung verhindert das Überschreiben eines neueren bzw. fremden Events. Bei Netzwerkfehlern bleibt das Turnier lokal spielbar, die Synchronisierung wird wiederholt. Ein leerer Entwurf löscht niemals veröffentlichte Daten.
 - `grand-score-live.test.mjs`: Projektion, Synchronisierungsgrenzen, Konflikte, Reset, Wiedergabe, Rundenergebnisse, Navigation und Integration; reale Firebase-Verbindung muss auf dem Admin-Gerät geprüft werden.
 
+
+
+## Saisonsteuerung 2027 (30.12.2026)
+- `season-control.mjs` enthält explizite, deterministische Prüfungen und Planung. `testcenter/season-rollover/index.html` ist die Admin-Saisonsteuerung, mit lokaler JSON-Sicherung und transaktionalen Firestore-Schreibvorgängen. `seasons/control.activeSeason` ist die manuelle Saisonreferenz (Default 2026). `seasons/2027` enthält den Kader (rows und roster), `seasons/2027/history/calendar-2027` die vorläufige Terminliste. Nur die autorisierte Admin-Sitzung kann über die Oberfläche Änderungen auslösen.
+- Der 2026-Abschluss wird gelesen, nicht kopiert oder zurückgesetzt. Anwendung bleibt für Autodarts/Bierdienst und tatsächliche Spieltagserfassung 2027 in Vorbereitung; die Kader-Mitgliedschaft im Teilnahme-Frontend ersetzt keine Firestore-Sicherheitsregel. End-to-End-Test mit Live-Firebase ausstehend.

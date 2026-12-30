@@ -30,3 +30,9 @@ Zuerst diese Datei und ARCHITECTURE.md lesen, bei UI-Aufgaben DESIGN_GUIDE.md. N
 
 ## 1.3.0.4 – Saisonabschluss Speicherfix
 - Tatsächlich gemeldeten Firestore-Fehler „Nested arrays are not supported“ im Recap-Award-Datenformat beseitigt. Automatische/manuelle Veröffentlichung und Monatsanzeige mit kompatibler Datenstruktur lokal geprüft; produktive Verbuchung noch nicht verifiziert.
+
+
+## 2026-12-30 – Saisonsteuerung 1.3.0.8
+- Manueller Wechsel über separate, admin-authentifizierte Saisonsteuerung. Firebase-Datenänderung erst bei Admin-Bestätigung. Vorhandene 2027-Daten werden nicht überschrieben.
+- Kader aus 2026 plus weitere Spielerprofile; 2027 startet mit Nullwerten, 2026 bleibt in Archiv und Gesamtstatistik. 43 vorläufige Dienstagstermine ohne Juli/August.
+- Syntax/Planungslogik geprüft, Live-Firebase- und Geräteprüfung offen. 2027-Spieltagsabschluss, Bierdienst, Autodarts, Push- und Voting-Integration bleiben separate Aufgaben.

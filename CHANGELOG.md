@@ -1,5 +1,11 @@
 # THE FORGE – Changelog
 
+## 1.3.0.8 – 30.12.2026
+- Admin-Saisonsteuerung mit Sicherung, Kader-Auswahl, getrenntem Vorbereiten und Aktivieren sowie späterem Ergänzen.
+- Aktive Saison über `seasons/control` statt Kalenderjahr; 2026-Abschluss bleibt archiviert.
+- 2027-Anlage nur bei leeren Zieldokumenten und geprüftem Abschluss; 43 vorläufige Kalendertage. Kein automatischer Datenwechsel durch Deployment.
+- Syntaxprüfung und simulierte Planungs-/Schutzprüfungen erfolgreich; realer Firebase-End-to-End-Test durch Admin ausstehend. Spieltagserfassung, Bierdienst und Autodarts 2027 nicht freigegeben.
+
 ## 1.3.0.7 – 29.12.2026
 - The Grand Score im Spieler-Dashboard: Live-Wertung, Teams, Rundenergebnisse, Joker, Anwurfreihenfolge und Siegerpodest.
 - Transaktionale Veröffentlichung bestätigter Turnierdaten aus der Admin-App; keine Änderung an Ligadaten oder Wertungsregeln.
