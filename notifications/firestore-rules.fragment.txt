@@ -1,0 +1,41 @@
+// THE FORGE 1.7.0.0 — innerhalb match /databases/{database}/documents einfügen.
+// Bestehende Regeln nicht ersetzen. Der Worker darf nur Testnachrichten erstellen.
+function forgeNotifyMember(uid) {
+  return request.auth != null && request.auth.uid == uid && (
+    uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2' ||
+    uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+    exists(/databases/$(database)/documents/members/$(uid))
+  );
+}
+function forgeNotifyValidPrefs() {
+  let d = request.resource.data;
+  return d.keys().hasOnly(['push', 'categories']) &&
+    d.push is bool && d.categories is map &&
+    d.categories.keys().hasOnly(['attendance', 'beer', 'voting', 'results', 'achievements']) &&
+    d.categories.attendance is bool && d.categories.beer is bool &&
+    d.categories.voting is bool && d.categories.results is bool &&
+    d.categories.achievements is bool;
+}
+match /forgeNotificationPrefs/{uid} {
+  allow get: if forgeNotifyMember(uid);
+  allow create, update: if forgeNotifyMember(uid) && forgeNotifyValidPrefs();
+}
+match /forgeNotificationInbox/{uid}/items/{itemId} {
+  allow read: if forgeNotifyMember(uid);
+  allow update: if forgeNotifyMember(uid) &&
+    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+    request.resource.data.read == true;
+  allow create: if request.auth != null &&
+    request.auth.uid == 'j2unmpcVz6c4HdThDKBPgVa7PFG2' &&
+    (uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2' ||
+     uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+     exists(/databases/$(database)/documents/members/$(uid))) &&
+    itemId.matches('test-[0-9]+') &&
+    request.resource.data.keys().hasOnly(['category','title','body','createdAt','read','details']) &&
+    request.resource.data.category == 'test' &&
+    request.resource.data.title is string && request.resource.data.title.size() <= 100 &&
+    request.resource.data.body is string && request.resource.data.body.size() <= 500 &&
+    request.resource.data.createdAt is int &&
+    request.resource.data.read == false &&
+    request.resource.data.details is list && request.resource.data.details.size() == 0;
+}

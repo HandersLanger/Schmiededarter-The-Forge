@@ -1,6 +1,17 @@
 {
-  "version": "1.6.1.0",
+  "version": "1.7.0.0",
   "history": [
+    {
+      "version": "1.7.0.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Benachrichtigungszentrale – Stufe 1",
+      "changes": [
+        "Mein Bereich: echtes kontobezogenes Firestore-Postfach mit Glocke, Ungelesen-Zähler, Kategorien und Lesestatus. Persönliche Push-Präferenzen mit globalem Opt-out und Einstellungen pro Kategorie; noch kein aktiver Geräte-Push.",
+        "Testversand über den bestehenden Cloudflare-Worker ausschließlich ins eigene Postfach; begrenzt auf eine Testnachricht je Minute und Konto. Kein Broadcast, keine automatischen Erinnerungen und keine FCM-Zustellung in dieser Stufe.",
+        "Matchday Control: Datum in Schmiededarter-Optik und daneben der tatsächlich offiziell gewählte Spielmodus; wenn offen: Da sind wir uns noch nicht so einig …",
+        "Firestore-Regelerweiterung erforderlich; bestehende Liga-, Bierdienst- und Abstimmungsdaten werden nicht verändert."
+      ]
+    },
     {
       "version": "1.6.1.0",
       "date": "2026-12-30",
