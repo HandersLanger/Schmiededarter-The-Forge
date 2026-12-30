@@ -54,3 +54,7 @@ Voting Control und reale, Worker-basierte Voting-Week-Kachel in Admin-/Spieler-A
 
 ## 1.3.0.12 – 30.12.2026
 Voting-Phase, Restlaufzeit und Deadline in voller Breite. Die Auswahlkacheln werden nach Katalog sortiert und bei identischer Phase/Optionen nicht neu aufgebaut. Dashboard zeigt zusammengefasste Teilnahme und bis zu drei führende Optionen für berechtigte Spieler sowie Admin. Sechs lokale Reihenfolge-/DOM-Identitätstests und JS-Syntaxprüfungen erfolgreich; realer Sichttest offen. Keine Änderung der Abstimmungsdaten, Fristen, Firebase-Regeln oder Worker-Logik.
+
+
+## 1.3.0.13 – 30.12.2026
+Abstimmungsübersicht auf Admin- und Spieler-Dashboard als horizontales Balkendiagramm (bis zu drei führende Optionen; Prozentanteile bezogen auf alle abgegebenen Stimmen, Teilnahme bezogen auf Wahlberechtigte). Null-Stimmen-Fall und mehr als drei Optionen berücksichtigt. 9 lokale Berechnungschecks und JS-Syntaxprüfung bestanden; Sichtprüfung in installierter App offen. Keine Daten- oder Abstimmungsänderung.

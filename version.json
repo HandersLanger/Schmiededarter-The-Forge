@@ -1,6 +1,15 @@
 {
-  "version": "1.3.0.12",
+  "version": "1.3.0.13",
   "history": [
+    {
+      "version": "1.3.0.13",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Voting-Diagramm",
+      "changes": [
+        "Kompaktes horizontales Balkendiagramm der führenden Optionen mit Stimmenzahl und prozentualem Anteil aller gültigen Stimmen.",
+        "Separate Wahlbeteiligung mit Stimmenanzahl, Prozent und Fortschrittsbalken."
+      ]
+    },
     {
       "version": "1.3.0.12",
       "date": "2026-12-30",
