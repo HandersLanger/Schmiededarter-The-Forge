@@ -1,6 +1,14 @@
 {
-  "version": "1.5.0.0",
+  "version": "1.5.0.1",
   "history": [
+    {
+      "version": "1.5.0.1",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Schlichte anklickbare Spielernamen",
+      "changes": [
+        "Spielernamen in kompakter und vollständiger Ligatabelle wieder als normaler Text ohne Kachel, Rahmen oder zusätzliche Höhe. Die Tour Card bleibt per Namensklick erreichbar."
+      ]
+    },
     {
       "version": "1.5.0.0",
       "date": "2026-12-30",
