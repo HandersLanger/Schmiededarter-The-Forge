@@ -1,0 +1,19 @@
+// THE FORGE 1.8.0.0 — ADD inside match /databases/{database}/documents.
+// Keep existing notification inbox and preference rules.
+match /forgePushDevices/{deviceId} {
+  allow get, delete: if request.auth != null &&
+    request.auth.uid == 'j2unmpcVz6c4HdThDKBPgVa7PFG2';
+  allow create, update: if request.auth != null &&
+    request.auth.uid == 'j2unmpcVz6c4HdThDKBPgVa7PFG2' &&
+    deviceId.matches('[a-f0-9]{64}') &&
+    request.resource.data.keys().hasOnly(['uid','token','updatedAt','lastTestAt']) &&
+    request.resource.data.uid is string &&
+    (request.resource.data.uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2' ||
+     request.resource.data.uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+     exists(/databases/$(database)/documents/members/$(request.resource.data.uid))) &&
+    request.resource.data.token is string &&
+    request.resource.data.token.size() >= 40 &&
+    request.resource.data.token.size() <= 4096 &&
+    request.resource.data.updatedAt is int &&
+    request.resource.data.lastTestAt is int;
+}

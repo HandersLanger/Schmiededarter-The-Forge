@@ -1,6 +1,16 @@
 {
-  "version": "1.7.0.1",
+  "version": "1.8.0.0",
   "history": [
+    {
+      "version": "1.8.0.0",
+      "date": "2026-12-30",
+      "title": "THE FORGE · Push-Geräteanbindung und Pilotversand",
+      "changes": [
+        "Benachrichtigungszentrale startet mit ungelesenen Nachrichten. Gelesene verschwinden aus dieser Ansicht; unter Alle bleiben sie erhalten.",
+        "Firebase Cloud Messaging mit expliziter Geräteverbindung und gemeinsamem Service Worker. Push-Test nur für Hansi und Admin und nur an verbundenes eigenes Gerät; kontoweiter Opt-out, Gerät trennen, erneute Registrierung, Testlimit pro Minute.",
+        "Keine automatische oder gruppenweite Push-Zustellung; FCM-Annahme und tatsächlicher Geräteempfang werden getrennt angezeigt. Cloudflare Runtime-Konfiguration und zusätzliche Firestore-Regel erforderlich."
+      ]
+    },
     {
       "version": "1.7.0.1",
       "date": "2026-12-30",
