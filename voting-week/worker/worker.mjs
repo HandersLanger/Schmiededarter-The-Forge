@@ -124,13 +124,25 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
    }
    err(409,'conflict','Gleichzeitige Änderung. Bitte erneut versuchen.');
  }
+ // A real Firestore test item for the authenticated requester only. No FCM or broadcast.
+ async function notificationTest(env,uid,token,d){
+   if(d.action!=='test-inbox'||Object.keys(d).some(k=>k!=='action'))err(400,'invalid-argument','Ungültige Testaktion.');
+   if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid))err(403,'permission-denied','Ungültiges Konto.');
+   if(uid!==identities.adminUid&&uid!==identities.hansiUid){
+     try{await json(ROOT+'/members/'+safePart(uid),{headers:headers(token)});}catch(e){if(e.status===403||e.status===404)err(403,'permission-denied','Nur Forge-Mitglieder dürfen das testen.');throw e;}
+   }
+   const t=now(),id='test-'+Math.floor(t/60000);
+   const item={category:'test',title:'THE FORGE · Testnachricht',body:'Deine Benachrichtigungszentrale ist verbunden. Diese Nachricht wurde nur an dein eigenes Postfach gesendet.',createdAt:t,read:false,details:[]};
+   try{await commit(env,[docWrite('forgeNotificationInbox/'+uid+'/items',id,item,{exists:false})]);}catch(e){if(['ALREADY_EXISTS','FAILED_PRECONDITION'].includes(e.code))return {created:false,duplicate:true};throw e;}
+   return {created:true,duplicate:false};
+ }
  const response=(data,status=200,origin=ORIGIN)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'}});
  async function handle(request,env){
    const origin=request.headers.get('Origin');
    if(new URL(request.url).pathname==='/health'&&request.method==='GET')return new Response(JSON.stringify({ok:true,version:'2027-launch-v2',launch:engine.schedule('2027-01-05')}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN}});
    if(origin!==ORIGIN)return response({error:{code:'permission-denied',message:'Nicht freigegebene Herkunft.'}},403);
    const path=new URL(request.url).pathname;
-   if(path!=='/voting')return response({error:{code:'not-found',message:'Unbekannter Endpunkt.'}},404);
+   if(path!=='/voting'&&path!=='/notifications')return response({error:{code:'not-found',message:'Unbekannter Endpunkt.'}},404);
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Vary':'Origin'}});
    if(request.method!=='POST')return response({error:{code:'method-not-allowed',message:'Nur POST.'}},405);
    try{
@@ -140,12 +152,13 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random}={}){
      const raw=await request.text();if(raw.length>16000)err(413,'invalid-argument','Anfrage zu groß.');
      let d;try{d=JSON.parse(raw);}catch{err(400,'invalid-argument','Ungültige Anfrage.');}
      if(!d||typeof d!=='object'||Array.isArray(d))err(400,'invalid-argument','Ungültige Anfrage.');
+     if(path==='/notifications')return response({data:await notificationTest(env,uid,token,d)});
      const id=d.cycle||'2027-01',action=d.action;
      if(!validId(id)||!['state','cast','configure','decide','prepare','rescheduleLaunch'].includes(action))err(400,'invalid-argument','Ungültige Aktion.');
      if(['prepare','configure','decide','rescheduleLaunch'].includes(action)&&!admin)err(403,'permission-denied','Nur die Administration darf das.');
      if(action==='prepare')await prepare(env,id,d,token);
      return response({data:await mutate(env,id,uid,admin,action,d)});
-   }catch(e){const expected=e instanceof ApiError;return response({error:{code:expected?e.code:'internal',message:expected?e.message:'Voting Week konnte nicht verarbeitet werden.'}},expected?e.status:500);}
+   }catch(e){const expected=e instanceof ApiError;return response({error:{code:expected?e.code:'internal',message:expected?e.message:path==='/notifications'?'Testnachricht konnte nicht verarbeitet werden.':'Voting Week konnte nicht verarbeitet werden.'}},expected?e.status:500);}
  }
  async function runClock(env){
    checkEnv(env);

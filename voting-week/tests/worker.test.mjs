@@ -24,6 +24,7 @@ function fixture(){
    if(u.pathname.endsWith('/members')||u.pathname.endsWith('/players')){
      assert.equal(bearer,'admin');const col=u.pathname.split('/').pop();return send({documents:[...docs.values()].filter(d=>d.name.includes('/documents/'+col+'/'))});
    }
+   if(u.pathname.endsWith('/members/friend')&&bearer==='friend')return send(docs.get(docName('members/friend')));if(u.pathname.endsWith('/members/guest')&&bearer==='guest')return send({error:{status:'NOT_FOUND'}},404);
    assert.equal(bearer,'bot','Only scoped technical account writes voting data');
    if(u.pathname.endsWith(':commit')){
      if(collision){collision=false;return send({error:{status:'FAILED_PRECONDITION'}},400);}
@@ -66,3 +67,5 @@ test('deadlines, CAS retry, scheduled transitions, atomic one-time result',async
  assert.equal((await x.call('friend','cast',{phase:'category',choice:'X01'})).status,409);
  assert.equal(x.finalWrites(),1);
 });
+
+test('notification test is own inbox, member only, deterministic dedupe, no voting writes',async()=>{const x=fixture();async function call(token,body,requestOrigin=origin){const r=await x.worker.fetch(new Request('https://worker.example/notifications',{method:'POST',headers:{Origin:requestOrigin,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);return {status:r.status,...await r.json()}}assert.equal((await call('bad',{action:'test-inbox'})).status,401);assert.equal((await call('guest',{action:'test-inbox'})).status,403);assert.equal((await call('friend',{action:'test-inbox',uid:'victim'})).status,400);assert.equal((await call('friend',{action:'test-inbox'},'https://example.com')).status,403);assert.equal((await call('friend',{action:'test-inbox'})).data.created,true);assert.equal((await call('friend',{action:'test-inbox'})).data.duplicate,true);assert.equal((await call('hansi',{action:'test-inbox'})).data.created,true);const docs=[...x.docs.values()].filter(d=>d.name.includes('/forgeNotificationInbox/'));assert.equal(docs.length,2);assert(docs.some(d=>d.name.includes('/forgeNotificationInbox/friend/items/test-')));assert(docs.some(d=>d.name.includes('/forgeNotificationInbox/'+identities.hansiUid+'/items/test-')));assert(docs.every(d=>decoded(d).category==='test'&&decoded(d).read===false));assert.equal(x.finalWrites(),0);});
