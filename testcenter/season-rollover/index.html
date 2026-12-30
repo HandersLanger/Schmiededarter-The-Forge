@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>THE FORGE | Saisonwechsel</title>
+<style>:root{color-scheme:dark;--ink:#f4e9e1;--accent:#efa164;--muted:#c0afa1;--line:#684932;--good:#a1dbab}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 0,#452719,#1c1917 40%,#101010 85%);min-height:100vh;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px 16px 50px}header{border-bottom:2px solid #995731;padding:12px 0 16px;margin-bottom:16px}header small{color:var(--accent);font-weight:800;letter-spacing:.14em}h1{font-size:clamp(2rem,7vw,3rem);margin:2px 0;line-height:1.05}h2{font-size:1.2rem;margin:0 0 12px}p{margin:0 0 12px}a{color:#f9b883}.panel{padding:18px;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:linear-gradient(130deg,#2c2721,#1b1a18)}.muted{color:var(--muted)}.good{color:var(--good)}.warning{color:#ffc18c}.error{color:#ffb1a7}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #493a31;padding:10px 0}.row:last-child{border-bottom:0}.row strong{text-align:right;max-width:60%;overflow-wrap:anywhere}button,.action{font:inherit;font-weight:750;background:#c57945;color:#17100a;border:1px solid #eca770;padding:12px 15px;border-radius:5px;width:100%;margin:7px 0;cursor:pointer;display:block;text-align:center;text-decoration:none}button:disabled{opacity:.45;cursor:default}.secondary{background:none;color:#f0b78c;border-color:#94613f}.badge{display:inline-block;font-size:.8rem;border:1px solid #79593e;padding:3px 8px;border-radius:4px;color:#edb68d;margin-top:8px}button:focus-visible,a:focus-visible{outline:2px solid #ffc38c;outline-offset:3px}[hidden]{display:none!important}</style></head>
+<body><main><a href="../../testcenter.html">← Testcenter</a><header><small>THE FORGE · ADMIN</small><h1>Saisonwechsel 2027</h1><p class="muted">Sichern · Prüfen · Vorbereiten</p><span class="badge">Nur Lesezugriff · keine Datenänderungen</span></header>
+<section class="panel"><h2>Admin-Anmeldung</h2><p id="account" role="status">Anmeldung wird geprüft …</p><button id="refresh" disabled>Aktuellen Datenstand prüfen</button><a id="login" class="action secondary" href="../../?app=admin" hidden>Zum Admin-Login</a><p id="error" role="alert" class="error"></p></section>
+<section class="panel" id="results" hidden><h2>Saison 2026</h2><div id="old"></div><p class="muted" id="warning"></p><button id="download" disabled>JSON-Sicherung 2026 und 2027 herunterladen</button><p class="muted">Die Sicherung enthält die geladenen Saisondokumente, Spieltagshistorien und Bierdienst-Einträge. Sie bleibt auf deinem Gerät. Während der Prüfung keine anderen Änderungen vornehmen.</p><a class="action secondary" href="../../?app=admin">Zum offiziellen Saisonabschluss</a></section>
+<section class="panel" id="next" hidden><h2>Saison 2027</h2><div id="new"></div><p class="warning" id="nextHint"></p></section>
+<section class="panel"><h2>Reihenfolge</h2><ol><li>Daten prüfen und JSON-Sicherung herunterladen.</li><li>In der bestehenden Admin-App „Saisonabschluss Liga“ öffnen; Stand und Monatswertung prüfen, 05.01.2027 eintragen und Abschluss bzw. Termin speichern.</li><li>Diese Seite erneut prüfen. Die Saison 2027 wird erst nach Bestätigung separat vorbereitet.</li></ol></section>
+</main><script type="module">
+const $=id=>document.getElementById(id);
+let db,auth,adminUid,store=null,request=0,api=null;
+function row(root,label,value,cls=''){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=String(value);if(cls)b.className=cls;d.append(a,b);root.append(d)}
+function data(s){return {exists:s.exists(),data:s.exists()?s.data():null}}
+function list(s){return s.docs.map(d=>({id:d.id,data:d.data()}))}
+function authOk(){return !!auth?.currentUser&&auth.currentUser.uid===adminUid}
+function clear(){store=null;$('download').disabled=true;$('results').hidden=true;$('next').hidden=true}
+async function inspect(){
+ if(!authOk())return;
+ const uid=auth.currentUser.uid,seq=++request;clear();$('refresh').disabled=true;$('error').textContent='';$('account').textContent='Lese aktuelle Firestore-Daten …';
+ try{
+  const {doc,collection,getDocFromServer,getDocsFromServer}=api;
+  const results=await Promise.all(['2026','2027'].map(async y=>{
+   const [root,hist,beer]=await Promise.all([getDocFromServer(doc(db,'seasons',y)),getDocsFromServer(collection(db,'seasons',y,'history')),getDocsFromServer(collection(db,'beerSeasons',y,'duties'))]);
+   return {year:y,root:data(root),history:list(hist),beerDuties:list(beer)};
+  }));
+  const roster=await getDocsFromServer(collection(db,'players'));
+  if(seq!==request||!authOk()||auth.currentUser.uid!==uid)return;
+  const [old,next]=results,oldData=old.root.data||{},nextData=next.root.data||{};
+  const raw=old.history.find(x=>x.id==='import-2026-12-08')?.data?.payloadJson;
+  let payload=null;try{payload=JSON.parse(raw)}catch{}
+  const days=Array.isArray(payload?.history)?payload.history:[],played=days.filter(d=>['played','completed'].includes(d.status)&&d.date!=='2026-12-29').sort((a,b)=>a.date.localeCompare(b.date));
+  const active=roster.docs.filter(d=>!d.data()?.archived&&typeof d.data()?.nickname==='string'&&d.data().nickname.trim()).length;
+  const rows26=Array.isArray(oldData.rows)?oldData.rows:[],rows27=Array.isArray(nextData.rows)?nextData.rows:[];
+  const nonzero=rows27.filter(r=>['games','wins','dayWins','monthWins','originalPoints'].some(k=>Number(r[k])>0)).length;
+  const oldRoot=$('old'),newRoot=$('new');oldRoot.replaceChildren();newRoot.replaceChildren();
+  row(oldRoot,'Saisondokument',old.root.exists?'Vorhanden':'Fehlt',old.root.exists?'good':'error');
+  row(oldRoot,'Ligatabelle',rows26.length+' Spieler');row(oldRoot,'Letzter regulärer Spieltag',played.at(-1)?.date||'Nicht festgestellt');
+  row(oldRoot,'Dezemberbonus',payload?.decemberClosure?'Verbuchungsmarker vorhanden':'Noch nicht bestätigt',payload?.decemberClosure?'good':'warning');
+  row(oldRoot,'Saison-Recap',oldData.seasonRecap?.closed?'Veröffentlicht':'Offen',oldData.seasonRecap?.closed?'good':'warning');
+  row(oldRoot,'Erster Spieltag 2027',oldData.seasonRecap?.nextMatchDate||'Noch nicht hinterlegt');
+  row(oldRoot,'Live-Ligaspieltag',oldData.liveMatch?.status==='live'?'Noch aktiv':'Kein aktiver Ligaspieltag',oldData.liveMatch?.status==='live'?'warning':'good');
+  row(oldRoot,'Historien-Dokumente',old.history.length);row(oldRoot,'Bierdienst-Einträge',old.beerDuties.length);
+  $('warning').textContent=!old.root.exists||!payload?'Saison oder reguläre Historie fehlt; nicht abschließen, bis die Daten geprüft wurden.':oldData.liveMatch?.status==='live'?'Ein regulärer Livespieltag ist noch aktiv. Erst auflösen, dann abschließen.':played.at(-1)?.date!=='2026-12-22'?'Letzter regulärer Spieltag weicht vom geplanten 22.12. ab. Bitte vor dem Abschluss prüfen.':'Prüfung geladen. Die offizielle sportliche Kontrolle erfolgt im bestehenden Saisonabschluss.';
+  row(newRoot,'Saisondokument',next.root.exists?'Schon vorhanden':'Noch nicht angelegt',next.root.exists?'warning':'');
+  row(newRoot,'Vorhandene Tabellenzeilen',rows27.length);row(newRoot,'Zeilen mit positiven Statistikwerten',nonzero,nonzero?'warning':'good');
+  row(newRoot,'Historien-Dokumente',next.history.length);row(newRoot,'Bierdienst-Einträge',next.beerDuties.length);
+  row(newRoot,'Aktive Spielerprofile',active);row(newRoot,'Geplanter Start','05.01.2027');
+  $('nextHint').textContent=next.root.exists||next.history.length||next.beerDuties.length?'2027 enthält bereits Daten oder Einträge. Nichts überschreiben, bevor diese überprüft sind.':'2027 ist leer. Die Initialisierung erfolgt erst nach Prüfung des 2026-Abschlusses und der Jahreslogik.';
+  store={schema:'forge-season-review-v1',capturedAt:new Date().toISOString(),seasons:results};
+  $('results').hidden=false;$('next').hidden=false;$('download').disabled=false;$('account').textContent='Admin bestätigt · Daten vom Server gelesen.';
+ }catch(e){if(seq===request){$('error').textContent='Prüfung nicht vollständig: '+(e.code||e.message||'Unbekannter Fehler');$('account').textContent='Sicherung noch nicht bereit.'}}
+ finally{if(seq===request)$('refresh').disabled=!authOk()}
+}
+$('refresh').onclick=inspect;
+$('download').onclick=()=>{if(!store||!authOk())return;const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='THE-FORGE-Saisonwechsel-Sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+try{
+ const {app}=await import('../../firebase-config.js');
+ const {getAuth,onAuthStateChanged}=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+ api=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js');db=api.getFirestore(app);auth=getAuth(app);
+ const ids=await fetch('../../voting-week/functions/forge-identities.json',{cache:'no-store'});if(!ids.ok)throw Error('Admin-Konfiguration fehlt.');adminUid=(await ids.json()).adminUid;
+ onAuthStateChanged(auth,u=>{++request;clear();$('refresh').disabled=!authOk();$('login').hidden=authOk();$('account').textContent=authOk()?'Admin erkannt. Bitte Datenstand prüfen.':u?'Bitte als Schmiededarter anmelden.':'Bitte mit dem Schmiededarter-Admin-Konto anmelden.'});
+}catch(e){$('error').textContent='Initialisierung fehlgeschlagen: '+(e.code||e.message);$('login').hidden=false}
+</script></body></html>
