@@ -1,4 +1,5 @@
 import engine from '../functions/engine.cjs';
+import {resultsEnabled,validResultId,resultEvents,planResultReminders,stillRelevantResult} from './result-reminders.mjs';
 import {validVotingCycle,votingEnabled,votingEvents,planVotingReminders,stillRelevantVoting} from './voting-reminders.mjs';
 import {berlinClock,dayDistance,leagueDay,resolveRoster,normalizedAttendance,computeBeer,planReminders,stillRelevant,validDate} from './reminders.mjs';
 import {beerKey} from '../functions/beer-rotation.mjs';
@@ -170,11 +171,11 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
      getBotDoc(env,'seasons/2027/history/calendar-2027'),listBot(env,'publicProfiles'),
      listBot(env,'beerExemptions'),listBot(env,'beerSeasons/2027/duties')
    ]);
-   let history;try{history=JSON.parse(fields(historyDoc?.fields).payloadJson).history;}catch{err(409,'calendar-missing','Saisonkalender 2027 fehlt.');}
+   let history,payload;try{payload=JSON.parse(fields(historyDoc?.fields).payloadJson);history=payload.history;}catch{err(409,'calendar-missing','Saisonkalender 2027 fehlt.');}
    if(!Array.isArray(history)||history.length>100)err(409,'calendar-invalid','Saisonkalender prüfen.');
    const days=history.filter(leagueDay);
    if(new Set(days.map(d=>d.date)).size!==days.length)err(409,'calendar-invalid','Doppelte Spieltage im Saisonkalender.');
-   return {season,history:days,roster:resolveRoster(season,profiles),exempt:exemptions.map(x=>x.id),duties:Object.fromEntries(dutyRows.map(d=>[d.id,d]))};
+   return {season,payload,history:days,roster:resolveRoster(season,profiles),exempt:exemptions.map(x=>x.id),duties:Object.fromEntries(dutyRows.map(d=>[d.id,d]))};
  }
  async function reminderSnapshot(env,context,day){
    if(!context||!day)return null;
@@ -193,11 +194,20 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    const ctx=await reminderContext(env);if(!ctx)return {enabled:false,active:false};
    const {today}=berlinClock(now()),day=ctx.history.filter(d=>d.status==='scheduled'&&d.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
    const snap=await reminderSnapshot(env,ctx,day);
-   return {votingEnabled:votingEnabled(env)&&!!env.FORGE_REMINDER_QUEUE,enabled:env.FORGE_AUTO_NOTIFY_ENABLED==='true'&&!!env.FORGE_REMINDER_QUEUE,active:true,registered:ctx.roster.members.map(p=>p.name),missing:ctx.roster.missing,date:snap?.date||null,beer:snap?.beer||null,open:snap?.members.filter(p=>!['yes','no'].includes(snap.responses[beerKey(p.name)])).map(p=>p.name)||[]};
+   return {resultsEnabled:resultsEnabled(env)&&!!env.FORGE_REMINDER_QUEUE,votingEnabled:votingEnabled(env)&&!!env.FORGE_REMINDER_QUEUE,enabled:env.FORGE_AUTO_NOTIFY_ENABLED==='true'&&!!env.FORGE_REMINDER_QUEUE,active:true,registered:ctx.roster.members.map(p=>p.name),missing:ctx.roster.missing,date:snap?.date||null,beer:snap?.beer||null,open:snap?.members.filter(p=>!['yes','no'].includes(snap.responses[beerKey(p.name)])).map(p=>p.name)||[]};
  }
  async function runReminderClock(env){
    if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!env.FORGE_REMINDER_QUEUE)return;
    checkEnv(env);const ctx=await reminderContext(env);if(!ctx)return;
+   if(resultsEnabled(env)){
+     try{
+       for(const event of resultEvents(ctx.season,ctx.payload,now())){
+         const stub=env.FORGE_REMINDER_QUEUE.get(env.FORGE_REMINDER_QUEUE.idFromName('result-'+event.id));
+         const r=await stub.fetch('https://reminder.internal/results',{method:'POST',body:JSON.stringify({event,members:ctx.roster.members})});
+         if(!r.ok)throw Error('Result observation failed');
+       }
+     }catch(e){console.warn('Forge result observation failed',e?.code||'internal');}
+   }
    const {today}=berlinClock(now());
    for(const day of ctx.history.filter(d=>dayDistance(today,d.date)>=0&&dayDistance(today,d.date)<=7)){
      const snapshot=await reminderSnapshot(env,ctx,day);
@@ -215,6 +225,14 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
      if(!votingEnabled(env)||!validVotingCycle(job.cycle))return {skipped:true};
      const d=await getCycle(env,job.cycle);
      if(!d||!stillRelevantVoting(job,fields(d.fields),now()))return {skipped:true};
+   }else if(job.category==='results'){
+     if(!resultsEnabled(env)||!validResultId(job.id))return {skipped:true};
+     // Read only what the result needs, not beer or attendance data.
+     const [c,a,h,profiles]=await Promise.all([getBotDoc(env,'seasons/control'),getBotDoc(env,'seasons/2027'),getBotDoc(env,'seasons/2027/history/calendar-2027'),listBot(env,'publicProfiles')]);
+     if(fields(c?.fields).activeSeason!=='2027'||!a||!h)return {skipped:true};
+     const season=fields(a.fields);let payload;try{payload=JSON.parse(fields(h.fields).payloadJson);}catch{return {skipped:true};}
+     const events=resultEvents(season,payload,now()),roster=resolveRoster(season,profiles);
+     if(!stillRelevantResult(job,events,roster.members,now()))return {skipped:true};
    }else{
      if(!validDate(job.date))return {skipped:true};
      const ctx=await reminderContext(env),day=ctx?.history.find(d=>d.date===job.date),snapshot=await reminderSnapshot(env,ctx,day);
@@ -381,14 +399,14 @@ export class ForgePushAlarm {
 export class ForgeReminderQueue {
  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.worker=createWorker();}
  async fetch(request){
-   const path=new URL(request.url).pathname,vote=path==='/voting';
-   if(request.method!=='POST'||!vote&&path!=='/observe')return new Response(null,{status:404});
-   if(this.env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||vote&&!votingEnabled(this.env))return new Response(null,{status:204});
+   const path=new URL(request.url).pathname,vote=path==='/voting',result=path==='/results';
+   if(request.method!=='POST'||!vote&&!result&&path!=='/observe')return new Response(null,{status:404});
+   if(this.env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||vote&&!votingEnabled(this.env)||result&&!resultsEnabled(this.env))return new Response(null,{status:204});
    const snapshot=await request.json();
-   if(vote?(!validVotingCycle(snapshot.id)||!Array.isArray(snapshot.eligible)):(!validDate(snapshot.date)||!Array.isArray(snapshot.members)))return new Response(null,{status:400});
+   if(vote?(!validVotingCycle(snapshot.id)||!Array.isArray(snapshot.eligible)):result?(!validResultId(snapshot.event?.id)||!Array.isArray(snapshot.members)):(!validDate(snapshot.date)||!Array.isArray(snapshot.members)))return new Response(null,{status:400});
    await this.storage.transaction(async tx=>{
      const prior=await tx.get('state')||{},queue=await tx.get('queue')||[];
-     const {state,jobs}=(vote?planVotingReminders:planReminders)(snapshot,prior,Date.now());
+     const {state,jobs}=(vote?planVotingReminders:result?planResultReminders:planReminders)(snapshot,prior,Date.now());
      if(queue.length+jobs.length>200)throw Error('Reminder queue full');
      await tx.put('state',state);if(jobs.length)await tx.put('queue',[...queue,...jobs]);
      if(queue.length+jobs.length&&await tx.getAlarm()===null)await tx.setAlarm(Date.now()+100);

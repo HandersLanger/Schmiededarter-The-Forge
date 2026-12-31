@@ -1,0 +1,21 @@
+// =====================================================
+// SPIELTAGS- UND MONATSSTATISTIK – VERSION 1.9.3.0
+// Innerhalb match /databases/{database}/documents.
+// Bestehende Regeln der Version 1.9.1.0 stehen lassen.
+// =====================================================
+match /forgeNotificationInbox/{uid}/items/{itemId} {
+  allow create: if isVotingWorker() && forgeAutoEligible(uid) &&
+    itemId.matches('auto-result-2027-([0-9]{2}-[0-9]{2}-day|(0[1-9]|1[0-2])-month)') &&
+    request.resource.data.keys().hasOnly([
+      'category', 'title', 'body', 'createdAt', 'read', 'details'
+    ]) &&
+    request.resource.data.category == 'results' &&
+    request.resource.data.title is string &&
+    request.resource.data.title.size() <= 100 &&
+    request.resource.data.body is string &&
+    request.resource.data.body.size() <= 500 &&
+    request.resource.data.createdAt is int &&
+    request.resource.data.read == false &&
+    request.resource.data.details is list &&
+    request.resource.data.details.size() == 0;
+}
