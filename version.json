@@ -1,6 +1,17 @@
 {
-  "version": "1.9.2.0",
+  "version": "1.9.3.0",
   "history": [
+    {
+      "version": "1.9.3.0",
+      "date": "2026-12-31",
+      "title": "THE FORGE · Spieltags- und Monatsstatistikversand",
+      "changes": [
+        "Offizieller Spieltagsabschluss: allgemeine Meldung oder persönliche Tagessieger-Meldung je Spieler; keine Doppelmeldungen.",
+        "Letzter Spieltag im Monat: ausschließlich Monatsstatistik (nach verbuchtem Monatssieg und gegebenenfalls bestätigtem Decider).",
+        "Ergebnisse im bestehenden Postfach und Geräte-Push entsprechend den Einstellungen. Separater Freigabeschalter, gleicher Cron und bestehende Warteschlange.",
+        "Leistungsrekorde folgen mit verifizierten Autodarts-Daten."
+      ]
+    },
     {
       "version": "1.9.2.0",
       "date": "2026-12-31",
