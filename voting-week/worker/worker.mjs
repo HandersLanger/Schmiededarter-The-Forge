@@ -193,7 +193,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
      if(!queued.ok)err(503,'schedule-failed','Test konnte nicht geplant werden. Bitte in einer Minute wiederholen.');
      return {scheduled:true,dueAt};
    }
-   try{return await delivery.sendTest(env,device.token,'forge-test-'+t);}
+   try{return await delivery.sendTest(env,device.token,'forge-test-'+t,uid===identities.adminUid?'admin':'player');}
    catch(e){
      if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}err(410,'device-expired','Gerät nicht mehr erreichbar. Bitte erneut verbinden.')}
      if(e instanceof PushError&&['credential-invalid','oauth-failed','fcm-permission','not-configured'].includes(e.code))err(503,e.code,'FCM-Berechtigung oder Cloudflare-Konfiguration prüfen.');
@@ -235,7 +235,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    const fresh=await getPushDevice(env,job.id),device=fresh?fields(fresh.fields):null;
    if(!device||device.uid!==job.uid||device.lastTestAt!==job.reservedAt||device.updatedAt!==job.updatedAt||!validFcmToken(device.token))return {cancelled:true};
    if(!await botPushPrefs(env,job.uid))return {cancelled:true};
-   try{return await delivery.sendTest(env,device.token,'forge-test-'+job.reservedAt);}
+   try{return await delivery.sendTest(env,device.token,'forge-test-'+job.reservedAt,job.uid===identities.adminUid?'admin':'player');}
    catch(e){if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}}throw e;}
  }
  return {fetch:handle,scheduled:(_event,env,ctx)=>ctx.waitUntil(runClock(env)),runClock,completeDelayedTest};

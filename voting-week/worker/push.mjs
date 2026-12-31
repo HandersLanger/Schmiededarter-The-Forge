@@ -34,9 +34,12 @@ export function createPushDelivery({fetcher=fetch,now=()=>Date.now()}={}){
   if(!res.ok||typeof data.access_token!=='string')throw new PushError('oauth-failed');
   cache={identity,token:data.access_token,until:at+Math.max(0,Number(data.expires_in||0)-120)};return cache.token;
  }
- async function sendTest(env,token,tag){
+ async function sendTest(env,token,tag,targetApp='player'){
   const access=await accessToken(env);
-  const message={token,notification:{title:'THE FORGE · Push-Test 🔔',body:'Die Schmiede hat dich erreicht! Dein persönlicher Push-Test ist angekommen.'},data:{kind:'forge-push-test',tag},webpush:{headers:{TTL:'120',Urgency:'high'},notification:{icon:WEB_URL+'forge-app-icon.png',tag},fcm_options:{link:WEB_URL+'?notifications=1'}}};
+  const app=targetApp==='admin'?'admin':'player';
+  const noticeTag=app==='admin'?tag+'--admin':tag;
+  const link=WEB_URL+(app==='admin'?'?app=admin&notifications=1':'?notifications=1');
+  const message={token,notification:{title:'THE FORGE · Push-Test 🔔',body:'Die Schmiede hat dich erreicht! Dein persönlicher Push-Test ist angekommen.'},data:{kind:'forge-push-test',tag:noticeTag,forgeRoute:'test',forgeApp:app},webpush:{headers:{TTL:'120',Urgency:'high'},notification:{icon:WEB_URL+'forge-push-icon.png',badge:WEB_URL+'forge-push-badge.png',tag:noticeTag},fcm_options:{link}}};
   const res=await fetcher(FCM,{method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({message})});
   let data;try{data=await res.json()}catch{throw new PushError('fcm-failed')}
   if(res.ok&&typeof data.name==='string')return {accepted:true};
