@@ -74,3 +74,19 @@ test('administrator notification preserves target entry, app route and existing 
  }});
  assert.deepEqual(await delivery.sendTest(env,token,'forge-test-123','admin'),{accepted:true});
 });
+
+test('voting notification uses existing FCM infrastructure and independent switch',async()=>{
+ const config={...env,FORGE_AUTO_NOTIFY_ENABLED:'true',FORGE_VOTING_NOTIFY_ENABLED:'true'};
+ let sends=0;
+ const delivery=createPushDelivery({now:()=>1799000000000,fetcher:async(url,init)=>{
+   if(url.includes('oauth2'))return new Response(JSON.stringify({access_token:'access',expires_in:3600}));
+   const {message}=JSON.parse(init.body);sends++;
+   assert.equal(message.token,token);assert.equal(message.data.forgeRoute,'voting');assert.equal(message.data.kind,'forge-notification');
+   assert.equal(message.webpush.fcm_options.link,'https://handerslanger.github.io/Schmiededarter-The-Forge/?notifications=1&forgeRoute=voting');
+   assert.equal(message.webpush.notification.tag,'forge-voting-auto-vote-2027-01-final');assert.equal(message.notification.title,'Ergebnis');
+   return new Response(JSON.stringify({name:'projects/test/messages/123'}));
+ }});
+ const job={id:'auto-vote-2027-01-final',category:'voting',title:'Ergebnis',body:'Gewählt'};
+ await assert.rejects(delivery.sendNotice({...config,FORGE_VOTING_NOTIFY_ENABLED:'false'},token,job),e=>e.code==='not-configured');
+ await delivery.sendNotice(config,token,job);assert.equal(sends,1);
+});

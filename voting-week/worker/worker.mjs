@@ -1,4 +1,5 @@
 import engine from '../functions/engine.cjs';
+import {validVotingCycle,votingEnabled,votingEvents,planVotingReminders,stillRelevantVoting} from './voting-reminders.mjs';
 import {berlinClock,dayDistance,leagueDay,resolveRoster,normalizedAttendance,computeBeer,planReminders,stillRelevant,validDate} from './reminders.mjs';
 import {beerKey} from '../functions/beer-rotation.mjs';
 import {pushConfig,validDeviceId,validFcmToken,deviceId,createPushDelivery,PushError} from './push.mjs';
@@ -105,7 +106,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    catch(e){if(e instanceof ApiError)throw e;err(409,'failed-precondition',e.message);}
    try{await commit(env,[docWrite('votingWeekCycles',id,state,{exists:false})]);}catch(e){if(conflict.has(e.code))err(409,'already-exists','Die Voting Week wurde bereits angelegt. Stimmen bleiben erhalten.');throw e;}
  }
- async function mutate(env,id,uid,admin,action='state',d={}){
+ async function mutate(env,id,uid,admin,action='state',d={},internal=false){
    for(let retry=0;retry<5;retry++){
      const doc=await getCycle(env,id);if(!doc)err(404,'not-found','Diese Voting Week ist noch nicht freigeschaltet.');
      const original=fields(doc.fields);
@@ -123,7 +124,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
        try{await commit(env,writes);}catch(e){if(conflict.has(e.code))continue;throw e;}
      }
      if(error)err(409,'failed-precondition',error);
-     return engine.view(next,uid,admin,t);
+     return internal?next:engine.view(next,uid,admin,t);
    }
    err(409,'conflict','Gleichzeitige Änderung. Bitte erneut versuchen.');
  }
@@ -192,7 +193,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    const ctx=await reminderContext(env);if(!ctx)return {enabled:false,active:false};
    const {today}=berlinClock(now()),day=ctx.history.filter(d=>d.status==='scheduled'&&d.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
    const snap=await reminderSnapshot(env,ctx,day);
-   return {enabled:env.FORGE_AUTO_NOTIFY_ENABLED==='true'&&!!env.FORGE_REMINDER_QUEUE,active:true,registered:ctx.roster.members.map(p=>p.name),missing:ctx.roster.missing,date:snap?.date||null,beer:snap?.beer||null,open:snap?.members.filter(p=>!['yes','no'].includes(snap.responses[beerKey(p.name)])).map(p=>p.name)||[]};
+   return {votingEnabled:votingEnabled(env)&&!!env.FORGE_REMINDER_QUEUE,enabled:env.FORGE_AUTO_NOTIFY_ENABLED==='true'&&!!env.FORGE_REMINDER_QUEUE,active:true,registered:ctx.roster.members.map(p=>p.name),missing:ctx.roster.missing,date:snap?.date||null,beer:snap?.beer||null,open:snap?.members.filter(p=>!['yes','no'].includes(snap.responses[beerKey(p.name)])).map(p=>p.name)||[]};
  }
  async function runReminderClock(env){
    if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!env.FORGE_REMINDER_QUEUE)return;
@@ -209,9 +210,16 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    try{const p=await getBotDoc(env,'forgeNotificationPrefs/'+safePart(uid));return fields(p?.fields);}catch(e){if(e.status===403)return {};throw e;}
  }
  async function dispatchReminder(env,job){
-   if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!validDate(job.date)||now()-job.createdAt>1800000)return {skipped:true};
-   const ctx=await reminderContext(env),day=ctx?.history.find(d=>d.date===job.date),snapshot=await reminderSnapshot(env,ctx,day);
-   if(!stillRelevant(job,snapshot))return {skipped:true};
+   if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!Number.isSafeInteger(job.createdAt)||now()<job.createdAt||now()-job.createdAt>1800000)return {skipped:true};
+   if(job.category==='voting'){
+     if(!votingEnabled(env)||!validVotingCycle(job.cycle))return {skipped:true};
+     const d=await getCycle(env,job.cycle);
+     if(!d||!stillRelevantVoting(job,fields(d.fields),now()))return {skipped:true};
+   }else{
+     if(!validDate(job.date))return {skipped:true};
+     const ctx=await reminderContext(env),day=ctx?.history.find(d=>d.date===job.date),snapshot=await reminderSnapshot(env,ctx,day);
+     if(!stillRelevant(job,snapshot))return {skipped:true};
+   }
    // The immutable inbox id is the deduplication claim. Never retry a push after
    // the inbox already exists, even if a previous attempt was interrupted.
    const item={category:job.category,title:job.title,body:job.body,createdAt:job.createdAt,read:false,details:[]};
@@ -311,7 +319,23 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    checkEnv(env);
    // Returns only open cycles, limiting the routine to a few documents.
    const rows=await botRequest(env,ROOT+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'votingWeekCycles'}],where:{fieldFilter:{field:{fieldPath:'phase'},op:'NOT_EQUAL',value:{stringValue:'final'}}},limit:20}})});
-   for(const row of rows){const id=row.document?.name?.split('/').pop();if(validId(id))await mutate(env,id,null,true);}
+   for(const row of rows){const id=row.document?.name?.split('/').pop();if(validId(id)){
+     const state=await mutate(env,id,null,true,'state',{},true);
+     if(votingEnabled(env))await observeVoting(env,state);
+   }}
+   // A final result may be committed by a player/admin request between cron ticks.
+   // Single indexed range query, at most one recent result in the normal schedule.
+   if(votingEnabled(env)){
+     const recent=await botRequest(env,ROOT+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'votingWeekCycles'}],where:{fieldFilter:{field:{fieldPath:'result.decidedAt'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(now()-1800000)}}},limit:5}})});
+     for(const row of recent){if(row.document){const state=fields(row.document.fields);if(state.phase==='final')await observeVoting(env,state);}}
+   }
+ }
+ async function observeVoting(env,state){
+   if(!env.FORGE_REMINDER_QUEUE||!votingEvents(state,now()).length)return;
+   const stub=env.FORGE_REMINDER_QUEUE.get(env.FORGE_REMINDER_QUEUE.idFromName('vote-'+state.id));
+   // Private DO call; the sender receives only events generated from the existing cycle.
+   const r=await stub.fetch('https://reminder.internal/voting',{method:'POST',body:JSON.stringify(state)});
+   if(!r.ok)throw Error('Voting reminder observation failed');
  }
  async function completeDelayedTest(env,job){
    if(!pushConfig(env).enabled||now()<job.dueAt||now()>job.dueAt+300000)return {cancelled:true};
@@ -357,12 +381,14 @@ export class ForgePushAlarm {
 export class ForgeReminderQueue {
  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.worker=createWorker();}
  async fetch(request){
-   if(request.method!=='POST'||new URL(request.url).pathname!=='/observe')return new Response(null,{status:404});
-   if(this.env.FORGE_AUTO_NOTIFY_ENABLED!=='true')return new Response(null,{status:204});
-   const snapshot=await request.json();if(!validDate(snapshot.date)||!Array.isArray(snapshot.members))return new Response(null,{status:400});
+   const path=new URL(request.url).pathname,vote=path==='/voting';
+   if(request.method!=='POST'||!vote&&path!=='/observe')return new Response(null,{status:404});
+   if(this.env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||vote&&!votingEnabled(this.env))return new Response(null,{status:204});
+   const snapshot=await request.json();
+   if(vote?(!validVotingCycle(snapshot.id)||!Array.isArray(snapshot.eligible)):(!validDate(snapshot.date)||!Array.isArray(snapshot.members)))return new Response(null,{status:400});
    await this.storage.transaction(async tx=>{
      const prior=await tx.get('state')||{},queue=await tx.get('queue')||[];
-     const {state,jobs}=planReminders(snapshot,prior,Date.now());
+     const {state,jobs}=(vote?planVotingReminders:planReminders)(snapshot,prior,Date.now());
      if(queue.length+jobs.length>200)throw Error('Reminder queue full');
      await tx.put('state',state);if(jobs.length)await tx.put('queue',[...queue,...jobs]);
      if(queue.length+jobs.length&&await tx.getAlarm()===null)await tx.setAlarm(Date.now()+100);
