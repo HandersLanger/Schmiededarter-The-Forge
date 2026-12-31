@@ -48,5 +48,16 @@ export function createPushDelivery({fetcher=fetch,now=()=>Date.now()}={}){
   if(res.status===403)throw new PushError('fcm-permission');
   throw new PushError('fcm-failed');
  }
- return {sendTest};
+ async function sendNotice(env,token,job){
+  if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!['attendance','beer'].includes(job.category))throw new PushError('not-configured');
+  const access=await accessToken(env),tag='forge-'+job.category+'-'+job.id;
+  const message={token,notification:{title:job.title,body:job.body},data:{kind:'forge-notification',forgeRoute:job.category,forgeApp:'player',tag},webpush:{headers:{TTL:'300',Urgency:'normal'},notification:{icon:WEB_URL+'forge-push-icon.png',badge:WEB_URL+'forge-push-badge.png',tag},fcm_options:{link:WEB_URL+'?notifications=1&forgeRoute='+job.category}}};
+  const res=await fetcher(FCM,{method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({message})});
+  let data;try{data=await res.json()}catch{throw new PushError('fcm-failed')}
+  if(res.ok&&typeof data.name==='string')return {accepted:true};
+  if(data?.error?.details?.some(d=>d.errorCode==='UNREGISTERED'))throw new PushError('unregistered');
+  if(res.status===401)cache=null;
+  throw new PushError('fcm-failed');
+ }
+ return {sendTest,sendNotice};
 }

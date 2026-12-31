@@ -1,4 +1,6 @@
 import engine from '../functions/engine.cjs';
+import {berlinClock,dayDistance,leagueDay,resolveRoster,normalizedAttendance,computeBeer,planReminders,stillRelevant,validDate} from './reminders.mjs';
+import {beerKey} from '../functions/beer-rotation.mjs';
 import {pushConfig,validDeviceId,validFcmToken,deviceId,createPushDelivery,PushError} from './push.mjs';
 import identities from '../functions/forge-identities.json' with {type:'json'};
 const PROJECT='schmiededarter-the-forge';
@@ -150,11 +152,92 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
  async function getPushDevice(env,id){
    try{return await botRequest(env,ROOT+'/forgePushDevices/'+id);}catch(e){if(e.status===404)return null;throw e;}
  }
+ async function getBotDoc(env,path){
+   try{return await botRequest(env,ROOT+'/'+path);}catch(e){if(e.status===404)return null;throw e;}
+ }
+ async function listBot(env,path){
+   const rows=[];let cursor='';
+   do{const d=await botRequest(env,ROOT+'/'+path+'?pageSize=100'+(cursor?'&pageToken='+safePart(cursor):''));rows.push(...(d.documents||[]));cursor=d.nextPageToken||'';if(rows.length>500)err(409,'too-large','Benachrichtigungsdaten müssen geprüft werden.');}while(cursor);
+   return rows.map(d=>({...fields(d.fields),id:d.name.split('/').pop()}));
+ }
+ async function reminderContext(env){
+   const control=await getBotDoc(env,'seasons/control');
+   if(fields(control?.fields).activeSeason!=='2027')return null;
+   const seasonDoc=await getBotDoc(env,'seasons/2027'),season=fields(seasonDoc?.fields);
+   if(season.seasonStatus!=='active'||!Array.isArray(season.roster)||!season.roster.length||!Array.isArray(season.rows))return null;
+   const [historyDoc,profiles,exemptions,dutyRows]=await Promise.all([
+     getBotDoc(env,'seasons/2027/history/calendar-2027'),listBot(env,'publicProfiles'),
+     listBot(env,'beerExemptions'),listBot(env,'beerSeasons/2027/duties')
+   ]);
+   let history;try{history=JSON.parse(fields(historyDoc?.fields).payloadJson).history;}catch{err(409,'calendar-missing','Saisonkalender 2027 fehlt.');}
+   if(!Array.isArray(history)||history.length>100)err(409,'calendar-invalid','Saisonkalender prüfen.');
+   const days=history.filter(leagueDay);
+   if(new Set(days.map(d=>d.date)).size!==days.length)err(409,'calendar-invalid','Doppelte Spieltage im Saisonkalender.');
+   return {season,history:days,roster:resolveRoster(season,profiles),exempt:exemptions.map(x=>x.id),duties:Object.fromEntries(dutyRows.map(d=>[d.id,d]))};
+ }
+ async function reminderSnapshot(env,context,day){
+   if(!context||!day)return null;
+   const {season,history,roster,exempt,duties}=context;
+   const responses=Object.create(null);let beer={ready:false,status:'unknown',name:'',volunteer:false};
+   if(day.status==='scheduled'){
+     const [rows,v]=await Promise.all([listBot(env,'matchAttendance/'+day.date+'/responses'),getBotDoc(env,'beerVolunteers/'+day.date)]);
+     const raw=rows.map(({id,...r})=>({...r,uid:id})),volunteer=v?fields(v.fields):null;
+     if(volunteer?.uid&&!volunteer.nickname)volunteer.nickname=roster.members.find(p=>p.uid===volunteer.uid)?.name||'';
+     for(const r of normalizedAttendance(raw))responses[beerKey(r.nickname)]=['yes','no'].includes(r.status)?r.status:'open';
+     beer=computeBeer(season,history,duties,exempt,raw,volunteer,day);
+   }
+   return {date:day.date,status:day.status,members:roster.members,responses,beer};
+ }
+ async function reminderPreview(env){
+   const ctx=await reminderContext(env);if(!ctx)return {enabled:false,active:false};
+   const {today}=berlinClock(now()),day=ctx.history.filter(d=>d.status==='scheduled'&&d.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
+   const snap=await reminderSnapshot(env,ctx,day);
+   return {enabled:env.FORGE_AUTO_NOTIFY_ENABLED==='true'&&!!env.FORGE_REMINDER_QUEUE,active:true,registered:ctx.roster.members.map(p=>p.name),missing:ctx.roster.missing,date:snap?.date||null,beer:snap?.beer||null,open:snap?.members.filter(p=>!['yes','no'].includes(snap.responses[beerKey(p.name)])).map(p=>p.name)||[]};
+ }
+ async function runReminderClock(env){
+   if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!env.FORGE_REMINDER_QUEUE)return;
+   checkEnv(env);const ctx=await reminderContext(env);if(!ctx)return;
+   const {today}=berlinClock(now());
+   for(const day of ctx.history.filter(d=>dayDistance(today,d.date)>=0&&dayDistance(today,d.date)<=7)){
+     const snapshot=await reminderSnapshot(env,ctx,day);
+     const stub=env.FORGE_REMINDER_QUEUE.get(env.FORGE_REMINDER_QUEUE.idFromName(day.date));
+     const r=await stub.fetch('https://reminder.internal/observe',{method:'POST',body:JSON.stringify(snapshot)});
+     if(!r.ok)throw Error('Reminder observation failed');
+   }
+ }
+ async function readAutoPrefs(env,uid){
+   try{const p=await getBotDoc(env,'forgeNotificationPrefs/'+safePart(uid));return fields(p?.fields);}catch(e){if(e.status===403)return {};throw e;}
+ }
+ async function dispatchReminder(env,job){
+   if(env.FORGE_AUTO_NOTIFY_ENABLED!=='true'||!validDate(job.date)||now()-job.createdAt>1800000)return {skipped:true};
+   const ctx=await reminderContext(env),day=ctx?.history.find(d=>d.date===job.date),snapshot=await reminderSnapshot(env,ctx,day);
+   if(!stillRelevant(job,snapshot))return {skipped:true};
+   // The immutable inbox id is the deduplication claim. Never retry a push after
+   // the inbox already exists, even if a previous attempt was interrupted.
+   const item={category:job.category,title:job.title,body:job.body,createdAt:job.createdAt,read:false,details:[]};
+   try{await commit(env,[docWrite('forgeNotificationInbox/'+job.uid+'/items',job.id,item,{exists:false})]);}
+   catch(e){if(['ALREADY_EXISTS','FAILED_PRECONDITION','PERMISSION_DENIED'].includes(e.code)||e.status===403)return {skipped:true};throw e;}
+   if(!pushConfig(env).enabled)return {inbox:true,pushed:0};
+   const allowed=async()=>{const p=await readAutoPrefs(env,job.uid);return p.push===true&&p.categories?.[job.category]===true;};
+   if(!await allowed())return {inbox:true,pushed:0};
+   const result=await botRequest(env,ROOT+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'forgePushDevices'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:job.uid}}},limit:6}})});
+   let pushed=0;
+   for(const row of result){
+     const id=row.document?.name?.split('/').pop();if(!validDeviceId(id))continue;
+     try{
+       const fresh=await getPushDevice(env,id),device=fresh?fields(fresh.fields):null;
+       if(!device||device.uid!==job.uid||!validFcmToken(device.token)||!await allowed())continue;
+       await delivery.sendNotice(env,device.token,job);pushed++;
+     }catch(e){if(e instanceof PushError&&e.code==='unregistered'){try{const d=await getPushDevice(env,id);if(d&&fields(d.fields).uid===job.uid&&fields(d.fields).token===fields(row.document.fields).token)await commit(env,[{delete:d.name,currentDocument:{updateTime:d.updateTime}}]);}catch{}}else console.warn('Forge automatic push failed',e?.code||'internal');}
+   }
+   return {inbox:true,pushed};
+ }
  async function notifications(env,uid,token,d){
    await notificationMember(uid,token);
-   const actions={'test-inbox':['action'],'push-config':['action'],'register-device':['action','token'],'device-status':['action','deviceId'],'remove-device':['action','deviceId'],'test-push':['action','deviceId'],'test-push-delayed':['action','deviceId']};
+   const actions={'test-inbox':['action'],'reminder-preview':['action'],'push-config':['action'],'register-device':['action','token'],'device-status':['action','deviceId'],'remove-device':['action','deviceId'],'test-push':['action','deviceId'],'test-push-delayed':['action','deviceId']};
    if(!own(actions,d.action)||Object.keys(d).some(k=>!actions[d.action].includes(k)))err(400,'invalid-argument','Ungültige Benachrichtigungsaktion.');
    if(d.action==='test-inbox')return notificationTest(env,uid,token,d);
+   if(d.action==='reminder-preview'){if(uid!==identities.adminUid)err(403,'permission-denied','Nur Administration.');return reminderPreview(env);}
    if(d.action==='push-config')return {...pushConfig(env),delayedEnabled:!!env.FORGE_PUSH_ALARMS&&pushConfig(env).enabled};
    const registering=d.action==='register-device';
    if(registering&&!validFcmToken(d.token)||!registering&&!validDeviceId(d.deviceId))err(400,'invalid-argument','Ungültige Geräteregistrierung.');
@@ -238,7 +321,7 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    try{return await delivery.sendTest(env,device.token,'forge-test-'+job.reservedAt,job.uid===identities.adminUid?'admin':'player');}
    catch(e){if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}}throw e;}
  }
- return {fetch:handle,scheduled:(_event,env,ctx)=>ctx.waitUntil(runClock(env)),runClock,completeDelayedTest};
+ return {fetch:handle,scheduled:(_event,env,ctx)=>{ctx.waitUntil(runClock(env));ctx.waitUntil(runReminderClock(env));},runClock,completeDelayedTest,runReminderClock,dispatchReminder,reminderPreview};
 }
 // The binding is internal; no public endpoint accepts a destination or arbitrary message.
 export class ForgePushAlarm {
@@ -267,6 +350,33 @@ export class ForgePushAlarm {
    if(!job)return;
    try{await this.worker.completeDelayedTest(this.env,job);}
    catch(e){console.warn('Forge delayed test failed',e?.code||'internal');}
+ }
+}
+// A separate persistent queue per matchday keeps fan-out below Workers Free's
+// subrequest limit. Each alarm handles one recipient and keeps the remaining work.
+export class ForgeReminderQueue {
+ constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.worker=createWorker();}
+ async fetch(request){
+   if(request.method!=='POST'||new URL(request.url).pathname!=='/observe')return new Response(null,{status:404});
+   if(this.env.FORGE_AUTO_NOTIFY_ENABLED!=='true')return new Response(null,{status:204});
+   const snapshot=await request.json();if(!validDate(snapshot.date)||!Array.isArray(snapshot.members))return new Response(null,{status:400});
+   await this.storage.transaction(async tx=>{
+     const prior=await tx.get('state')||{},queue=await tx.get('queue')||[];
+     const {state,jobs}=planReminders(snapshot,prior,Date.now());
+     if(queue.length+jobs.length>200)throw Error('Reminder queue full');
+     await tx.put('state',state);if(jobs.length)await tx.put('queue',[...queue,...jobs]);
+     if(queue.length+jobs.length&&await tx.getAlarm()===null)await tx.setAlarm(Date.now()+100);
+   });
+   return new Response(null,{status:204});
+ }
+ async alarm(){
+   const queue=await this.storage.get('queue')||[],job=queue[0];if(!job)return;
+   await this.worker.dispatchReminder(this.env,job);
+   await this.storage.transaction(async tx=>{
+     const pending=(await tx.get('queue')||[]).filter(j=>j.id!==job.id||j.uid!==job.uid);
+     await tx.put('queue',pending);
+     if(pending.length)await tx.setAlarm(Date.now()+100);
+   });
  }
 }
 export default createWorker();

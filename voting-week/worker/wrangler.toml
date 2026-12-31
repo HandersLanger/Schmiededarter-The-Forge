@@ -19,3 +19,11 @@ class_name = "ForgePushAlarm"
 [[migrations]]
 tag = "forge-push-alarm-v1"
 new_sqlite_classes = ["ForgePushAlarm"]
+
+[[durable_objects.bindings]]
+name = "FORGE_REMINDER_QUEUE"
+class_name = "ForgeReminderQueue"
+
+[[migrations]]
+tag = "forge-reminder-queue-v1"
+new_sqlite_classes = ["ForgeReminderQueue"]
