@@ -1,6 +1,17 @@
 {
-  "version": "1.9.1.0",
+  "version": "1.9.2.0",
   "history": [
+    {
+      "version": "1.9.2.0",
+      "date": "2026-12-31",
+      "title": "THE FORGE · Manuelle Spieltags- und Monatsverwaltung 2027",
+      "changes": [
+        "Bewährte manuelle Spieltagserfassung für die aktive Saison 2027: Teilnehmer, Gäste, Gruppen, Anwurfreihenfolge, Live-Ergebnisse und Decider.",
+        "Offizieller Abschluss schreibt Ligatabelle, Archiv und Sicherung gemeinsam; Monatssieg (+5) nur einmal nach vollständigem Monatsabschluss. Monats-Decider gesondert bestätigen.",
+        "Letzten unveränderten Spieltagsabschluss vor Monatsabschluss zurücksetzen; manuelle Eingabe bleibt bis zur Autodarts-Anbindung verfügbar.",
+        "Bestehender Push-Versand bleibt unverändert. Neue Statistik-Pushs und Rekordmeldungen folgen separat. Keine zusätzliche Infrastruktur."
+      ]
+    },
     {
       "version": "1.9.1.0",
       "date": "2026-12-31",
