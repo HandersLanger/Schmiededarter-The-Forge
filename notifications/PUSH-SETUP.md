@@ -15,3 +15,10 @@ Auf Hansi oder Admin anmelden, auf iOS PWA vom Home-Bildschirm öffnen. Mein Ber
 
 ## Nach dem Test
 Erst nach erfolgreichem realem Empfang: Gerätepflege (Token-Rotation, serverseitige Ablauf-/Logout-Sicherung, weitere Konten), echte Ereigniserzeugung, Opt-out-Abgleich unmittelbar vor Zustellung, deduplizierte Outbox, geplante Cron-Ereignisse und Popups. Keine produktiven Push-Ereignisse werden mit dieser Version gesendet.
+
+## 1.8.1.0 — Selbsttest für alle Mitglieder
+- Bisherige Runtime-Secrets und Cron unverändert lassen. Worker-Branch feature/voting-week-2027: Wrangler legt beim Deploy das SQLite Durable Object FORGE_PUSH_ALARMS an; keine öffentliche Route.
+- In der bestehenden Firestore-Regel match /forgeNotificationPrefs/{uid} zusätzlich die Lesefreigabe aus delayed-push-firestore-rules.fragment.txt einfügen. Bestehende eigene Lese-/Schreibrechte behalten. Der technische Worker benötigt einen Einzelabruf zur erneuten Opt-out-Prüfung; kein List-/Schreibzugriff.
+- Sofortiger Test für angemeldete Mitglieder; verzögerter Test wird pro Gerät persistiert und etwa 30 Sekunden später ausgeführt. Bestätigung abwarten, dann App schließen und Smartphone sperren (nicht abmelden). Keine Zustellgarantie, insbesondere bei OS-/Browser-Sperren. Der Alarm kann bei Plattformstörungen später auslösen.
+- Keine Speicherung des Benutzer-Bearer-Tokens im Alarmobjekt. Beim Versand aktuell gebundenes Gerät, Reservierungszeit, Opt-out und Verfallsfrist prüfen. Aufträge vor dem Sendeversuch verbrauchen, damit ein Alarm-Retry keine doppelte Push-Nachricht erzeugt.
+- Pro Gerät maximal ein Test pro Minute, nur feste Testnachricht. Automatische Ereignisse und Sammel-Popups sind noch nicht angebunden.

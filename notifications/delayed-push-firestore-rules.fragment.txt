@@ -1,0 +1,10 @@
+// THE FORGE 1.8.1.0 — ADD inside existing match /forgeNotificationPrefs/{uid}.
+// Worker may read individual member preferences immediately before a delayed test.
+// Do not give the worker list, create, update or delete permissions.
+allow get: if request.auth != null &&
+  request.auth.uid == 'j2unmpcVz6c4HdThDKBPgVa7PFG2' &&
+  (
+    uid == '4s2K9or6NIemJKjuNsDX3Fgo2mR2' ||
+    uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+    exists(/databases/$(database)/documents/members/$(uid))
+  );
