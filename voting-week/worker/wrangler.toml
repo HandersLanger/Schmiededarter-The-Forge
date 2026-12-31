@@ -11,3 +11,11 @@ crons = ["*/5 * * * *"]
 [observability]
 enabled = true
 head_sampling_rate = 1
+
+[[durable_objects.bindings]]
+name = "FORGE_PUSH_ALARMS"
+class_name = "ForgePushAlarm"
+
+[[migrations]]
+tag = "forge-push-alarm-v1"
+new_sqlite_classes = ["ForgePushAlarm"]

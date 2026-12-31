@@ -143,16 +143,19 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
  async function ownPushPrefs(uid,token){
    try{const p=await json(ROOT+'/forgeNotificationPrefs/'+safePart(uid),{headers:headers(token)});return fields(p.fields).push===true;}catch(e){if(e.status===404)return false;throw e;}
  }
+ async function botPushPrefs(env,uid){
+   try{const p=await botRequest(env,ROOT+'/forgeNotificationPrefs/'+safePart(uid));return fields(p.fields).push===true;}
+   catch(e){if(e.status===404)return false;if(e.status===403)err(503,'prefs-rule-missing','Firebase-Freigabe für den verzögerten Push-Test fehlt.');throw e;}
+ }
  async function getPushDevice(env,id){
    try{return await botRequest(env,ROOT+'/forgePushDevices/'+id);}catch(e){if(e.status===404)return null;throw e;}
  }
  async function notifications(env,uid,token,d){
    await notificationMember(uid,token);
-   const actions={'test-inbox':['action'],'push-config':['action'],'register-device':['action','token'],'device-status':['action','deviceId'],'remove-device':['action','deviceId'],'test-push':['action','deviceId']};
+   const actions={'test-inbox':['action'],'push-config':['action'],'register-device':['action','token'],'device-status':['action','deviceId'],'remove-device':['action','deviceId'],'test-push':['action','deviceId'],'test-push-delayed':['action','deviceId']};
    if(!own(actions,d.action)||Object.keys(d).some(k=>!actions[d.action].includes(k)))err(400,'invalid-argument','Ungültige Benachrichtigungsaktion.');
    if(d.action==='test-inbox')return notificationTest(env,uid,token,d);
-   const testAccount=uid===identities.hansiUid||uid===identities.adminUid;
-   if(d.action==='push-config')return testAccount?pushConfig(env):{enabled:false,vapidKey:null,pilotRestricted:true};
+   if(d.action==='push-config')return {...pushConfig(env),delayedEnabled:!!env.FORGE_PUSH_ALARMS&&pushConfig(env).enabled};
    const registering=d.action==='register-device';
    if(registering&&!validFcmToken(d.token)||!registering&&!validDeviceId(d.deviceId))err(400,'invalid-argument','Ungültige Geräteregistrierung.');
    const id=registering?await deviceId(d.token):d.deviceId;
@@ -161,7 +164,6 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
      for(let i=0;i<3;i++){const old=await getPushDevice(env,id);if(!old||fields(old.fields).uid!==uid)return {removed:false};try{await commit(env,[{delete:old.name,currentDocument:{updateTime:old.updateTime}}]);return {removed:true}}catch(e){if(!conflict.has(e.code))throw e}}
      err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte nochmals versuchen.');
    }
-   if(!testAccount)err(403,'pilot-restricted','Der Push-Test ist zunächst nur für das Testkonto freigegeben.');
    if(!pushConfig(env).enabled)err(503,'not-configured','Push-Test ist in Cloudflare noch nicht eingerichtet.');
    if(!await ownPushPrefs(uid,token))err(409,'push-disabled','Bitte zuerst Push-Benachrichtigungen für dein Konto aktivieren.');
    if(registering){
@@ -172,6 +174,10 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
      }
      err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte erneut registrieren.');
    }
+   if(d.action==='test-push-delayed'){
+     if(!env.FORGE_PUSH_ALARMS)err(503,'not-configured','Verzögerter Push-Test wird noch eingerichtet.');
+     if(!await botPushPrefs(env,uid))err(409,'push-disabled','Bitte zuerst Push-Benachrichtigungen für dein Konto aktivieren.');
+   }
    // CAS reserves one test per device per minute, before sending. Caller cannot supply text or destination token.
    const old=await getPushDevice(env,id),device=old?fields(old.fields):null;
    if(!device||device.uid!==uid||!validFcmToken(device.token))err(404,'device-not-found','Dieses Gerät ist nicht für dein Konto verbunden.');
@@ -179,6 +185,14 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    try{await commit(env,[docWrite('forgePushDevices',id,{...device,lastTestAt:t},{updateTime:old.updateTime})]);}catch(e){if(conflict.has(e.code))err(409,'conflict','Gerät wurde gleichzeitig geändert. Bitte erneut versuchen.');throw e}
    // Check opt-out and ownership again immediately before the external send.
    const fresh=await getPushDevice(env,id);if(!fresh||fields(fresh.fields).uid!==uid||fields(fresh.fields).lastTestAt!==t||!await ownPushPrefs(uid,token))err(409,'push-disabled','Gerät oder Push-Einstellung wurde geändert.');
+   if(d.action==='test-push-delayed'){
+     const dueAt=now()+30000;
+     const job={id,uid,reservedAt:t,updatedAt:device.updatedAt,dueAt};
+     const stub=env.FORGE_PUSH_ALARMS.get(env.FORGE_PUSH_ALARMS.idFromName(id));
+     const queued=await stub.fetch('https://push-alarm.internal/schedule',{method:'POST',body:JSON.stringify(job)});
+     if(!queued.ok)err(503,'schedule-failed','Test konnte nicht geplant werden. Bitte in einer Minute wiederholen.');
+     return {scheduled:true,dueAt};
+   }
    try{return await delivery.sendTest(env,device.token,'forge-test-'+t);}
    catch(e){
      if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}err(410,'device-expired','Gerät nicht mehr erreichbar. Bitte erneut verbinden.')}
@@ -216,6 +230,43 @@ export function createWorker({fetcher=fetch,now=()=>Date.now(),random,pushDelive
    const rows=await botRequest(env,ROOT+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'votingWeekCycles'}],where:{fieldFilter:{field:{fieldPath:'phase'},op:'NOT_EQUAL',value:{stringValue:'final'}}},limit:20}})});
    for(const row of rows){const id=row.document?.name?.split('/').pop();if(validId(id))await mutate(env,id,null,true);}
  }
- return {fetch:handle,scheduled:(_event,env,ctx)=>ctx.waitUntil(runClock(env)),runClock};
+ async function completeDelayedTest(env,job){
+   if(!pushConfig(env).enabled||now()<job.dueAt||now()>job.dueAt+300000)return {cancelled:true};
+   const fresh=await getPushDevice(env,job.id),device=fresh?fields(fresh.fields):null;
+   if(!device||device.uid!==job.uid||device.lastTestAt!==job.reservedAt||device.updatedAt!==job.updatedAt||!validFcmToken(device.token))return {cancelled:true};
+   if(!await botPushPrefs(env,job.uid))return {cancelled:true};
+   try{return await delivery.sendTest(env,device.token,'forge-test-'+job.reservedAt);}
+   catch(e){if(e instanceof PushError&&e.code==='unregistered'){try{await commit(env,[{delete:fresh.name,currentDocument:{updateTime:fresh.updateTime}}])}catch{}}throw e;}
+ }
+ return {fetch:handle,scheduled:(_event,env,ctx)=>ctx.waitUntil(runClock(env)),runClock,completeDelayedTest};
+}
+// The binding is internal; no public endpoint accepts a destination or arbitrary message.
+export class ForgePushAlarm {
+ constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.worker=createWorker();}
+ async fetch(request){
+   if(request.method!=='POST'||new URL(request.url).pathname!=='/schedule')return new Response(null,{status:404});
+   const job=await request.json();
+   if(!validDeviceId(job.id)||typeof job.uid!=='string'||!Number.isSafeInteger(job.reservedAt)||!Number.isSafeInteger(job.updatedAt)||!Number.isSafeInteger(job.dueAt)||job.dueAt<Date.now()||job.dueAt>Date.now()+60000)return new Response(null,{status:400});
+   const ok=await this.storage.transaction(async tx=>{
+     const prior=await tx.get('pending');
+     if(prior&&prior.reservedAt>=job.reservedAt)return false;
+     await tx.put('pending',job);
+     await tx.setAlarm(job.dueAt);
+     return true;
+   });
+   return new Response(null,{status:ok?204:409});
+ }
+ async alarm(){
+   // Consume before external delivery: retries cannot send duplicate tests.
+   const job=await this.storage.transaction(async tx=>{
+     const pending=await tx.get('pending');
+     if(!pending)return null;
+     if(pending.dueAt>Date.now()){await tx.setAlarm(pending.dueAt);return null;}
+     await tx.delete('pending');return pending;
+   });
+   if(!job)return;
+   try{await this.worker.completeDelayedTest(this.env,job);}
+   catch(e){console.warn('Forge delayed test failed',e?.code||'internal');}
+ }
 }
 export default createWorker();
