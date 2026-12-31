@@ -1,0 +1,9 @@
+# THE FORGE 1.9.1.0 – Voting Week
+- App und Worker aktualisieren; keine Änderung an Stimmzetteln, Wahlregeln oder Deadlines.
+- Firestore: `voting-firestore-rules.fragment.txt` zusätzlich innerhalb `match /databases/{database}/documents` einfügen; alle bisherigen Regeln bleiben erhalten.
+- Cloudflare Runtime Variable `FORGE_VOTING_NOTIFY_ENABLED` als Text `true` setzen, erst nach erfolgreich bereitgestelltem Worker und veröffentlichten Regeln. `FORGE_AUTO_NOTIFY_ENABLED` bleibt unverändert `true`. Separate Deaktivierung via `FORGE_VOTING_NOTIFY_ENABLED=false`.
+- Admin-App: Benachrichtigungszentrale → Versandbereitschaft prüfen → Voting-Versand: aktiviert.
+- Start Phase 1/2, regulärer Stichentscheid und offizielles Ergebnis an wahlberechtigte Spieler; Erinnerung nur ohne gültige Stimme in aktueller Phase. Regulär 24 Stunden vor Frist, Stichentscheid 6 Stunden vorher. Sonderzyklus Januar: 01.01. 18 Uhr, 04.01. 18 Uhr und 05.01. 12 Uhr; einmalige Auslosung bei Gleichstand gemäß bestehendem Wahlkalender. Kein rückwirkender Startversand außerhalb 30-Minuten-Fenster. Bei verspätetem Worker oder Fehler kein veralteter Versand.
+- Vor Zustellung nochmals Wahlstatus, Wählerliste, Kategorie, Gerätebindung und Push-Zustimmung prüfen. Postfach und Geräte-Push bleiben getrennt. Deduplizierung pro Spieler und Ereignis.
+- Bestehender 5-Minuten-Cron plus vorhandene SQLite-Warteschlange; keine neue Datenbank, kein zusätzlicher Cron, kein neuer kostenpflichtiger Dienst. Eine zusätzliche begrenzte Abfrage pro Cron (jüngste offizielle Ergebnisse, höchstens fünf Treffer / 30 Min) verhindert das Verpassen eines zwischen zwei Cron-Ticks durch die App beschlossenen Ergebnisses. Typisch 288 zusätzliche Mindest-Lesevorgänge am Tag plus Treffer und empfängerbezogene Einzelprüfungen. Nutzungskontingente weiter beobachten.
+- Automatischer Voting-Versand derzeit für die fünf Wahlzyklen 2027. Noch keine Produktivzustellung im Test.

@@ -1,6 +1,16 @@
 {
-  "version": "1.9.0.0",
+  "version": "1.9.1.0",
   "history": [
+    {
+      "version": "1.9.1.0",
+      "date": "2026-12-31",
+      "title": "THE FORGE · Voting-Week-Benachrichtigungen",
+      "changes": [
+        "Voting Week: Start und Erinnerung je Abstimmungsphase, Stichentscheid bei regulären Zyklen, endgültiger Spielmodus.",
+        "Erinnerungen ausschließlich an noch nicht abstimmende Spieler; Januar-/Februar-Sonderfrist bleibt unverändert.",
+        "Bestehende Push-Geräte, Kategorien, Postfach und Warteschlange werden wiederverwendet. Separater Freigabeschalter für Voting-Versand."
+      ]
+    },
     {
       "version": "1.9.0.0",
       "date": "2026-12-31",
