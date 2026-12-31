@@ -1,6 +1,16 @@
 {
-  "version": "1.8.1.0",
+  "version": "1.8.2.0",
   "history": [
+    {
+      "version": "1.8.2.0",
+      "date": "2026-12-31",
+      "title": "THE FORGE · Push-App-Navigation & Symbol",
+      "changes": [
+        "Push-Klick bevorzugt ein bereits geöffnetes, installiertes THE FORGE Fenster; bei geschlossener App wird eine URL im App-Geltungsbereich geöffnet. Android entscheidet über die tatsächliche App-Weiterleitung.",
+        "Farbiges Forge-App-Symbol in kompakter PNG-Größe und transparentes monochromes Schild-/Dart-Badge für unterstützte Android-Statusleisten.",
+        "Sichere direkte Navigationsziele für Bierdienst, Teilnahme, Voting, Monatsstatistik, persönliche Statistik und Postfach. Noch kein automatischer Ereignisversand."
+      ]
+    },
     {
       "version": "1.8.1.0",
       "date": "2026-12-31",

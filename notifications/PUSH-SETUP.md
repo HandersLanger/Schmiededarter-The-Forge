@@ -22,3 +22,12 @@ Erst nach erfolgreichem realem Empfang: Gerätepflege (Token-Rotation, serversei
 - Sofortiger Test für angemeldete Mitglieder; verzögerter Test wird pro Gerät persistiert und etwa 30 Sekunden später ausgeführt. Bestätigung abwarten, dann App schließen und Smartphone sperren (nicht abmelden). Keine Zustellgarantie, insbesondere bei OS-/Browser-Sperren. Der Alarm kann bei Plattformstörungen später auslösen.
 - Keine Speicherung des Benutzer-Bearer-Tokens im Alarmobjekt. Beim Versand aktuell gebundenes Gerät, Reservierungszeit, Opt-out und Verfallsfrist prüfen. Aufträge vor dem Sendeversuch verbrauchen, damit ein Alarm-Retry keine doppelte Push-Nachricht erzeugt.
 - Pro Gerät maximal ein Test pro Minute, nur feste Testnachricht. Automatische Ereignisse und Sammel-Popups sind noch nicht angebunden.
+
+## 1.8.2.0 — Android-App-Navigation und Push-Symbole
+- Keine neuen Firebase-Regeln, Credentials oder Cloudflare-Variablen erforderlich.
+- Farbige Push-Icon-Datei ist das bestehende App-Logo mit 192px; Badge 96px transparent mit Schild und drei Darts. Android kann Browser-/Systemidentität unabhängig davon anzeigen.
+- FCM notification payload bleibt erhalten, damit ältere Service Worker während des Updates weiterhin anzeigen. Der Klickhandler verarbeitet nur Forge-Tags bzw. explizite Forge-Vordergrunddaten. Vor dem SDK registriert; kein zweites Anzeigen im Hintergrund.
+- Vorhandene installierte App-Fenster via display-mode-Abfrage bevorzugen, sonst in-scope openWindow, zuletzt Browser-Fallback. Manifest launch_handler ist ein optionaler Chromium-Hinweis, keine Garantie für OS-Aktivität.
+- Direktziele sind strikt allowlisted: test, attendance, beer, voting, results, achievements. Auth und Dashboard-Bereitschaft abwarten, bei fehlendem Ziel ins Postfach. Es wird keine Teilnahme/Vote/Spielstart-Aktion ausgelöst.
+- Android-Test: App über Startbildschirm öffnen, Update laden, ggf. Gerät erneut verbinden, verzögerten Selbsttest starten, nach Bestätigung schließen/sperren, Nachricht antippen. Prüfen, ob App statt Browser und Postfach angezeigt werden. Das OS kann eine Browserkennzeichnung oder einen Browsertab weiterhin erzwingen.
+- Automatische Ereignisse noch nicht freigegeben.
