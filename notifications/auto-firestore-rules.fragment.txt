@@ -1,0 +1,41 @@
+// =====================================================
+// AUTOMATISCHE SPIELTAGS- UND BIERDIENSTBENACHRICHTIGUNGEN
+// 1.9.0.0 – innerhalb match /databases/{database}/documents
+// =====================================================
+function forgeAutoEligible(uid) {
+  return uid == 'SVasjKuzGPepUrHl9NYQIltF1Zo1' ||
+    (uid != '4s2K9or6NIemJKjuNsDX3Fgo2mR2' &&
+     exists(memberPath(uid)) &&
+     get(memberPath(uid)).data.playerId is string &&
+     exists(playerPath(get(memberPath(uid)).data.playerId)) &&
+     get(playerPath(get(memberPath(uid)).data.playerId)).data.uid == uid &&
+     get(playerPath(get(memberPath(uid)).data.playerId)).data.get('archived', false) == false);
+}
+match /seasons/control { allow get: if isVotingWorker(); }
+match /seasons/2027 { allow get: if isVotingWorker(); }
+match /seasons/2027/history/calendar-2027 { allow get: if isVotingWorker(); }
+match /publicProfiles/{playerId} { allow list: if isVotingWorker(); }
+match /beerExemptions/{playerId} { allow list: if isVotingWorker(); }
+match /beerSeasons/2027/duties/{date} { allow list: if isVotingWorker(); }
+match /beerVolunteers/{date} {
+  allow get: if isVotingWorker() && date.matches('2027-[0-9]{2}-[0-9]{2}');
+}
+match /matchAttendance/{date}/responses/{uid} {
+  allow list: if isVotingWorker() && date.matches('2027-[0-9]{2}-[0-9]{2}');
+}
+match /forgePushDevices/{deviceId} {
+  allow list: if isVotingWorker() && request.query.limit <= 6;
+}
+match /forgeNotificationInbox/{uid}/items/{itemId} {
+  allow create: if isVotingWorker() && forgeAutoEligible(uid) &&
+    request.resource.data.keys().hasOnly(['category','title','body','createdAt','read','details']) &&
+    ((request.resource.data.category == 'attendance' &&
+      itemId.matches('auto-2027-[0-9]{2}-[0-9]{2}-(attendance-(fri|mon|tue)|cancelled)')) ||
+     (request.resource.data.category == 'beer' &&
+      itemId.matches('auto-2027-[0-9]{2}-[0-9]{2}-beer-(mon|tue|free|relieved-[0-9]+|assigned-[0-9]+)'))) &&
+    request.resource.data.title is string && request.resource.data.title.size() <= 100 &&
+    request.resource.data.body is string && request.resource.data.body.size() <= 500 &&
+    request.resource.data.createdAt is int &&
+    request.resource.data.read == false &&
+    request.resource.data.details is list && request.resource.data.details.size() == 0;
+}
