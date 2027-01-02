@@ -7,8 +7,8 @@ const base={date:'2027-01-05',status:'scheduled',members:[a,b,c],responses:{a:'y
 const at=s=>Date.parse('2027-01-'+s+'+01:00');
 const plan=(s,t,p={})=>planReminders(s,p,at(t));
 const stages=r=>r.jobs.map(j=>j.stage+':'+j.uid).sort();
-test('Friday all, Monday only open and actual beer, Tuesday only open and beer separately',()=>{
- let r=plan(base,'01T12:05:00');assert.deepEqual(stages(r),['attendance-fri:a','attendance-fri:b','attendance-fri:c']);
+test('Friday, Monday and Tuesday only open, beer separately',()=>{
+ let r=plan(base,'01T12:05:00');assert.deepEqual(stages(r),['attendance-fri:c']);
  r=plan(base,'01T12:10:00',r.state);assert.equal(r.jobs.length,0);
  r=plan(base,'04T18:00:00',r.state);assert.deepEqual(stages(r),['attendance-mon:c','beer-mon:a']);
  r=plan(base,'05T12:00:00',r.state);assert.deepEqual(stages(r),['attendance-tue:c']);
@@ -41,4 +41,15 @@ test('Berlin summer clock, registered season roster, beer manual choice and volu
  assert.equal(computeBeer(season,[day],duties,[],[],null,day).name,'A');
  assert.equal(computeBeer(season,[day],duties,[],[],{nickname:'B'},day).name,'B');
  assert.equal(computeBeer(season,[day],{},[],[],null,day).name,'');
+});
+
+test('Friday skips all answered players and rechecks just before sending',()=>{
+ const answered={...base,responses:{a:'yes',b:'no',c:'yes'}};
+ assert.equal(plan(answered,'01T12:05:00').jobs.length,0);
+ const missing={...base,responses:{a:'yes',b:'no'}};
+ const {jobs}=plan(missing,'01T12:05:00');
+ assert.deepEqual(jobs.map(j=>j.uid),['c']);
+ assert.equal(stillRelevant(jobs[0],missing),true);
+ assert.equal(stillRelevant(jobs[0],answered),false);
+ assert.equal(stillRelevant(jobs[0],{...base,responses:{a:'yes',b:'no',c:'no'}}),false);
 });

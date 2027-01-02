@@ -61,7 +61,7 @@ export function planReminders(snapshot,previous={},now){
   for(const p of members)if(!onlyOpen||!['yes','no'].includes(responses[beerKey(p.name)]))make(stage,p,'attendance','Spieltagsanmeldung',text);
  });
  // A 30-minute grace window tolerates a missed 5-minute cron without sending hours late.
- if(distance===4&&m>=720&&m<750)attend('attendance-fri',false);
+ if(distance===4&&m>=720&&m<750)attend('attendance-fri',true);
  if(distance===1&&m>=1080&&m<1110)attend('attendance-mon',true);
  if(distance===0&&m>=720&&m<750)attend('attendance-tue',true);
  if(!beer?.ready)return {state,jobs};
@@ -90,7 +90,6 @@ export function stillRelevant(job,snap){
  if(!snap||snap.date!==job.date||!snap.members.some(p=>p.uid===job.uid&&beerKey(p.name)===beerKey(job.name)))return false;
  if(job.stage==='cancelled')return snap.status==='cancelled';
  if(snap.status!=='scheduled')return false;
- if(job.stage==='attendance-fri')return true;
  if(job.category==='attendance')return !['yes','no'].includes(snap.responses[beerKey(job.name)]);
  if(!snap.beer?.ready)return false;
  const assigned=snap.beer.status==='open'&&beerKey(snap.beer.name)===beerKey(job.name);
